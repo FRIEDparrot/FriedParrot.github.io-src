@@ -3,10 +3,11 @@
 
 ## Tags
 
+- [#algorithm](algorithm/)
 - [#algorithms](algorithms/)
-- [#docs](docs/)
+- [#fem](fem/)
 - [#math](math/)
+- [#mechanics](mechanics/)
 - [#optimum-condition](optimum-condition/)
-- [#projects](projects/)
-- [#sequence-search](sequence-search/)
+- [#reinforcement-learning](reinforcement-learning/)
 

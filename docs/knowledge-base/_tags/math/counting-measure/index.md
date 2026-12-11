@@ -1,7 +1,9 @@
+---
+layout: KnowledgeIndexLayout
+kbIndexKind: "tag"
+kbSegments: ["math","counting-measure"]
+title: "#math/counting-measure"
+description: "Notes tagged #math/counting-measure."
+aside: false
+---
 <!-- AUTO-GENERATED: content-listing -->
-# #math/counting-measure
-
-## Notes
-
-- [1. Markov-decision-process](/knowledge-base/%F0%9F%93%90%20Advanced%20Mathematics/random-process/1.%20Markov-decision-process)
-

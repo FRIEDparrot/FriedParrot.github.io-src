@@ -1,7 +1,9 @@
+---
+layout: KnowledgeIndexLayout
+kbIndexKind: "tag"
+kbSegments: ["math","KL-divergence"]
+title: "#math/KL-divergence"
+description: "Notes tagged #math/KL-divergence."
+aside: false
+---
 <!-- AUTO-GENERATED: content-listing -->
-# #math/KL-divergence
-
-## Notes
-
-- [2. Kullback-Leibler divergence](/knowledge-base/%F0%9F%93%90%20Advanced%20Mathematics/optimum-theories/2.%20Kullback-Leibler%20divergence)
-

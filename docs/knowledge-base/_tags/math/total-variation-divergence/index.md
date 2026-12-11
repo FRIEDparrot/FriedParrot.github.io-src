@@ -1,7 +1,9 @@
+---
+layout: KnowledgeIndexLayout
+kbIndexKind: "tag"
+kbSegments: ["math","total-variation-divergence"]
+title: "#math/total-variation-divergence"
+description: "Notes tagged #math/total-variation-divergence."
+aside: false
+---
 <!-- AUTO-GENERATED: content-listing -->
-# #math/total-variation-divergence
-
-## Notes
-
-- [1. Trust Region Policy Optimization (TRPO)](/knowledge-base/%F0%9F%93%96%20DeepLearning%20Theories/Reinforcement%20Learning/1.%20Trust%20Region%20Policy%20Optimization%20(TRPO))
-

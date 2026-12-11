@@ -11,9 +11,9 @@ import {
 } from '../../generated/content-data.mjs'
 
 const sidebarWidthStorageKey = 'content-sidebar-width'
-const defaultSidebarWidth = 296
-const minSidebarWidth = 220
-const maxSidebarWidth = 440
+const defaultSidebarWidth = 360
+const minSidebarWidth = 300
+const maxSidebarWidth = 600
 const locateHighlightMs = 1400
 
 const route = useRoute()
@@ -180,13 +180,6 @@ function loadSidebarWidth() {
   return Number.isFinite(storedWidth) ? storedWidth : defaultSidebarWidth
 }
 
-function sidebarStartOffset() {
-  const layoutMaxWidth = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vp-layout-max-width'))
-  if (!Number.isFinite(layoutMaxWidth) || window.innerWidth < 1440) return 0
-
-  return Math.max(0, (window.innerWidth - layoutMaxWidth) / 2)
-}
-
 function finishResizing() {
   if (!isResizing.value) return
 
@@ -201,7 +194,7 @@ function finishResizing() {
 function handleResizeMove(event) {
   if (activePointerId !== null && event.pointerId !== activePointerId) return
 
-  applySidebarWidth(event.clientX - sidebarStartOffset())
+  applySidebarWidth(event.clientX)
 }
 
 function startResizing(event) {
@@ -646,12 +639,6 @@ watch(activeTree, () => {
 
   .content-sidebar-resizer:focus-visible {
     outline: none;
-  }
-}
-
-@media (min-width: 1440px) {
-  .content-sidebar-resizer {
-    left: calc((100vw - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width));
   }
 }
 </style>

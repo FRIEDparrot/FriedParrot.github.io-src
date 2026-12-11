@@ -1,7 +1,9 @@
+---
+layout: KnowledgeIndexLayout
+kbIndexKind: "tag"
+kbSegments: ["algorithms","a-star-search"]
+title: "#algorithms/a-star-search"
+description: "Notes tagged #algorithms/a-star-search."
+aside: false
+---
 <!-- AUTO-GENERATED: content-listing -->
-# #algorithms/a-star-search
-
-## Notes
-
-- [Best-first, A-star and Beam Search](/knowledge-base/%F0%9F%8D%BF%20CS%20Algorithms/Best-first%2C%20A-star%20and%20Beam%20Search)
-

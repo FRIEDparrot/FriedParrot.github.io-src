@@ -1,13 +1,9 @@
+---
+layout: KnowledgeIndexLayout
+kbIndexKind: "tags-root"
+kbSegments: []
+title: "Tags"
+description: "Every tag used across the knowledge base."
+aside: false
+---
 <!-- AUTO-GENERATED: content-listing -->
-# Tags
-
-## Tags
-
-- [#algorithm](algorithm/)
-- [#algorithms](algorithms/)
-- [#fem](fem/)
-- [#math](math/)
-- [#mechanics](mechanics/)
-- [#optimum-condition](optimum-condition/)
-- [#reinforcement-learning](reinforcement-learning/)
-

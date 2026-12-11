@@ -3,6 +3,8 @@ tags:
   - algorithms/best-first-search
   - algorithms/a-star-search
   - algorithms/beam-search
+introduction: Best-first, A* and beam search are the three practical ways to steer a search with a heuristic. Use them for path finding, planning and sequence decoding - A-star when an admissible heuristic is available, beam search when the frontier must stay small.
+banner: "[[🍿 CS Algorithms/assets/Pasted image 20260722163113.png]]"
 ---
 
 ## 1. Best-first search algorithm  

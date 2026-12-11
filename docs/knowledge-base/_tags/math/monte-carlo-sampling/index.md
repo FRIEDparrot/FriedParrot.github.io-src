@@ -1,7 +1,9 @@
+---
+layout: KnowledgeIndexLayout
+kbIndexKind: "tag"
+kbSegments: ["math","monte-carlo-sampling"]
+title: "#math/monte-carlo-sampling"
+description: "Notes tagged #math/monte-carlo-sampling."
+aside: false
+---
 <!-- AUTO-GENERATED: content-listing -->
-# #math/monte-carlo-sampling
-
-## Notes
-
-- [2. Monte-Carlo Sampling and Importance Sampling](/knowledge-base/%F0%9F%93%90%20Advanced%20Mathematics/random-process/2.%20Monte-Carlo%20Sampling%20and%20Importance%20Sampling)
-

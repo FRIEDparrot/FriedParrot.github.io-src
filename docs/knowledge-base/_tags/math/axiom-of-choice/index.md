@@ -1,7 +1,9 @@
+---
+layout: KnowledgeIndexLayout
+kbIndexKind: "tag"
+kbSegments: ["math","axiom-of-choice"]
+title: "#math/axiom-of-choice"
+description: "Notes tagged #math/axiom-of-choice."
+aside: false
+---
 <!-- AUTO-GENERATED: content-listing -->
-# #math/axiom-of-choice
-
-## Notes
-
-- [1. Sigma-algebra and Lebesgue measure](/knowledge-base/%F0%9F%93%90%20Advanced%20Mathematics/combinatorics/1.%20Sigma-algebra%20and%20Lebesgue%20measure)
-

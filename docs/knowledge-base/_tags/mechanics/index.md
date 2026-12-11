@@ -1,16 +1,9 @@
+---
+layout: KnowledgeIndexLayout
+kbIndexKind: "tag"
+kbSegments: ["mechanics"]
+title: "#mechanics"
+description: "Notes tagged #mechanics."
+aside: false
+---
 <!-- AUTO-GENERATED: content-listing -->
-# #mechanics
-
-## Tags
-
-- [#mechanics/bulk-modulus](bulk-modulus/)
-- [#mechanics/Cauchy-stress](Cauchy-stress/)
-- [#mechanics/hooks-law](hooks-law/)
-- [#mechanics/linear-elasticity](linear-elasticity/)
-- [#mechanics/shear-modulus](shear-modulus/)
-
-## Notes
-
-- [2. Strong and Weak Form of Linear Elasticity Equivalence](/knowledge-base/%F0%9F%A7%91%E2%80%8D%F0%9F%94%ACMechanics/%F0%9F%A7%8A%20Basics%20of%20Finite%20Element%20Method/2.%20Strong%20and%20Weak%20Form%20of%20Linear%20Elasticity%20Equivalence)
-- [3. Definition of Common Mechanical Modulus](/knowledge-base/%F0%9F%A7%91%E2%80%8D%F0%9F%94%ACMechanics/%F0%9F%A7%8A%20Basics%20of%20Finite%20Element%20Method/3.%20Definition%20of%20Common%20Mechanical%20Modulus)
-

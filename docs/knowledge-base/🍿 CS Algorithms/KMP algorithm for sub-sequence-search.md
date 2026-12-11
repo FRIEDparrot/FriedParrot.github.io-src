@@ -2,6 +2,8 @@
 tags:
   - algorithms/KMP
   - algorithm/sequence-search
+introduction: KMP (Knuth-Morris-Pratt) matches a pattern inside a longer text in linear time by reusing the longest proper prefix-suffix overlap, so the scan never backtracks. Here it locates a section's exact line range inside a long note, which is what Equation Citator needs for embedded previews.
+banner: "[[🍿 CS Algorithms/assets/Pasted image 20260629090315.png]]"
 ---
 ### 1. Introduction & Background Information  
 

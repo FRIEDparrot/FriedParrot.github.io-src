@@ -1,7 +1,9 @@
+---
+layout: KnowledgeIndexLayout
+kbIndexKind: "tag"
+kbSegments: ["math","caratheodory-criterion"]
+title: "#math/caratheodory-criterion"
+description: "Notes tagged #math/caratheodory-criterion."
+aside: false
+---
 <!-- AUTO-GENERATED: content-listing -->
-# #math/caratheodory-criterion
-
-## Notes
-
-- [1. Sigma-algebra and Lebesgue measure](/knowledge-base/%F0%9F%93%90%20Advanced%20Mathematics/combinatorics/1.%20Sigma-algebra%20and%20Lebesgue%20measure)
-

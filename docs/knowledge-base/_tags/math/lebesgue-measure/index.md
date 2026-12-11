@@ -1,7 +1,9 @@
+---
+layout: KnowledgeIndexLayout
+kbIndexKind: "tag"
+kbSegments: ["math","lebesgue-measure"]
+title: "#math/lebesgue-measure"
+description: "Notes tagged #math/lebesgue-measure."
+aside: false
+---
 <!-- AUTO-GENERATED: content-listing -->
-# #math/lebesgue-measure
-
-## Notes
-
-- [1. Sigma-algebra and Lebesgue measure](/knowledge-base/%F0%9F%93%90%20Advanced%20Mathematics/combinatorics/1.%20Sigma-algebra%20and%20Lebesgue%20measure)
-

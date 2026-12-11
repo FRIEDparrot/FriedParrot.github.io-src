@@ -1,7 +1,9 @@
+---
+layout: KnowledgeIndexLayout
+kbIndexKind: "folder"
+kbSegments: ["📐 Advanced Mathematics","combinatorics"]
+title: "combinatorics"
+description: "Notes filed under 📐 Advanced Mathematics / combinatorics."
+aside: false
+---
 <!-- AUTO-GENERATED: content-listing -->
-# combinatorics
-
-## Notes
-
-- [1. Sigma-algebra and Lebesgue measure](/knowledge-base/%F0%9F%93%90%20Advanced%20Mathematics/combinatorics/1.%20Sigma-algebra%20and%20Lebesgue%20measure)
-

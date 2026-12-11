@@ -1,7 +1,9 @@
+---
+layout: KnowledgeIndexLayout
+kbIndexKind: "tag"
+kbSegments: ["math","Reinforcement-learning","Bellman-equation"]
+title: "#math/Reinforcement-learning/Bellman-equation"
+description: "Notes tagged #math/Reinforcement-learning/Bellman-equation."
+aside: false
+---
 <!-- AUTO-GENERATED: content-listing -->
-# #math/Reinforcement-learning/Bellman-equation
-
-## Notes
-
-- [1. Markov-decision-process](/knowledge-base/%F0%9F%93%90%20Advanced%20Mathematics/random-process/1.%20Markov-decision-process)
-

@@ -48,6 +48,26 @@ Equation Citator does not use generated `id` attributes as the primary way to de
 
 The generated `id` attributes are still used after a target has been resolved. `assignStableTargetIds()`/`ensureTargetId()` assigns stable ids like `equation-citator-eq-1-1`, preserving a non-legacy existing id when present and adding a hashed fallback when duplicate targets would otherwise collide. Preview and jump navigation then call `buildPreviewUrl()`, put the resolved target id into the URL hash, and use `scrollToCurrentHash()` with `document.getElementById(...)` plus `scrollIntoView(...)` to move to that target. In short: `data-ec-kind` and tag attributes identify targets; `id` attributes provide stable hash links and scrolling once the target is known.
 
+## Knowledge base note metadata
+
+Knowledge base notes are authored in the Obsidian vault at `D:\Parrot works\FriedParrot.github.io-markdown\knowledge-base` and published with the Equation Citator command `equation-citator:sync-repository-to-website-notes-folder`:
+
+```powershell
+& 'D:\Obsidian\Obsidian.com' vault=knowledge-base open path='LICENSE.md'   # focus the vault first
+& 'D:\Obsidian\Obsidian.com' command id=equation-citator:sync-repository-to-website-notes-folder vault=knowledge-base
+```
+
+The command only exports while the *knowledge-base* vault is the focused Obsidian window, and the export finishes a few seconds after the CLI returns, so check `docs/knowledge-base/.equation-citator-export-index.json` (its `generatedAt`) before assuming the sync happened. Run the sync before `npm run prepare:content` whenever the vault changed; never hand-edit files under `docs/knowledge-base/` that the exporter owns.
+
+Each note carries two optional fields besides `tags`, and both stay **plain text** - never put markdown emphasis in them, because the frontmatter is parsed as YAML and the website applies emphasis while rendering:
+
+- `introduction`: one or two sentences describing what the note is for. `prepare-content.mjs` falls back to the first paragraph when it is missing.
+- `banner`: the card image. Either an Obsidian wikilink (`"[[folder/assets/image.png]]"`, resolved against the knowledge base root), a site-absolute path served from `docs/public` (used by the generated banners in `docs/public/kb-banners/`), or a path relative to the note folder. Quote the value when it contains `: ` or YAML would fail to parse the frontmatter.
+
+`docs/.vitepress/theme/data/inline-markdown.js` turns the plain introduction into display segments: the opening claim is bold, the closing sentence is italic and the rest is plain, both in the article header (`KnowledgeNoteHeader.vue`, typed out on first paint) and on the cards. Titles use the self-hosted Manrope face in `docs/public/fonts`; `docs/.vitepress/theme/knowledge-base.css` holds the reading layout, the note hero block, figure centring and the fonts.
+
+`scripts/prepare-content.mjs` enriches every entry with `introduction`, `banner`, `updatedAt`, `words` and `readingMinutes`, and additionally exports `latestKnowledgeBase`, `latestPosts`, `knowledgeBaseTagStats` and `contentStats` for the home page feed and the `KnowledgeIndexLayout` cards. `updatedAt` prefers the vault file mtime when the vault is present locally, otherwise the last git commit date of the published file.
+
 ## Markdown source 
 
 The markdown file to build the knowledge base and posts are provided in the `markdown/` folder. For most of the cases, including rendering issues and html tag issue. Not use the file searched under this folder, since it's not a built version. For the built one, you can often found under /docs. 

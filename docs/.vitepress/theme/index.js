@@ -5,6 +5,8 @@ import WeatherHome from './components/WeatherHome.vue'
 import HomeFeed from './components/HomeFeed.vue'
 import ProjectList from './components/ProjectList.vue'
 import ProjectIndexLayout from './components/ProjectIndexLayout.vue'
+import ToolsIndexLayout from './components/ToolsIndexLayout.vue'
+import ToolList from './components/ToolList.vue'
 import KnowledgeIndexLayout from './components/KnowledgeIndexLayout.vue'
 import KnowledgeCard from './components/KnowledgeCard.vue'
 import KnowledgeNoteHeader from './components/KnowledgeNoteHeader.vue'
@@ -65,6 +67,8 @@ export default {
     app.component('HomeFeed', HomeFeed)
     app.component('ProjectList', ProjectList)
     app.component('ProjectIndexLayout', ProjectIndexLayout)
+    app.component('ToolsIndexLayout', ToolsIndexLayout)
+    app.component('ToolList', ToolList)
     app.component('KnowledgeIndexLayout', KnowledgeIndexLayout)
     app.component('KnowledgeCard', KnowledgeCard)
     app.component('KnowledgeNoteHeader', KnowledgeNoteHeader)

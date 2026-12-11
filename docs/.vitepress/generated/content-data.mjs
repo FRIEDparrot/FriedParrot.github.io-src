@@ -17,7 +17,7 @@ export const knowledgeBase = [
     "section": "knowledge-base",
     "introduction": "Property-based topology optimization designs a microstructure whose homogenized stiffness matches a target tensor. Use it to synthesize metamaterial unit cells with SIMP, filters and sensitivity weighting, then to verify the result with a full-scale finite-element model.",
     "banner": "/knowledge-base/%F0%9F%91%A8%E2%80%8D%F0%9F%9A%92%20Applied%20Mechanics%20and%20Enginerring/%F0%9F%8F%91%20Topology%20Optimization/assets/Pasted%20image%2020260807121002.png",
-    "updatedAt": "2026-09-15T10:47:25.357Z",
+    "updatedAt": "2026-12-11T17:21:42.558Z",
     "words": 1577,
     "readingMinutes": 9
   },
@@ -39,7 +39,7 @@ export const knowledgeBase = [
     "section": "knowledge-base",
     "introduction": "The KKT conditions turn a constrained optimization problem into stationarity, feasibility and complementary-slackness equations. Use them to test whether a candidate point can be optimal, and to derive closed-form solutions for constrained learning problems.",
     "banner": "/kb-banners/kkt-conditions.svg",
-    "updatedAt": "2026-09-15T10:47:25.364Z",
+    "updatedAt": "2026-07-16T11:03:21.961Z",
     "words": 276,
     "readingMinutes": 2
   },
@@ -64,7 +64,7 @@ export const knowledgeBase = [
     "section": "knowledge-base",
     "introduction": "A sigma-algebra is the collection of sets a measure is allowed to touch, and the Lebesgue measure extends length to almost every subset of the real line. Use them as the foundation before measure-theoretic probability, integration and Monte-Carlo arguments.",
     "banner": "/kb-banners/sigma-algebra.svg",
-    "updatedAt": "2026-09-15T10:45:23.659Z",
+    "updatedAt": "2026-07-16T11:03:21.957Z",
     "words": 853,
     "readingMinutes": 5
   },
@@ -86,7 +86,7 @@ export const knowledgeBase = [
     "section": "knowledge-base",
     "introduction": "Prior, likelihood and posterior describe how a belief about a hidden parameter is updated by observed data. Use this summary as the reference for Bayes rule before moving on to sampling, Markov chains and variational inference.",
     "banner": "/kb-banners/prior-posterior.svg",
-    "updatedAt": "2026-09-15T10:42:05.086Z",
+    "updatedAt": "2026-12-11T17:21:42.594Z",
     "words": 382,
     "readingMinutes": 2
   },
@@ -109,7 +109,7 @@ export const knowledgeBase = [
     "section": "knowledge-base",
     "introduction": "Voigt notation packs symmetric stress and strain tensors into six-component vectors, so the elasticity tensor becomes a symmetric 6x6 matrix. Use it to read, write and implement constitutive laws compactly, including their FEniCSx form.",
     "banner": "/knowledge-base/%F0%9F%A7%91%E2%80%8D%F0%9F%94%ACMechanics/%F0%9F%A7%8A%20Basics%20of%20Finite%20Element%20Method/assets/Pasted%20image%2020260803114706.png",
-    "updatedAt": "2026-09-15T10:47:25.448Z",
+    "updatedAt": "2026-12-11T17:21:42.618Z",
     "words": 672,
     "readingMinutes": 4
   },
@@ -132,7 +132,7 @@ export const knowledgeBase = [
     "section": "knowledge-base",
     "introduction": "TRPO improves a policy monotonically by maximizing a surrogate advantage inside a trust region measured with KL divergence. Use it when policy-gradient updates must stay stable, and as the reference that later methods such as PPO simplify.",
     "banner": "/knowledge-base/%F0%9F%93%96%20DeepLearning%20Theories/Reinforcement%20Learning/assets/Pasted%20image%2020260720002534.png",
-    "updatedAt": "2026-09-15T10:45:23.717Z",
+    "updatedAt": "2026-12-11T17:21:42.612Z",
     "words": 2371,
     "readingMinutes": 13
   },
@@ -153,7 +153,7 @@ export const knowledgeBase = [
     "section": "knowledge-base",
     "introduction": "The KL divergence evaluates the difference of two different distributions, It's often a powerful tool for make two distributions coincide in the training of deep-learning neural networks.",
     "banner": "/knowledge-base/%F0%9F%93%90%20Advanced%20Mathematics/optimum-theories/assets/Pasted%20image%2020260719120010.png",
-    "updatedAt": "2026-09-15T10:45:23.675Z",
+    "updatedAt": "2026-12-11T17:21:42.590Z",
     "words": 465,
     "readingMinutes": 3
   },
@@ -176,7 +176,7 @@ export const knowledgeBase = [
     "section": "knowledge-base",
     "introduction": "Monte-Carlo estimates an expectation by averaging samples, while importance sampling reweights samples from a proposal distribution to cut the variance. Use them when the integral has no closed form, and as the sampling intuition behind MCMC and variational methods.",
     "banner": "/knowledge-base/%F0%9F%93%90%20Advanced%20Mathematics/random-process/assets/Pasted%20image%2020260720194001.png",
-    "updatedAt": "2026-09-15T10:45:23.692Z",
+    "updatedAt": "2026-12-11T17:21:42.594Z",
     "words": 676,
     "readingMinutes": 4
   },
@@ -199,7 +199,7 @@ export const knowledgeBase = [
     "section": "knowledge-base",
     "introduction": "The weak (variational) form follows from the strong equilibrium equations by testing with virtual displacements and integrating by parts. Use it as the blueprint of a finite-element implementation: it fixes the trial and test spaces, the bilinear form and the Neumann terms.",
     "banner": "/knowledge-base/%F0%9F%A7%91%E2%80%8D%F0%9F%94%ACMechanics/%F0%9F%A7%8A%20Basics%20of%20Finite%20Element%20Method/assets/Pasted%20image%2020260804104010.png",
-    "updatedAt": "2026-09-15T10:47:25.456Z",
+    "updatedAt": "2026-12-11T17:21:42.619Z",
     "words": 696,
     "readingMinutes": 4
   },
@@ -221,7 +221,7 @@ export const knowledgeBase = [
     "section": "knowledge-base",
     "introduction": "Bulk modulus, shear modulus, Young's modulus and Poisson's ratio are the handful of constants that connect stress and strain in linear elasticity. Use this page to define and convert between them when feeding material data into a simulation.",
     "banner": "/kb-banners/mechanical-modulus.svg",
-    "updatedAt": "2026-09-15T10:45:23.792Z",
+    "updatedAt": "2026-12-11T17:21:42.620Z",
     "words": 250,
     "readingMinutes": 1
   },
@@ -246,7 +246,7 @@ export const knowledgeBase = [
     "section": "knowledge-base",
     "introduction": "A Markov chain describes memoryless state transitions, and Markov-chain Monte-Carlo turns such a chain into a sampler for a distribution known only up to a constant. Use Metropolis-Hastings or Gibbs sampling when direct sampling from the target is impossible.",
     "banner": "/knowledge-base/%F0%9F%93%90%20Advanced%20Mathematics/random-process/assets/Pasted%20image%2020260720193810.png",
-    "updatedAt": "2026-09-15T10:45:23.700Z",
+    "updatedAt": "2026-12-11T17:21:42.595Z",
     "words": 1184,
     "readingMinutes": 7
   },
@@ -269,7 +269,7 @@ export const knowledgeBase = [
     "section": "knowledge-base",
     "introduction": "The variational lower bound (VLB), also called the evidence lower bound (ELBO), is a tractable lower bound on a latent-variable model's log evidence. Use it when exact posterior inference or marginal-likelihood evaluation is intractable.",
     "banner": "/kb-banners/variational-lower-bound.svg",
-    "updatedAt": "2026-09-15T10:45:23.684Z",
+    "updatedAt": "2026-12-11T17:21:42.590Z",
     "words": 421,
     "readingMinutes": 2
   },
@@ -293,7 +293,7 @@ export const knowledgeBase = [
     "section": "knowledge-base",
     "introduction": "A Markov decision process formalizes sequential decision making with states, actions, rewards and transition probabilities. Use it to set up value and policy iteration, and as the base model that reinforcement learning methods optimize.",
     "banner": "/knowledge-base/%F0%9F%93%90%20Advanced%20Mathematics/random-process/assets/Pasted%20image%2020260713232043.png",
-    "updatedAt": "2026-09-15T10:47:25.383Z",
+    "updatedAt": "2026-12-11T17:21:42.597Z",
     "words": 1705,
     "readingMinutes": 9
   },
@@ -314,7 +314,7 @@ export const knowledgeBase = [
     "section": "knowledge-base",
     "introduction": "Best-first, A* and beam search are the three practical ways to steer a search with a heuristic. Use them for path finding, planning and sequence decoding - A-star when an admissible heuristic is available, beam search when the frontier must stay small.",
     "banner": "/knowledge-base/%F0%9F%8D%BF%20CS%20Algorithms/assets/Pasted%20image%2020260722163113.png",
-    "updatedAt": "2026-09-15T10:45:23.626Z",
+    "updatedAt": "2026-12-11T17:21:42.550Z",
     "words": 636,
     "readingMinutes": 4
   },
@@ -334,7 +334,7 @@ export const knowledgeBase = [
     "section": "knowledge-base",
     "introduction": "KMP (Knuth-Morris-Pratt) matches a pattern inside a longer text in linear time by reusing the longest proper prefix-suffix overlap, so the scan never backtracks. Here it locates a section's exact line range inside a long note, which is what Equation Citator needs for embedded previews.",
     "banner": "/knowledge-base/%F0%9F%8D%BF%20CS%20Algorithms/assets/Pasted%20image%2020260629090315.png",
-    "updatedAt": "2026-09-15T10:47:25.338Z",
+    "updatedAt": "2026-12-11T17:21:42.551Z",
     "words": 359,
     "readingMinutes": 2
   },
@@ -349,7 +349,7 @@ export const knowledgeBase = [
     "section": "knowledge-base",
     "introduction": "Since this knowledge base is a collection of notes and arrangements for systematic knowledges, and most of contents are collected and summarized from the reference articles, I don't claim the copyright for the content that summarized or...",
     "banner": null,
-    "updatedAt": "2026-07-19T23:52:03.821Z",
+    "updatedAt": "2026-12-11T17:21:42.497Z",
     "words": 108,
     "readingMinutes": 1
   }
@@ -1042,7 +1042,7 @@ export const posts = [
     "section": "posts",
     "introduction": "Welcome This folder stores short daily posts.",
     "banner": null,
-    "updatedAt": "2026-06-29T15:04:53.259Z",
+    "updatedAt": "2026-06-28T06:10:17.905Z",
     "words": 7,
     "readingMinutes": 1
   }
@@ -1286,6 +1286,28 @@ export const knowledgeBaseTagStats = [
 
 export const latestKnowledgeBase = [
   {
+    "title": "3. Definition of Common Mechanical Modulus",
+    "route": "/knowledge-base/🧑‍🔬Mechanics/🧊 Basics of Finite Element Method/3. Definition of Common Mechanical Modulus",
+    "tags": [
+      "mechanics/bulk-modulus",
+      "mechanics/shear-modulus"
+    ],
+    "categories": [
+      "🧑‍🔬Mechanics",
+      "🧊 Basics of Finite Element Method"
+    ],
+    "categorySegments": [
+      "🧑‍🔬Mechanics",
+      "🧊 Basics of Finite Element Method"
+    ],
+    "section": "knowledge-base",
+    "introduction": "Bulk modulus, shear modulus, Young's modulus and Poisson's ratio are the handful of constants that connect stress and strain in linear elasticity. Use this page to define and convert between them when feeding material data into a simulation.",
+    "banner": "/kb-banners/mechanical-modulus.svg",
+    "updatedAt": "2026-12-11T17:21:42.620Z",
+    "words": 250,
+    "readingMinutes": 1
+  },
+  {
     "title": "2. Strong and Weak Form of Linear Elasticity Equivalence",
     "route": "/knowledge-base/🧑‍🔬Mechanics/🧊 Basics of Finite Element Method/2. Strong and Weak Form of Linear Elasticity Equivalence",
     "tags": [
@@ -1304,7 +1326,7 @@ export const latestKnowledgeBase = [
     "section": "knowledge-base",
     "introduction": "The weak (variational) form follows from the strong equilibrium equations by testing with virtual displacements and integrating by parts. Use it as the blueprint of a finite-element implementation: it fixes the trial and test spaces, the bilinear form and the Neumann terms.",
     "banner": "/knowledge-base/%F0%9F%A7%91%E2%80%8D%F0%9F%94%ACMechanics/%F0%9F%A7%8A%20Basics%20of%20Finite%20Element%20Method/assets/Pasted%20image%2020260804104010.png",
-    "updatedAt": "2026-09-15T10:47:25.456Z",
+    "updatedAt": "2026-12-11T17:21:42.619Z",
     "words": 696,
     "readingMinutes": 4
   },
@@ -1327,9 +1349,32 @@ export const latestKnowledgeBase = [
     "section": "knowledge-base",
     "introduction": "Voigt notation packs symmetric stress and strain tensors into six-component vectors, so the elasticity tensor becomes a symmetric 6x6 matrix. Use it to read, write and implement constitutive laws compactly, including their FEniCSx form.",
     "banner": "/knowledge-base/%F0%9F%A7%91%E2%80%8D%F0%9F%94%ACMechanics/%F0%9F%A7%8A%20Basics%20of%20Finite%20Element%20Method/assets/Pasted%20image%2020260803114706.png",
-    "updatedAt": "2026-09-15T10:47:25.448Z",
+    "updatedAt": "2026-12-11T17:21:42.618Z",
     "words": 672,
     "readingMinutes": 4
+  },
+  {
+    "title": "1. Trust Region Policy Optimization (TRPO)",
+    "route": "/knowledge-base/📖 DeepLearning Theories/Reinforcement Learning/1. Trust Region Policy Optimization (TRPO)",
+    "tags": [
+      "math/random-state-functions",
+      "math/total-variation-divergence",
+      "reinforcement-learning/TRPO"
+    ],
+    "categories": [
+      "📖 DeepLearning Theories",
+      "Reinforcement Learning"
+    ],
+    "categorySegments": [
+      "📖 DeepLearning Theories",
+      "Reinforcement Learning"
+    ],
+    "section": "knowledge-base",
+    "introduction": "TRPO improves a policy monotonically by maximizing a surrogate advantage inside a trust region measured with KL divergence. Use it when policy-gradient updates must stay stable, and as the reference that later methods such as PPO simplify.",
+    "banner": "/knowledge-base/%F0%9F%93%96%20DeepLearning%20Theories/Reinforcement%20Learning/assets/Pasted%20image%2020260720002534.png",
+    "updatedAt": "2026-12-11T17:21:42.612Z",
+    "words": 2371,
+    "readingMinutes": 13
   },
   {
     "title": "4. Markov-decision-process",
@@ -1351,118 +1396,9 @@ export const latestKnowledgeBase = [
     "section": "knowledge-base",
     "introduction": "A Markov decision process formalizes sequential decision making with states, actions, rewards and transition probabilities. Use it to set up value and policy iteration, and as the base model that reinforcement learning methods optimize.",
     "banner": "/knowledge-base/%F0%9F%93%90%20Advanced%20Mathematics/random-process/assets/Pasted%20image%2020260713232043.png",
-    "updatedAt": "2026-09-15T10:47:25.383Z",
+    "updatedAt": "2026-12-11T17:21:42.597Z",
     "words": 1705,
     "readingMinutes": 9
-  },
-  {
-    "title": "1. Karush–Kuhn–Tucker (KKT) conditions",
-    "route": "/knowledge-base/📐 Advanced Mathematics/optimum-theories/1. Karush–Kuhn–Tucker (KKT) conditions",
-    "tags": [
-      "math/KKT-condition",
-      "optimum-condition"
-    ],
-    "categories": [
-      "📐 Advanced Mathematics",
-      "optimum theories"
-    ],
-    "categorySegments": [
-      "📐 Advanced Mathematics",
-      "optimum-theories"
-    ],
-    "section": "knowledge-base",
-    "introduction": "The KKT conditions turn a constrained optimization problem into stationarity, feasibility and complementary-slackness equations. Use them to test whether a candidate point can be optimal, and to derive closed-form solutions for constrained learning problems.",
-    "banner": "/kb-banners/kkt-conditions.svg",
-    "updatedAt": "2026-09-15T10:47:25.364Z",
-    "words": 276,
-    "readingMinutes": 2
-  },
-  {
-    "title": "1. Design of Metamaterials using Topology Optimization",
-    "route": "/knowledge-base/👨‍🚒 Applied Mechanics and Enginerring/🏑 Topology Optimization/1. Design of Metamaterials using Topology Optimization",
-    "tags": [
-      "mechanics/metamaterial",
-      "mechanics/topology-optimization"
-    ],
-    "categories": [
-      "👨‍🚒 Applied Mechanics and Enginerring",
-      "🏑 Topology Optimization"
-    ],
-    "categorySegments": [
-      "👨‍🚒 Applied Mechanics and Enginerring",
-      "🏑 Topology Optimization"
-    ],
-    "section": "knowledge-base",
-    "introduction": "Property-based topology optimization designs a microstructure whose homogenized stiffness matches a target tensor. Use it to synthesize metamaterial unit cells with SIMP, filters and sensitivity weighting, then to verify the result with a full-scale finite-element model.",
-    "banner": "/knowledge-base/%F0%9F%91%A8%E2%80%8D%F0%9F%9A%92%20Applied%20Mechanics%20and%20Enginerring/%F0%9F%8F%91%20Topology%20Optimization/assets/Pasted%20image%2020260807121002.png",
-    "updatedAt": "2026-09-15T10:47:25.357Z",
-    "words": 1577,
-    "readingMinutes": 9
-  },
-  {
-    "title": "KMP algorithm for sub-sequence-search",
-    "route": "/knowledge-base/🍿 CS Algorithms/KMP algorithm for sub-sequence-search",
-    "tags": [
-      "algorithm/sequence-search",
-      "algorithms/KMP"
-    ],
-    "categories": [
-      "🍿 CS Algorithms"
-    ],
-    "categorySegments": [
-      "🍿 CS Algorithms"
-    ],
-    "section": "knowledge-base",
-    "introduction": "KMP (Knuth-Morris-Pratt) matches a pattern inside a longer text in linear time by reusing the longest proper prefix-suffix overlap, so the scan never backtracks. Here it locates a section's exact line range inside a long note, which is what Equation Citator needs for embedded previews.",
-    "banner": "/knowledge-base/%F0%9F%8D%BF%20CS%20Algorithms/assets/Pasted%20image%2020260629090315.png",
-    "updatedAt": "2026-09-15T10:47:25.338Z",
-    "words": 359,
-    "readingMinutes": 2
-  },
-  {
-    "title": "3. Definition of Common Mechanical Modulus",
-    "route": "/knowledge-base/🧑‍🔬Mechanics/🧊 Basics of Finite Element Method/3. Definition of Common Mechanical Modulus",
-    "tags": [
-      "mechanics/bulk-modulus",
-      "mechanics/shear-modulus"
-    ],
-    "categories": [
-      "🧑‍🔬Mechanics",
-      "🧊 Basics of Finite Element Method"
-    ],
-    "categorySegments": [
-      "🧑‍🔬Mechanics",
-      "🧊 Basics of Finite Element Method"
-    ],
-    "section": "knowledge-base",
-    "introduction": "Bulk modulus, shear modulus, Young's modulus and Poisson's ratio are the handful of constants that connect stress and strain in linear elasticity. Use this page to define and convert between them when feeding material data into a simulation.",
-    "banner": "/kb-banners/mechanical-modulus.svg",
-    "updatedAt": "2026-09-15T10:45:23.792Z",
-    "words": 250,
-    "readingMinutes": 1
-  },
-  {
-    "title": "1. Trust Region Policy Optimization (TRPO)",
-    "route": "/knowledge-base/📖 DeepLearning Theories/Reinforcement Learning/1. Trust Region Policy Optimization (TRPO)",
-    "tags": [
-      "math/random-state-functions",
-      "math/total-variation-divergence",
-      "reinforcement-learning/TRPO"
-    ],
-    "categories": [
-      "📖 DeepLearning Theories",
-      "Reinforcement Learning"
-    ],
-    "categorySegments": [
-      "📖 DeepLearning Theories",
-      "Reinforcement Learning"
-    ],
-    "section": "knowledge-base",
-    "introduction": "TRPO improves a policy monotonically by maximizing a surrogate advantage inside a trust region measured with KL divergence. Use it when policy-gradient updates must stay stable, and as the reference that later methods such as PPO simplify.",
-    "banner": "/knowledge-base/%F0%9F%93%96%20DeepLearning%20Theories/Reinforcement%20Learning/assets/Pasted%20image%2020260720002534.png",
-    "updatedAt": "2026-09-15T10:45:23.717Z",
-    "words": 2371,
-    "readingMinutes": 13
   },
   {
     "title": "3. Markov Chain & Markov Sampling",
@@ -1485,9 +1421,31 @@ export const latestKnowledgeBase = [
     "section": "knowledge-base",
     "introduction": "A Markov chain describes memoryless state transitions, and Markov-chain Monte-Carlo turns such a chain into a sampler for a distribution known only up to a constant. Use Metropolis-Hastings or Gibbs sampling when direct sampling from the target is impossible.",
     "banner": "/knowledge-base/%F0%9F%93%90%20Advanced%20Mathematics/random-process/assets/Pasted%20image%2020260720193810.png",
-    "updatedAt": "2026-09-15T10:45:23.700Z",
+    "updatedAt": "2026-12-11T17:21:42.595Z",
     "words": 1184,
     "readingMinutes": 7
+  },
+  {
+    "title": "1. Summary for basics of probability theory-Prior and Posterior Probability",
+    "route": "/knowledge-base/📐 Advanced Mathematics/random-process/1. Summary for basics of probability theory-Prior and Posterior Probability",
+    "tags": [
+      "math/bayes-theorem",
+      "math/probability"
+    ],
+    "categories": [
+      "📐 Advanced Mathematics",
+      "random process"
+    ],
+    "categorySegments": [
+      "📐 Advanced Mathematics",
+      "random-process"
+    ],
+    "section": "knowledge-base",
+    "introduction": "Prior, likelihood and posterior describe how a belief about a hidden parameter is updated by observed data. Use this summary as the reference for Bayes rule before moving on to sampling, Markov chains and variational inference.",
+    "banner": "/kb-banners/prior-posterior.svg",
+    "updatedAt": "2026-12-11T17:21:42.594Z",
+    "words": 382,
+    "readingMinutes": 2
   },
   {
     "title": "2. Monte-Carlo Sampling and Importance Sampling",
@@ -1508,9 +1466,30 @@ export const latestKnowledgeBase = [
     "section": "knowledge-base",
     "introduction": "Monte-Carlo estimates an expectation by averaging samples, while importance sampling reweights samples from a proposal distribution to cut the variance. Use them when the integral has no closed form, and as the sampling intuition behind MCMC and variational methods.",
     "banner": "/knowledge-base/%F0%9F%93%90%20Advanced%20Mathematics/random-process/assets/Pasted%20image%2020260720194001.png",
-    "updatedAt": "2026-09-15T10:45:23.692Z",
+    "updatedAt": "2026-12-11T17:21:42.594Z",
     "words": 676,
     "readingMinutes": 4
+  },
+  {
+    "title": "2. Kullback-Leibler divergence",
+    "route": "/knowledge-base/📐 Advanced Mathematics/optimum-theories/2. Kullback-Leibler divergence",
+    "tags": [
+      "math/KL-divergence"
+    ],
+    "categories": [
+      "📐 Advanced Mathematics",
+      "optimum theories"
+    ],
+    "categorySegments": [
+      "📐 Advanced Mathematics",
+      "optimum-theories"
+    ],
+    "section": "knowledge-base",
+    "introduction": "The KL divergence evaluates the difference of two different distributions, It's often a powerful tool for make two distributions coincide in the training of deep-learning neural networks.",
+    "banner": "/knowledge-base/%F0%9F%93%90%20Advanced%20Mathematics/optimum-theories/assets/Pasted%20image%2020260719120010.png",
+    "updatedAt": "2026-12-11T17:21:42.590Z",
+    "words": 465,
+    "readingMinutes": 3
   },
   {
     "title": "3. Variational Lower Bound (VLB)",
@@ -1531,15 +1510,94 @@ export const latestKnowledgeBase = [
     "section": "knowledge-base",
     "introduction": "The variational lower bound (VLB), also called the evidence lower bound (ELBO), is a tractable lower bound on a latent-variable model's log evidence. Use it when exact posterior inference or marginal-likelihood evaluation is intractable.",
     "banner": "/kb-banners/variational-lower-bound.svg",
-    "updatedAt": "2026-09-15T10:45:23.684Z",
+    "updatedAt": "2026-12-11T17:21:42.590Z",
     "words": 421,
     "readingMinutes": 2
   },
   {
-    "title": "2. Kullback-Leibler divergence",
-    "route": "/knowledge-base/📐 Advanced Mathematics/optimum-theories/2. Kullback-Leibler divergence",
+    "title": "1. Design of Metamaterials using Topology Optimization",
+    "route": "/knowledge-base/👨‍🚒 Applied Mechanics and Enginerring/🏑 Topology Optimization/1. Design of Metamaterials using Topology Optimization",
     "tags": [
-      "math/KL-divergence"
+      "mechanics/metamaterial",
+      "mechanics/topology-optimization"
+    ],
+    "categories": [
+      "👨‍🚒 Applied Mechanics and Enginerring",
+      "🏑 Topology Optimization"
+    ],
+    "categorySegments": [
+      "👨‍🚒 Applied Mechanics and Enginerring",
+      "🏑 Topology Optimization"
+    ],
+    "section": "knowledge-base",
+    "introduction": "Property-based topology optimization designs a microstructure whose homogenized stiffness matches a target tensor. Use it to synthesize metamaterial unit cells with SIMP, filters and sensitivity weighting, then to verify the result with a full-scale finite-element model.",
+    "banner": "/knowledge-base/%F0%9F%91%A8%E2%80%8D%F0%9F%9A%92%20Applied%20Mechanics%20and%20Enginerring/%F0%9F%8F%91%20Topology%20Optimization/assets/Pasted%20image%2020260807121002.png",
+    "updatedAt": "2026-12-11T17:21:42.558Z",
+    "words": 1577,
+    "readingMinutes": 9
+  },
+  {
+    "title": "KMP algorithm for sub-sequence-search",
+    "route": "/knowledge-base/🍿 CS Algorithms/KMP algorithm for sub-sequence-search",
+    "tags": [
+      "algorithm/sequence-search",
+      "algorithms/KMP"
+    ],
+    "categories": [
+      "🍿 CS Algorithms"
+    ],
+    "categorySegments": [
+      "🍿 CS Algorithms"
+    ],
+    "section": "knowledge-base",
+    "introduction": "KMP (Knuth-Morris-Pratt) matches a pattern inside a longer text in linear time by reusing the longest proper prefix-suffix overlap, so the scan never backtracks. Here it locates a section's exact line range inside a long note, which is what Equation Citator needs for embedded previews.",
+    "banner": "/knowledge-base/%F0%9F%8D%BF%20CS%20Algorithms/assets/Pasted%20image%2020260629090315.png",
+    "updatedAt": "2026-12-11T17:21:42.551Z",
+    "words": 359,
+    "readingMinutes": 2
+  },
+  {
+    "title": "Best-first, A-star and Beam Search",
+    "route": "/knowledge-base/🍿 CS Algorithms/Best-first, A-star and Beam Search",
+    "tags": [
+      "algorithms/a-star-search",
+      "algorithms/beam-search",
+      "algorithms/best-first-search"
+    ],
+    "categories": [
+      "🍿 CS Algorithms"
+    ],
+    "categorySegments": [
+      "🍿 CS Algorithms"
+    ],
+    "section": "knowledge-base",
+    "introduction": "Best-first, A* and beam search are the three practical ways to steer a search with a heuristic. Use them for path finding, planning and sequence decoding - A-star when an admissible heuristic is available, beam search when the frontier must stay small.",
+    "banner": "/knowledge-base/%F0%9F%8D%BF%20CS%20Algorithms/assets/Pasted%20image%2020260722163113.png",
+    "updatedAt": "2026-12-11T17:21:42.550Z",
+    "words": 636,
+    "readingMinutes": 4
+  },
+  {
+    "title": "LICENSE",
+    "route": "/knowledge-base/LICENSE",
+    "tags": [],
+    "categories": [
+      "Unclassified"
+    ],
+    "categorySegments": [],
+    "section": "knowledge-base",
+    "introduction": "Since this knowledge base is a collection of notes and arrangements for systematic knowledges, and most of contents are collected and summarized from the reference articles, I don't claim the copyright for the content that summarized or...",
+    "banner": null,
+    "updatedAt": "2026-12-11T17:21:42.497Z",
+    "words": 108,
+    "readingMinutes": 1
+  },
+  {
+    "title": "1. Karush–Kuhn–Tucker (KKT) conditions",
+    "route": "/knowledge-base/📐 Advanced Mathematics/optimum-theories/1. Karush–Kuhn–Tucker (KKT) conditions",
+    "tags": [
+      "math/KKT-condition",
+      "optimum-condition"
     ],
     "categories": [
       "📐 Advanced Mathematics",
@@ -1550,11 +1608,11 @@ export const latestKnowledgeBase = [
       "optimum-theories"
     ],
     "section": "knowledge-base",
-    "introduction": "The KL divergence evaluates the difference of two different distributions, It's often a powerful tool for make two distributions coincide in the training of deep-learning neural networks.",
-    "banner": "/knowledge-base/%F0%9F%93%90%20Advanced%20Mathematics/optimum-theories/assets/Pasted%20image%2020260719120010.png",
-    "updatedAt": "2026-09-15T10:45:23.675Z",
-    "words": 465,
-    "readingMinutes": 3
+    "introduction": "The KKT conditions turn a constrained optimization problem into stationarity, feasibility and complementary-slackness equations. Use them to test whether a candidate point can be optimal, and to derive closed-form solutions for constrained learning problems.",
+    "banner": "/kb-banners/kkt-conditions.svg",
+    "updatedAt": "2026-07-16T11:03:21.961Z",
+    "words": 276,
+    "readingMinutes": 2
   },
   {
     "title": "1. Sigma-algebra and Lebesgue measure",
@@ -1577,67 +1635,9 @@ export const latestKnowledgeBase = [
     "section": "knowledge-base",
     "introduction": "A sigma-algebra is the collection of sets a measure is allowed to touch, and the Lebesgue measure extends length to almost every subset of the real line. Use them as the foundation before measure-theoretic probability, integration and Monte-Carlo arguments.",
     "banner": "/kb-banners/sigma-algebra.svg",
-    "updatedAt": "2026-09-15T10:45:23.659Z",
+    "updatedAt": "2026-07-16T11:03:21.957Z",
     "words": 853,
     "readingMinutes": 5
-  },
-  {
-    "title": "Best-first, A-star and Beam Search",
-    "route": "/knowledge-base/🍿 CS Algorithms/Best-first, A-star and Beam Search",
-    "tags": [
-      "algorithms/a-star-search",
-      "algorithms/beam-search",
-      "algorithms/best-first-search"
-    ],
-    "categories": [
-      "🍿 CS Algorithms"
-    ],
-    "categorySegments": [
-      "🍿 CS Algorithms"
-    ],
-    "section": "knowledge-base",
-    "introduction": "Best-first, A* and beam search are the three practical ways to steer a search with a heuristic. Use them for path finding, planning and sequence decoding - A-star when an admissible heuristic is available, beam search when the frontier must stay small.",
-    "banner": "/knowledge-base/%F0%9F%8D%BF%20CS%20Algorithms/assets/Pasted%20image%2020260722163113.png",
-    "updatedAt": "2026-09-15T10:45:23.626Z",
-    "words": 636,
-    "readingMinutes": 4
-  },
-  {
-    "title": "1. Summary for basics of probability theory-Prior and Posterior Probability",
-    "route": "/knowledge-base/📐 Advanced Mathematics/random-process/1. Summary for basics of probability theory-Prior and Posterior Probability",
-    "tags": [
-      "math/bayes-theorem",
-      "math/probability"
-    ],
-    "categories": [
-      "📐 Advanced Mathematics",
-      "random process"
-    ],
-    "categorySegments": [
-      "📐 Advanced Mathematics",
-      "random-process"
-    ],
-    "section": "knowledge-base",
-    "introduction": "Prior, likelihood and posterior describe how a belief about a hidden parameter is updated by observed data. Use this summary as the reference for Bayes rule before moving on to sampling, Markov chains and variational inference.",
-    "banner": "/kb-banners/prior-posterior.svg",
-    "updatedAt": "2026-09-15T10:42:05.086Z",
-    "words": 382,
-    "readingMinutes": 2
-  },
-  {
-    "title": "LICENSE",
-    "route": "/knowledge-base/LICENSE",
-    "tags": [],
-    "categories": [
-      "Unclassified"
-    ],
-    "categorySegments": [],
-    "section": "knowledge-base",
-    "introduction": "Since this knowledge base is a collection of notes and arrangements for systematic knowledges, and most of contents are collected and summarized from the reference articles, I don't claim the copyright for the content that summarized or...",
-    "banner": null,
-    "updatedAt": "2026-07-19T23:52:03.821Z",
-    "words": 108,
-    "readingMinutes": 1
   }
 ]
 
@@ -1653,14 +1653,14 @@ export const latestPosts = [
     "section": "posts",
     "introduction": "Welcome This folder stores short daily posts.",
     "banner": null,
-    "updatedAt": "2026-06-29T15:04:53.259Z",
+    "updatedAt": "2026-06-28T06:10:17.905Z",
     "words": 7,
     "readingMinutes": 1
   }
 ]
 
 export const contentStats = {
-  "generatedAt": "2026-09-15T11:04:22.081Z",
+  "generatedAt": "2026-12-11T17:49:23.896Z",
   "notes": 16,
   "posts": 1,
   "folders": 11,
@@ -1669,5 +1669,5 @@ export const contentStats = {
   "readingMinutes": 72,
   "bannerCount": 15,
   "introductionCount": 16,
-  "latestUpdate": "2026-09-15T10:47:25.456Z"
+  "latestUpdate": "2026-12-11T17:21:42.620Z"
 }

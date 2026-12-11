@@ -104,6 +104,7 @@ export default defineConfig({
       { text: 'Knowledge Base', link: '/knowledge-base/' },
       { text: 'Posts', link: '/posts/' },
       { text: 'Projects', link: '/projects' },
+      { text: 'Tools', link: '/tools/' },
       { text: 'About Me', link: '/about' }
     ],
     search: {

@@ -112,6 +112,43 @@
   }
   .preview canvas { display: block; position: relative; touch-action: none; }
   .swatch { height: 14px; margin-top: 6px; border: 1px solid var(--line); border-radius: 4px; }
+  .combo { position: relative; }
+  .combo-button {
+    width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px 8px;
+    border: 1px solid var(--line); border-radius: 5px; background: var(--field);
+    color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  }
+  .combo-button:hover { background: var(--hover); }
+  .combo-button:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .combo-value { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .combo-preview {
+    flex: 0 0 108px; height: 10px; border: 1px solid var(--line); border-radius: 3px;
+  }
+  .combo-menu {
+    position: absolute; z-index: 40; left: 0; right: 0; margin-top: 4px;
+    max-height: 330px; overflow: auto; padding: 4px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .22);
+  }
+  .combo-group {
+    padding: 7px 8px 3px; font-size: 11px; font-weight: 600; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .combo-option {
+    display: flex; align-items: center; gap: 10px; padding: 4px 8px;
+    border-radius: 4px; cursor: pointer;
+  }
+  .combo-option:hover, .combo-option:focus { background: var(--hover); outline: none; }
+  .combo-option[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+  .combo-option .combo-name {
+    flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .combo-option .combo-bar {
+    flex: 0 0 108px; height: 9px; border-radius: 2px;
+    border: 1px solid rgba(0, 0, 0, .3);
+  }
+  .combo-option[aria-selected="true"] .combo-bar { border-color: rgba(255, 255, 255, .7); }
+  .combo-empty { padding: 6px 8px; color: var(--muted); }
   .hint { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
   .md-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
   .md-note code, .hint code { background: var(--chip); padding: 1px 4px; border-radius: 3px; }
@@ -148,9 +185,15 @@
           <input type="text" id="cmapSearch" placeholder="turbo, batlow, diverging...">
         </div>
         <div class="field">
-          <label for="cmap">Colormap</label>
-          <select id="cmap"></select>
-          <div class="swatch" id="cmapSwatch" aria-hidden="true"></div>
+          <label id="cmapLabel" for="cmapButton">Colormap</label>
+          <div class="combo" id="cmapCombo">
+            <button type="button" class="combo-button" id="cmapButton"
+                    aria-haspopup="listbox" aria-expanded="false" aria-labelledby="cmapLabel">
+              <span class="combo-value" id="cmapButtonLabel"></span>
+              <span class="combo-preview" id="cmapButtonSwatch" aria-hidden="true"></span>
+            </button>
+            <div class="combo-menu" id="cmapMenu" role="listbox" aria-labelledby="cmapLabel" hidden></div>
+          </div>
           <div class="hint" id="cmapHint"></div>
         </div>
         <div id="customField" hidden>
@@ -351,6 +394,9 @@
  * ------------------------------------------------------------------ */
 
 const PT_MM = 25.4 / 72;             // points to millimetres
+/* Text is measured at a large reference size and scaled: Canvas metrics are
+   quantised at the real 2-6 px sizes and would bias every baseline. */
+const MEASURE_PX = 100;
 const COLORMAPS = JSON.parse(document.getElementById('colormap-data').textContent);
 const SAMPLES = COLORMAPS.samples;
 const $ = id => document.getElementById(id);
@@ -633,14 +679,20 @@ function layout() {
 }
 /* Half the rendered title length in mm (0 when there is no title text). */
 const measureCtx = document.createElement('canvas').getContext('2d');
+function measureRichMm(spans, mmSize) {
+  let total = 0;
+  const base = `${MEASURE_PX}px ${state.fontFamily}`;
+  for (const span of spans) {
+    measureCtx.font = spanStyle(span, base);
+    total += measureCtx.measureText(span.text).width;
+  }
+  return total * (mmSize / MEASURE_PX);
+}
 function titleHalfLength() {
   if (!state.showTitle) return 0;
   const spans = parseRich(state.titleText);
   if (!spans.length) return 0;
-  const base = `${state.titleFont * PT_MM}px ${state.fontFamily}`;
-  let total = 0;
-  for (const span of spans) total += measureSpan(span, measureCtx, base);
-  return total / 2;
+  return measureRichMm(spans, state.titleFont * PT_MM) / 2;
 }
 /* Half the thickness of a title line, in mm. */
 function titleHalfThickness() {
@@ -648,12 +700,13 @@ function titleHalfThickness() {
 }
 /* Widest tick label in mm, so the page reserves exactly enough room for it. */
 function maxTickLabelWidthMm() {
-  measureCtx.font = `${state.tickFont * PT_MM}px ${state.fontFamily}`;
+  measureCtx.font = `${MEASURE_PX}px ${state.fontFamily}`;
   let widest = 0;
   for (const tick of tickPositions(null)) {
     widest = Math.max(widest, measureCtx.measureText(String(tick.value)).width);
   }
-  return widest || state.tickFont * PT_MM * 2;
+  return (widest || state.tickFont * PT_MM * 2 * MEASURE_PX)
+         * (state.tickFont * PT_MM / MEASURE_PX);
 }
 
 /* ---------- rendering ---------------------------------------------- */
@@ -718,6 +771,21 @@ function alongSpanMm(L) {
   return (L.side === 'top' || L.side === 'bottom') ? L.barW : L.barL;
 }
 
+/* Ink extents of a tick label in mm. Both renderers place the alphabetic
+   baseline explicitly: Inkscape does not honour dominant-baseline the way a
+   browser does, which shifted the labels off their ticks. */
+function tickInk(text) {
+  measureCtx.font = `${MEASURE_PX}px ${state.fontFamily}`;
+  const m = measureCtx.measureText(text);
+  const scale = state.tickFont * PT_MM / MEASURE_PX;
+  const asc = m.actualBoundingBoxAscent * scale;
+  const desc = m.actualBoundingBoxDescent * scale;
+  return {
+    asc: Number.isFinite(asc) && asc > 0 ? asc : state.tickFont * PT_MM * 0.72,
+    desc: Number.isFinite(desc) ? desc : 0,
+  };
+}
+
 function drawTicks(ctx, L, px) {
   const ticks = tickPositions(L);
   const barX = L.originX, barY = L.originY;
@@ -726,42 +794,43 @@ function drawTicks(ctx, L, px) {
   ctx.fillStyle = '#000';
   ctx.lineWidth = Math.max(1, 0.3 * PT_MM * px);
   const baseFont = `${state.tickFont * PT_MM * px}px ${state.fontFamily}`;
-  ctx.textBaseline = 'middle';
+  ctx.textBaseline = 'alphabetic';
 
   for (const tick of ticks) {
     const p = alongPosition(L, tick, along);
+    const label = String(tick.value);
+    const ink = tickInk(label);
+    const asc = ink.asc * px, desc = ink.desc * px;
+    const middle = (asc - desc) / 2;
     if (L.side === 'right') {
       const x0 = barX + (state.tickDir === 'out' ? L.barW*px : L.barW*px - L.tickLen*px);
       const x1 = barX + (state.tickDir === 'out' ? L.barW*px + L.tickLen*px : L.barW*px);
       ctx.beginPath(); ctx.moveTo(x0, barY + p); ctx.lineTo(x1, barY + p); ctx.stroke();
       ctx.font = baseFont;
       ctx.textAlign = 'left';
-      ctx.fillText(String(tick.value), x1 + L.labelGap*px, barY + p);
+      ctx.fillText(label, x1 + L.labelGap*px, barY + p + middle);
     } else if (L.side === 'left') {
       const x0 = barX + (state.tickDir === 'out' ? -L.tickLen*px : 0);
       const x1 = barX + (state.tickDir === 'out' ? 0 : L.tickLen*px);
       ctx.beginPath(); ctx.moveTo(x0, barY + p); ctx.lineTo(x1, barY + p); ctx.stroke();
       ctx.font = baseFont;
       ctx.textAlign = 'right';
-      ctx.fillText(String(tick.value), x1 - L.labelGap*px, barY + p);
+      // The labels sit beyond the tick end, not against the bar edge.
+      ctx.fillText(label, barX - (state.tickDir === 'out' ? L.tickLen*px : 0) - L.labelGap*px, barY + p + middle);
     } else if (L.side === 'top') {
       const y0 = barY + (state.tickDir === 'out' ? -L.tickLen*px : 0);
       const y1 = barY + (state.tickDir === 'out' ? 0 : L.tickLen*px);
       ctx.beginPath(); ctx.moveTo(barX + p, y0); ctx.lineTo(barX + p, y1); ctx.stroke();
       ctx.font = baseFont;
       ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      ctx.fillText(String(tick.value), barX + p, y0 - L.labelGap*px);
-      ctx.textBaseline = 'middle';
+      ctx.fillText(label, barX + p, y0 - L.labelGap*px - desc);
     } else {
       const y0 = barY + L.barL*px + (state.tickDir === 'out' ? 0 : -L.tickLen*px);
       const y1 = barY + L.barL*px + (state.tickDir === 'out' ? L.tickLen*px : 0);
       ctx.beginPath(); ctx.moveTo(barX + p, y0); ctx.lineTo(barX + p, y1); ctx.stroke();
       ctx.font = baseFont;
       ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      ctx.fillText(String(tick.value), barX + p, y1 + L.labelGap*px);
-      ctx.textBaseline = 'middle';
+      ctx.fillText(label, barX + p, y1 + L.labelGap*px + asc);
     }
   }
 }
@@ -895,27 +964,30 @@ function svgBarParts(L) {
   const along = alongSpanMm(L);
   for (const tick of ticks) {
     const p = alongPosition(L, tick, along);
+    const label = String(tick.value);
+    const ink = tickInk(label);
+    const mid = (ink.asc - ink.desc) / 2;
     let line = '', text = '';
     if (L.side === 'right') {
       const x0 = L.originX + (state.tickDir === 'out' ? L.barW : L.barW - L.tickLen);
       const x1 = L.originX + (state.tickDir === 'out' ? L.barW + L.tickLen : L.barW);
       line = `M${x0} ${L.originY+p} L${x1} ${L.originY+p}`;
-      text = `<text x="${x1 + L.labelGap}" y="${L.originY+p}" font-size="${state.tickFont*PT_MM}" font-family="${state.fontFamily}" text-anchor="start" dominant-baseline="middle">${svgEscape(String(tick.value))}</text>`;
+      text = `<text x="${x1 + L.labelGap}" y="${L.originY+p+mid}" font-size="${state.tickFont*PT_MM}" font-family="${state.fontFamily}" text-anchor="start">${svgEscape(label)}</text>`;
     } else if (L.side === 'left') {
       const x0 = L.originX + (state.tickDir === 'out' ? -L.tickLen : 0);
       const x1 = L.originX + (state.tickDir === 'out' ? 0 : L.tickLen);
       line = `M${x0} ${L.originY+p} L${x1} ${L.originY+p}`;
-      text = `<text x="${x1 - L.labelGap}" y="${L.originY+p}" font-size="${state.tickFont*PT_MM}" font-family="${state.fontFamily}" text-anchor="end" dominant-baseline="middle">${svgEscape(String(tick.value))}</text>`;
+      text = `<text x="${L.originX - (state.tickDir === 'out' ? L.tickLen : 0) - L.labelGap}" y="${L.originY+p+mid}" font-size="${state.tickFont*PT_MM}" font-family="${state.fontFamily}" text-anchor="end">${svgEscape(label)}</text>`;
     } else if (L.side === 'top') {
       const y0 = L.originY + (state.tickDir === 'out' ? -L.tickLen : 0);
       const y1 = L.originY + (state.tickDir === 'out' ? 0 : L.tickLen);
       line = `M${L.originX+p} ${y0} L${L.originX+p} ${y1}`;
-      text = `<text x="${L.originX+p}" y="${y0 - L.labelGap}" font-size="${state.tickFont*PT_MM}" font-family="${state.fontFamily}" text-anchor="middle" dominant-baseline="auto">${svgEscape(String(tick.value))}</text>`;
+      text = `<text x="${L.originX+p}" y="${y0 - L.labelGap - ink.desc}" font-size="${state.tickFont*PT_MM}" font-family="${state.fontFamily}" text-anchor="middle">${svgEscape(label)}</text>`;
     } else {
       const y0 = L.originY + L.barL + (state.tickDir === 'out' ? 0 : -L.tickLen);
       const y1 = L.originY + L.barL + (state.tickDir === 'out' ? L.tickLen : 0);
       line = `M${L.originX+p} ${y0} L${L.originX+p} ${y1}`;
-      text = `<text x="${L.originX+p}" y="${y1 + L.labelGap}" font-size="${state.tickFont*PT_MM}" font-family="${state.fontFamily}" text-anchor="middle" dominant-baseline="hanging">${svgEscape(String(tick.value))}</text>`;
+      text = `<text x="${L.originX+p}" y="${y1 + L.labelGap + ink.asc}" font-size="${state.tickFont*PT_MM}" font-family="${state.fontFamily}" text-anchor="middle">${svgEscape(label)}</text>`;
     }
     parts.push(`<path d="${line}" stroke="#000" stroke-width="0.3" fill="none"/>`);
     parts.push(text);
@@ -1011,37 +1083,83 @@ function entrySortKey(entry) {
   return [reversed ? entry.name.slice(0, -2) : entry.name, reversed ? 1 : 0];
 }
 
-/* Fills a <select> with colormaps grouped by source; returns the option values. */
-function populateColormapSelect(select, entries, allSources) {
+/* Gradient string for a preview bar, sampled from the same RGB table. */
+function gradientCSS(name) {
+  const rgb = colormapRGB(name);
+  const n = rgb.length / 3;
+  const stops = [];
+  for (let i = 0; i < 32; i++) {
+    const idx = Math.round(i / 31 * (n - 1)) * 3;
+    stops.push(`rgb(${rgb[idx]},${rgb[idx+1]},${rgb[idx+2]})`);
+  }
+  return `linear-gradient(to right, ${stops.join(',')})`;
+}
+
+/* Rebuilds the grouped colormap list; every row carries its gradient preview. */
+function populateColormapMenu(entries, allSources) {
+  const menu = $('cmapMenu');
+  menu.innerHTML = '';
   const groups = new Map();
   for (const entry of entries) {
     const info = groupInfo(entry, allSources);
     if (!groups.has(info.label)) groups.set(info.label, { info, entries: [] });
     groups.get(info.label).entries.push(entry);
   }
-  select.innerHTML = '';
   const sorted = [...groups.values()].sort((a, b) =>
     a.info.sourceRank - b.info.sourceRank ||
     (a.info.sourceRank === 0 ? a.info.categoryRank - b.info.categoryRank : a.info.label.localeCompare(b.info.label)));
   for (const group of sorted) {
-    const optgroup = document.createElement('optgroup');
-    optgroup.label = group.info.label;
+    const header = document.createElement('div');
+    header.className = 'combo-group';
+    header.textContent = group.info.label;
+    menu.appendChild(header);
     group.entries.sort((p, q) => {
       const [pn, pr] = entrySortKey(p), [qn, qr] = entrySortKey(q);
       return pn.localeCompare(qn) || pr - qr;
     });
     for (const entry of group.entries) {
-      const option = document.createElement('option');
-      option.value = entry.name; option.textContent = entry.name;
-      optgroup.appendChild(option);
+      const row = document.createElement('div');
+      row.className = 'combo-option';
+      row.setAttribute('role', 'option');
+      row.tabIndex = -1;
+      row.dataset.name = entry.name;
+      row.setAttribute('aria-selected', String(entry.name === state.cmap));
+      const name = document.createElement('span');
+      name.className = 'combo-name';
+      name.textContent = entry.name;
+      const bar = document.createElement('span');
+      bar.className = 'combo-bar';
+      bar.style.background = gradientCSS(entry.name);
+      row.append(name, bar);
+      row.addEventListener('click', () => selectCmap(entry.name));
+      menu.appendChild(row);
     }
-    select.appendChild(optgroup);
   }
-  return [...select.options].map(option => option.value);
+  return [...menu.querySelectorAll('.combo-option')].map(row => row.dataset.name);
+}
+
+function markCmapSelected(name) {
+  for (const row of $('cmapMenu').querySelectorAll('.combo-option')) {
+    row.setAttribute('aria-selected', String(row.dataset.name === name));
+  }
+}
+
+function setComboOpen(open) {
+  $('cmapMenu').hidden = !open;
+  $('cmapButton').setAttribute('aria-expanded', String(open));
+}
+
+function selectCmap(name) {
+  state.cmap = name;
+  const entry = byName.get(name);
+  if (entry && entry.source !== 'custom') state.previousCmap = name;
+  setComboOpen(false);
+  markCmapSelected(name);
+  updateCmapHint();
+  update();
 }
 
 function fillColormaps() {
-  const select = $('cmap');
   const needle = $('cmapSearch').value.trim().toLowerCase();
   const entries = [];
   for (const entry of byName.values()) {
@@ -1049,25 +1167,24 @@ function fillColormaps() {
     if (needle && !entry.name.toLowerCase().includes(needle) && !(entry.group || '').toLowerCase().includes(needle)) continue;
     entries.push(entry);
   }
-  const names = populateColormapSelect(select, entries, state.source === 'all');
+  const names = populateColormapMenu(entries, state.source === 'all');
   if (names.includes(state.cmap)) {
-    select.value = state.cmap;
+    // keep the current choice
   } else if (names.length) {
-    const fallback = names.includes(state.previousCmap) ? state.previousCmap : names[0];
-    select.value = fallback;
-    state.cmap = fallback;
+    state.cmap = names.includes(state.previousCmap) ? state.previousCmap : names[0];
   } else {
-    const option = document.createElement('option');
-    option.value = ''; option.textContent = 'No match';
-    option.disabled = true; option.selected = true;
-    select.appendChild(option);
+    const empty = document.createElement('div');
+    empty.className = 'combo-empty';
+    empty.textContent = 'No match';
+    $('cmapMenu').appendChild(empty);
   }
+  markCmapSelected(state.cmap);
   updateCmapHint();
 }
 
 function updateCmapHint() {
-  const entry = byName.get($('cmap').value) || byName.get(state.cmap);
-  const count = $('cmap').querySelectorAll('option:not([disabled])').length;
+  const entry = byName.get(state.cmap);
+  const count = $('cmapMenu').querySelectorAll('.combo-option').length;
   if (!count) {
     $('cmapHint').textContent = state.source === 'custom'
       ? 'Enter at least one valid colour.'
@@ -1091,14 +1208,8 @@ function fillSourceNote() {
 }
 
 function updateSwatch() {
-  const rgb = colormapRGB(state.cmap);
-  const n = rgb.length / 3;
-  const stops = [];
-  for (let i = 0; i < 32; i++) {
-    const idx = Math.round(i / 31 * (n - 1)) * 3;
-    stops.push(`rgb(${rgb[idx]},${rgb[idx+1]},${rgb[idx+2]})`);
-  }
-  $('cmapSwatch').style.background = `linear-gradient(to right, ${stops.join(',')})`;
+  $('cmapButtonSwatch').style.background = gradientCSS(state.cmap);
+  $('cmapButtonLabel').textContent = state.cmap;
 }
 
 function bindSegment(id, key, after) {
@@ -1115,7 +1226,6 @@ function bindSegment(id, key, after) {
 }
 
 function readInputs() {
-  if ($('cmap').value) state.cmap = $('cmap').value;
   state.vmin = parseFloat($('vmin').value);
   state.vmax = parseFloat($('vmax').value);
   state.length = Math.max(1, parseFloat($('length').value) || 1);
@@ -1363,8 +1473,37 @@ $('cmapSource').addEventListener('change', () => {
   fillColormaps();
   update();
 });
-$('cmapSearch').addEventListener('input', () => { fillColormaps(); update(); });
-$('cmap').addEventListener('change', () => { update(); updateCmapHint(); });
+$('cmapSearch').addEventListener('input', () => { fillColormaps(); setComboOpen(true); update(); });
+$('cmapButton').addEventListener('click', event => {
+  event.stopPropagation();
+  setComboOpen($('cmapMenu').hidden);
+  if (!$('cmapMenu').hidden) {
+    const rows = $('cmapMenu').querySelectorAll('.combo-option');
+    const selected = $('cmapMenu').querySelector('.combo-option[aria-selected="true"]');
+    (selected || rows[0])?.focus();
+  }
+});
+document.addEventListener('click', event => {
+  if (!$('cmapCombo').contains(event.target)) setComboOpen(false);
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') setComboOpen(false);
+});
+$('cmapMenu').addEventListener('keydown', event => {
+  const rows = [...$('cmapMenu').querySelectorAll('.combo-option')];
+  const index = rows.indexOf(document.activeElement);
+  if (event.key === 'ArrowDown') {
+    event.preventDefault();
+    (rows[index + 1] || rows[0])?.focus();
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault();
+    (rows[index - 1] || rows[rows.length - 1])?.focus();
+  } else if ((event.key === 'Enter' || event.key === ' ') && index >= 0) {
+    event.preventDefault();
+    selectCmap(rows[index].dataset.name);
+    $('cmapButton').focus();
+  }
+});
 for (const id of ['customName', 'customColors']) {
   $(id).addEventListener('input', () => {
     if (state.source !== 'custom') return;

@@ -279,7 +279,7 @@
         </div>
         <div class="field">
           <label for="titleText">Title (Markdown)</label>
-          <textarea id="titleText">Effective Young's Modulus ($E/E_0$)</textarea>
+          <textarea id="titleText">Write Title by Markdown here</textarea>
           <div class="md-note">
             Markdown: <code>**bold**</code>, <code>*italic*</code>, <code>`code`</code>,
             <code>$math$</code> with <code>_sub</code> and <code>^sup</code>.
@@ -335,7 +335,7 @@
       <canvas id="canvas"></canvas>
     </div>
     <div class="checks" id="checks"></div>
-    <div class="hint">Drag the square handles to resize the bar, drag the title to move it, and drag the title's corner handle to resize the text.</div>
+    <div class="hint">Drag the square handles to resize the bar. Drag the title to set its margin from the bar (and slide it along the bar); drag its corner handle to resize the text.</div>
   </div>
 </div>
 
@@ -496,9 +496,9 @@ const state = {
   tickMode: 'auto', tickCount: 8, tickIncrement: 0.02, tickAnchor: 'increment',
   tickList: [0.04, 0.06, 0.08, 0.10, 0.12, 0.14, 0.16, 0.18],
   tickSize: 2, tickFont: 6,
-  showTitle: true, titleText: "Effective Young's Modulus ($E/E_0$)",
+  showTitle: true, titleText: 'Write Title by Markdown here',
   titlePos: 'auto', titleMargin: 4, titleFont: 8,
-  titleDx: 0, titleDy: 0,
+  titleSlide: 0,
   fontFamily: 'Times New Roman, Times, serif',
   theme: storedTheme(),
 };
@@ -536,95 +536,99 @@ function resolveTicks() {
 /* ---------- layout model (millimetres) ------------------------------ */
 function layout() {
   const vertical = state.orientation === 'vertical';
-  const barW = vertical ? state.width : state.length;   // across the bar thickness
-  const barL = vertical ? state.length : state.width;   // along the bar length
+  // Bar page sizes: barW runs along page x, barL along page y. A horizontal
+  // bar is the same box with its length on x and its thickness on y.
+  const barW = vertical ? state.width : state.length;
+  const barL = vertical ? state.length : state.width;
   const tickLen = state.tickSize * PT_MM;
   const tickGap = 0.6 * PT_MM;
   const labelGap = 1.2 * PT_MM;
   const fontMm = state.tickFont * PT_MM;
+  const labelHeight = fontMm * 1.15;
 
-  // Ticks on one side; "top"/"bottom" are mapped for horizontal bars.
+  // Ticks sit beside a vertical bar and above/below a horizontal one.
   let side = state.tickSide;
-  if (!vertical) side = state.tickSide === 'right' ? 'bottom' : state.tickSide === 'left' ? 'top' : state.tickSide;
+  if (vertical) side = state.tickSide === 'top' ? 'left' : state.tickSide === 'bottom' ? 'right' : state.tickSide;
+  else side = state.tickSide === 'right' ? 'bottom' : state.tickSide === 'left' ? 'top' : state.tickSide;
+  const ticksAside = side === 'left' || side === 'right';
 
-  const labelExtent = fontMm * 0.72 * 5 + labelGap;      // room for the numbers
-  const titleExtent = state.showTitle ? state.titleFont * PT_MM * 1.4 + state.titleMargin : 0;
+  // Exact room for the widest tick label rather than a guess of five characters.
+  const labelWidth = maxTickLabelWidthMm();
+  const tickRoom = (state.tickDir === 'out' ? tickLen : 0) + labelGap
+                 + (ticksAside ? labelWidth : labelHeight);
+  // Labels are centred on their value, so the two end ones stick out sideways
+  // on a horizontal bar and need their own half-width at both ends.
+  const endOverhang = ticksAside ? 0 : labelWidth / 2;
 
-  // Box in the page's own coordinates: x across, y along the bar.
-  const alongStart = 0;
-  // Room the ticks and their labels take beside the bar.
-  const strip = (state.tickDir === 'out' ? tickLen : 0) + labelExtent;
-  const parts = {};
-
-  // title strip
-  let titleAcross = 0, titleAlong = 0, titleVertical = false;
-  if (state.showTitle) {
-    if (state.titlePos === 'inner') { titleAcross = 0; titleAlong = barL/2; titleVertical = vertical; }
-    else if (state.titlePos === 'outer') {
-      titleVertical = vertical;
-      if (vertical) { titleAcross = barW + strip; titleAlong = barL/2; }
-      else { titleAcross = barW/2; titleAlong = side === 'top' ? -strip : barL + strip; }
+  // The title sits outside the ticks, separated by its margin. Dragging it
+  // perpendicular to the bar edits that margin (so the page grows away from the
+  // bar and the ticks stay put); dragging it parallel slides it along the bar.
+  let titleAcross, titleAlong;
+  const titleVertical = vertical;
+  const margin = state.titleMargin;
+  const barAlong = vertical ? barL : barW;
+  const halfLen = titleHalfLength();
+  const maxSlide = Math.max(0, barAlong / 2 - halfLen);
+  const slide = clamp(state.titleSlide, -maxSlide, maxSlide);
+  if (state.titlePos === 'inner') {
+    titleAcross = barW / 2;
+    titleAlong = barL / 2;
+  } else if (state.titlePos === 'outer') {
+    if (vertical) {
+      titleAlong = barL / 2 + slide;
+      titleAcross = side === 'left' ? -(tickRoom + margin) : barW + tickRoom + margin;
+    } else {
+      titleAcross = barW / 2 + slide;
+      titleAlong = side === 'top' ? -(tickRoom + margin) : barL + tickRoom + margin;
     }
-    else {
-      // auto: alongside the value axis, on the annotation side
-      if (vertical) {
-        titleVertical = true;
-        if (side === 'left') { titleAcross = -state.titleMargin; }
-        else if (side === 'right') { titleAcross = barW + strip + state.titleMargin; }
-        else { titleAcross = barW + state.titleMargin; }   // ticks at the two ends
-        titleAlong = barL/2;
-      } else {
-        titleVertical = false;
-        // A horizontal bar is annotated above or below, so "along" is its y axis.
-        titleAlong = side === 'top' ? -strip - state.titleMargin : barL + strip + state.titleMargin;
-        titleAcross = barW/2;
-      }
-    }
-    // A dragged title keeps the offset from the position chosen above.
-    titleAcross += state.titleDx;
-    titleAlong += state.titleDy;
+  } else if (vertical) {
+    titleAlong = barL / 2 + slide;
+    if (side === 'left') titleAcross = -(tickRoom + margin);
+    else if (side === 'right') titleAcross = barW + tickRoom + margin;
+    else titleAcross = barW + margin;
+  } else {
+    titleAcross = barW / 2 + slide;
+    titleAlong = side === 'top' ? -(tickRoom + margin) : barL + tickRoom + margin;
   }
 
-  let minX = 0, maxX = barW, minY = alongStart, maxY = alongStart + barL;
+  let minX = 0, maxX = barW, minY = 0, maxY = barL;
   const grow = (x0, y0, x1, y1) => {
     minX = Math.min(minX, x0); maxX = Math.max(maxX, x1);
     minY = Math.min(minY, y0); maxY = Math.max(maxY, y1);
   };
   grow(0, 0, barW, barL);
+  // The end labels are centred on the bar ends, so they need half a line of
+  // room beyond each end of the value axis.
+  const alongOverhang = ticksAside ? labelHeight / 2 : labelWidth / 2;
+  if (vertical) grow(0, -alongOverhang, barW, barL + alongOverhang);
+  else grow(-alongOverhang, 0, barW + alongOverhang, barL);
   // ticks + labels
   if (side === 'right') {
-    const x0 = state.tickDir === 'out' ? barW : barW - tickLen;
-    const x1 = state.tickDir === 'out' ? barW + tickLen : barW;
-    grow(x0, 0, x1 + labelExtent, barL);
+    grow(barW, 0, barW + tickRoom, barL);
   } else if (side === 'left') {
-    const x0 = state.tickDir === 'out' ? -tickLen : 0;
-    const x1 = state.tickDir === 'out' ? 0 : tickLen;
-    grow(x0 - labelExtent, 0, x1, barL);
+    grow(-tickRoom, 0, 0, barL);
   } else if (side === 'top') {
-    const y0 = state.tickDir === 'out' ? -tickLen : 0;
-    const y1 = state.tickDir === 'out' ? 0 : tickLen;
-    grow(0, y0 - labelExtent, barW, y1);
+    grow(-endOverhang, -tickRoom, barW + endOverhang, 0);
   } else {
-    const y0 = state.tickDir === 'out' ? barL : barL - tickLen;
-    const y1 = state.tickDir === 'out' ? barL + tickLen : barL;
-    grow(0, y0, barW, y1 + labelExtent);
+    grow(-endOverhang, barL, barW + endOverhang, barL + tickRoom);
   }
   if (state.showTitle) {
-    const half = state.titleFont * PT_MM * 0.9;
-    // The title may be dragged anywhere, so reserve room for its real extent.
-    const halfLen = vertical ? Math.max(barL/2, titleHalfLength()) : Math.max(barW/2, titleHalfLength());
-    if (titleVertical) grow(titleAcross - half, titleAlong - halfLen, titleAcross + half, titleAlong + halfLen);
-    else grow(titleAcross - halfLen, titleAlong - half, titleAcross + halfLen, titleAlong + half);
+    const halfThick = titleHalfThickness();
+    // Only the title's real extent is added: the bar and its ticks already
+    // define the page, so sliding the title never resizes it.
+    if (titleVertical) grow(titleAcross - halfThick, titleAlong - halfLen, titleAcross + halfThick, titleAlong + halfLen);
+    else grow(titleAcross - halfLen, titleAlong - halfThick, titleAcross + halfLen, titleAlong + halfThick);
   }
 
   const pad = 1.0;
   const width = (maxX - minX) + 2*pad;
   const height = (maxY - minY) + 2*pad;
+
   return {
     barW, barL, tickLen, tickGap, labelGap, fontMm, side, vertical,
-    titleAcross, titleAlong, titleVertical,
+    titleAcross, titleAlong, titleVertical, titleSlide: slide,
     originX: -minX + pad, originY: -minY + pad,
-    width, height, labelExtent, alongStart,
+    width, height, labelWidth, tickRoom, endOverhang, alongStart: 0,
   };
 }
 /* Half the rendered title length in mm (0 when there is no title text). */
@@ -637,6 +641,19 @@ function titleHalfLength() {
   let total = 0;
   for (const span of spans) total += measureSpan(span, measureCtx, base);
   return total / 2;
+}
+/* Half the thickness of a title line, in mm. */
+function titleHalfThickness() {
+  return state.titleFont * PT_MM * 0.9;
+}
+/* Widest tick label in mm, so the page reserves exactly enough room for it. */
+function maxTickLabelWidthMm() {
+  measureCtx.font = `${state.tickFont * PT_MM}px ${state.fontFamily}`;
+  let widest = 0;
+  for (const tick of tickPositions(null)) {
+    widest = Math.max(widest, measureCtx.measureText(String(tick.value)).width);
+  }
+  return widest || state.tickFont * PT_MM * 2;
 }
 
 /* ---------- rendering ---------------------------------------------- */
@@ -653,15 +670,20 @@ function richWidth(spans, ctx, base) {
 function drawBar(ctx, L, px, rgb) {
   const x = L.originX * px, y = L.originY * px;
   const w = L.barW * px, h = L.barL * px;
-  // The value axis runs upward, so the low end must sit at the bottom. Canvas
-  // y grows downward, hence the reversed stops (the Python script uses
-  // origin="lower" for the same reason).
-  const gradient = ctx.createLinearGradient(0, 0, 0, h);
+  // The value axis runs upward for a vertical bar and left-to-right for a
+  // horizontal one. Canvas y grows downward, hence the reversed stops only on
+  // the vertical axis.
+  const gradient = L.vertical
+    ? ctx.createLinearGradient(0, 0, 0, h)
+    : ctx.createLinearGradient(0, 0, w, 0);
+  const stops = [];
   for (let i = 0; i < SAMPLES; i++) {
     const t = i / (SAMPLES - 1);
     const idx = Math.round(t * (rgb.length/3 - 1)) * 3;
-    gradient.addColorStop(1 - t, `rgb(${rgb[idx]},${rgb[idx+1]},${rgb[idx+2]})`);
+    stops.push([L.vertical ? 1 - t : t, `rgb(${rgb[idx]},${rgb[idx+1]},${rgb[idx+2]})`]);
   }
+  stops.sort((p, q) => p[0] - q[0]);
+  for (const [offset, color] of stops) gradient.addColorStop(offset, color);
   ctx.fillStyle = gradient;
   ctx.fillRect(x, y, w, h);
   ctx.strokeStyle = '#000';
@@ -690,10 +712,16 @@ function alongPosition(L, tick, along) {
   return L.vertical ? along * (1 - tick.t) : along * tick.t;
 }
 
+/* Length of the axis the ticks run along, in mm: down a vertical bar,
+   across a horizontal one. */
+function alongSpanMm(L) {
+  return (L.side === 'top' || L.side === 'bottom') ? L.barW : L.barL;
+}
+
 function drawTicks(ctx, L, px) {
   const ticks = tickPositions(L);
   const barX = L.originX, barY = L.originY;
-  const along = L.barL * px;
+  const along = alongSpanMm(L) * px;
   ctx.strokeStyle = '#000';
   ctx.fillStyle = '#000';
   ctx.lineWidth = Math.max(1, 0.3 * PT_MM * px);
@@ -842,24 +870,29 @@ function svgEscape(text) {
 function svgBarParts(L) {
   const rgb = colormapRGB(state.cmap);
   const vertical = L.vertical;
+  const n = rgb.length / 3;
   const stops = [];
-  const step = Math.max(1, Math.floor((rgb.length/3) / 64));
-  for (let i = 0; i < rgb.length/3; i += step) {
-    const t = i / (rgb.length/3 - 1);
-    // The value axis runs upward, so the low end sits at the bottom. SVG y
-    // grows downward, hence the reversed stops for a vertical bar.
+  const count = 64;
+  for (let k = 0; k < count; k++) {
+    const i = Math.round(k * (n - 1) / (count - 1));
+    const t = i / (n - 1);
+    // Offsets must be non-decreasing or Inkscape collapses the gradient to a
+    // single colour, so the vertical list is built and then sorted.
     const offset = vertical ? 1 - t : t;
-    stops.push(`<stop offset="${(offset*100).toFixed(3)}%" stop-color="rgb(${rgb[i*3]},${rgb[i*3+1]},${rgb[i*3+2]})"/>`);
+    stops.push({ offset: offset, color: `rgb(${rgb[i*3]},${rgb[i*3+1]},${rgb[i*3+2]})` });
   }
+  stops.sort((p, q) => p.offset - q.offset);
+  const stopMarkup = stops.map(s =>
+    `<stop offset="${(s.offset*100).toFixed(3)}%" stop-color="${s.color}"/>`).join('');
   const parts = [];
   const gradient = vertical
-    ? `<linearGradient id="bar" x1="0" y1="${L.originY}" x2="0" y2="${L.originY + L.barL}" gradientUnits="userSpaceOnUse">${stops.join('')}</linearGradient>`
-    : `<linearGradient id="bar" x1="${L.originX}" y1="0" x2="${L.originX + L.barW}" y2="0" gradientUnits="userSpaceOnUse">${stops.join('')}</linearGradient>`;
+    ? `<linearGradient id="bar" x1="0" y1="${L.originY}" x2="0" y2="${L.originY + L.barL}" gradientUnits="userSpaceOnUse">${stopMarkup}</linearGradient>`
+    : `<linearGradient id="bar" x1="${L.originX}" y1="0" x2="${L.originX + L.barW}" y2="0" gradientUnits="userSpaceOnUse">${stopMarkup}</linearGradient>`;
   parts.push(`<defs>${gradient}</defs>`);
   parts.push(`<rect x="${L.originX}" y="${L.originY}" width="${L.barW}" height="${L.barL}" fill="url(#bar)" stroke="#000" stroke-width="0.4"/>`);
 
   const ticks = tickPositions(L);
-  const along = L.barL;
+  const along = alongSpanMm(L);
   for (const tick of ticks) {
     const p = alongPosition(L, tick, along);
     let line = '', text = '';
@@ -904,7 +937,7 @@ function svgBarParts(L) {
     const y = L.originY + L.titleAlong;
     const transform = L.titleVertical
       ? `transform="translate(${x} ${y}) rotate(-90)"`
-      : `translate(${x} ${y})`;
+      : `transform="translate(${x} ${y})"`;
     // Both orientations are centred on the anchor, as in the canvas preview.
     parts.push(`<text ${transform} font-size="${state.titleFont*PT_MM}" font-family="${state.fontFamily}" fill="#000" text-anchor="middle" dominant-baseline="middle">${tspans}</text>`);
   }
@@ -1111,6 +1144,9 @@ function previewScale(L) {
 function update() {
   readInputs();
   const L = layout();
+  // Keep the slide offset in sync with the clamped position so a later drag
+  // continues from where the title actually is.
+  state.titleSlide = L.titleSlide;
   const scale = previewScale(L);
   const result = renderCanvas(canvas, scale, true, L);
   lastRender = { L, px: scale, box: result.box };
@@ -1129,15 +1165,35 @@ function update() {
 
 function updateTitleOffset() {
   const hint = $('titleOffset');
-  const moved = Math.abs(state.titleDx) > 1e-9 || Math.abs(state.titleDy) > 1e-9;
+  const moved = Math.abs(state.titleSlide) > 1e-9;
   hint.hidden = !moved;
   if (!moved) return;
-  hint.innerHTML = `Dragged ${state.titleDx.toFixed(1)} mm across, ${state.titleDy.toFixed(1)} mm along. ` +
+  hint.innerHTML = `Slid ${state.titleSlide.toFixed(1)} mm along the bar. ` +
     '<button type="button" class="link" id="titleReset">Reset</button>';
   $('titleReset').addEventListener('click', () => {
-    state.titleDx = 0; state.titleDy = 0;
+    state.titleSlide = 0;
     update();
   });
+}
+
+/* A tick side that has no meaning for the new orientation falls back to the
+   matching physical side, so ticks always stay attached to the bar. Only the
+   meaningful pair is offered at any time. */
+function normalizeTickSide() {
+  const vertical = state.orientation === 'vertical';
+  if (vertical) {
+    if (state.tickSide === 'top') state.tickSide = 'left';
+    else if (state.tickSide === 'bottom') state.tickSide = 'right';
+  } else {
+    if (state.tickSide === 'right') state.tickSide = 'bottom';
+    else if (state.tickSide === 'left') state.tickSide = 'top';
+  }
+  const allowed = vertical ? ['left', 'right'] : ['top', 'bottom'];
+  for (const button of $('tickSide').querySelectorAll('button')) {
+    const value = button.dataset.value;
+    button.hidden = !allowed.includes(value);
+    button.setAttribute('aria-pressed', String(value === state.tickSide));
+  }
 }
 
 /* ---------- dragging on the preview --------------------------------- */
@@ -1181,7 +1237,7 @@ canvas.addEventListener('pointerdown', event => {
     startX: event.clientX, startY: event.clientY,
     mmPerClient: 1 / (px * css),
     length: state.length, width: state.width,
-    titleDx: state.titleDx, titleDy: state.titleDy, titleFont: state.titleFont,
+    margin: state.titleMargin, slide: state.titleSlide, titleFont: state.titleFont,
     centre,
     startDistance: centre ? Math.max(1, Math.hypot(event.clientX - centre.x, event.clientY - centre.y)) : 1,
     // Screen position of the bar's origin corner; it stays put during the drag.
@@ -1211,8 +1267,14 @@ canvas.addEventListener('pointermove', event => {
     state.length = clamp(round1(drag.length + (vertical ? dy : dx)), 1, 2000);
     $('length').value = state.length;
   } else if (drag.kind === 'title-move') {
-    state.titleDx = round1(drag.titleDx + dx);
-    state.titleDy = round1(drag.titleDy + dy);
+    // Across the bar the drag edits the margin, so the title and its margin
+    // field stay in sync; along the bar it slides the title.
+    const perp = vertical ? dx : dy;
+    const par = vertical ? dy : dx;
+    const outward = (state.tickSide === 'right' || state.tickSide === 'bottom') ? 1 : -1;
+    state.titleMargin = clamp(round1(drag.margin + outward * perp), 0, 300);
+    $('titleMargin').value = state.titleMargin;
+    state.titleSlide = round1(drag.slide + par);
   } else if (drag.kind === 'title-resize') {
     const distance = Math.hypot(event.clientX - drag.centre.x, event.clientY - drag.centre.y);
     state.titleFont = clamp(round1(drag.titleFont * distance / drag.startDistance), 3, 48);
@@ -1368,10 +1430,13 @@ for (const id of ['length','width','dpi','background','tickMode','tickCount',
   $(id).addEventListener('input', update);
   $(id).addEventListener('change', update);
 }
-bindSegment('orientation', 'orientation');
-bindSegment('tickSide', 'tickSide');
+bindSegment('orientation', 'orientation', () => {
+  normalizeTickSide();
+  state.titleSlide = 0;
+});
+bindSegment('tickSide', 'tickSide', () => { state.titleSlide = 0; });
 bindSegment('tickDir', 'tickDir');
-bindSegment('titlePos', 'titlePos', () => { state.titleDx = 0; state.titleDy = 0; });
+bindSegment('titlePos', 'titlePos', () => { state.titleSlide = 0; });
 $('theme').addEventListener('click', event => {
   const button = event.target.closest('button');
   if (button) setTheme(button.dataset.value);
@@ -1393,6 +1458,7 @@ fillSourceNote();
 fillColormaps();
 applyTheme(state.theme);
 applyEmbeddedFont();
+normalizeTickSide();
 update();
 </script>
 </body>

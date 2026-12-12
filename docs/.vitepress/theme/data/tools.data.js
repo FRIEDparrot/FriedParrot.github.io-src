@@ -18,7 +18,7 @@ const tools = [
   {
     name: 'Colorbar Maker',
     description: 'Build a publication colour bar: pick a Matplotlib or scientific colormap, size it in millimetres, drag the bar and title, export PNG or SVG.',
-    link: '/tools/ColormapTools/',
+    link: '/tools/ColorbarMaker/',
     tags: ['colour', 'matplotlib']
   },
   {

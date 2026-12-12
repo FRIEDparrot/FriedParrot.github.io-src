@@ -13,9 +13,14 @@
  */
 
 const tools = [
-  { name: 'Probe Static', description: 'Temporary static tool used to verify the hub.', link: '/tools/probe-static/', tags: ['probe', 'static'] },
-  { name: 'Probe Page', description: 'Temporary VitePress page used to verify the hub.', link: '/tools/probe-page/', tags: ['probe'] },
-  { name: 'Probe External', description: 'Temporary external tool used to verify the hub.', link: 'https://example.com/' }
+  // Built from colorbar_ui.template.html in the color-map-generation project
+  // (MultiLattice Diffusion repo); edit the template there, not this copy.
+  {
+    name: 'Colormap Tools',
+    description: 'Remap a plot or an uploaded picture to another colormap, size it in millimetres, drag the bar and title, export the example with or without its colour bar.',
+    link: '/tools/ColormapTools/',
+    tags: ['colour', 'matplotlib']
+  }
 ]
 
 function normalizeTool(tool) {

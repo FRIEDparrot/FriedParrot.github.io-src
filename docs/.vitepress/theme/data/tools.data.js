@@ -20,6 +20,12 @@ const tools = [
     description: 'Build a publication colour bar: pick a Matplotlib or scientific colormap, size it in millimetres, drag the bar and title, export PNG or SVG.',
     link: '/tools/ColormapTools/',
     tags: ['colour', 'matplotlib']
+  },
+  {
+    name: 'Colormap Switcher',
+    description: 'Extract a colormap from any image by drawing a line, then remap the image to a new colormap or single colour. Test value-range changes with the same palette.',
+    link: '/tools/ColormapSwitcher/',
+    tags: ['colour', 'image', 'mapping']
   }
 ]
 

@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colormap Switcher</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0' stop-color='%231b2a6b'/%3E%3Cstop offset='.5' stop-color='%23f7d13b'/%3E%3Cstop offset='1' stop-color='%23b3202a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='5' y='1' width='6' height='14' rx='1' fill='url(%23g)'/%3E%3C/svg%3E">
+<script>
+  (function () {
+    try {
+      var mode = localStorage.getItem('colormapswitcher.theme') || 'auto';
+      var dark = mode === 'dark' || (mode === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    } catch (error) {}
+  })();
+</script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f6f7f9; --panel: #ffffff; --line: #d9dee4; --ink: #1d2733;
+    --muted: #6a7683; --accent: #1f6feb; --accent-ink: #ffffff;
+    --field: #ffffff; --hover: #eef2f7; --chip: #eef1f4;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0d1117; --panel: #161b22; --line: #30363d; --ink: #e6edf3;
+    --muted: #9aa7b4; --accent: #58a6ff; --accent-ink: #0d1117;
+    --field: #0d1117; --hover: #1f2630; --chip: #212832;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 14px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  header {
+    padding: 14px 20px; background: var(--panel); border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header .sub { color: var(--muted); font-size: 12px; }
+  header .theme { margin-left: auto; flex: 0 0 auto; }
+  header .theme button { flex: 0 0 auto; padding: 5px 12px; }
+  .wrap { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 18px; padding: 18px; align-items: start; }
+  @media (max-width: 1000px) { .wrap { grid-template-columns: 1fr; } }
+  .panel, .export { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  .panel + .panel, .panel + .export { margin-top: 10px; }
+  .panel > summary {
+    list-style: none; cursor: pointer; user-select: none; padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--muted); font-weight: 600;
+  }
+  .panel > summary::-webkit-details-marker { display: none; }
+  .panel > summary::after {
+    content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px);
+    transition: transform .15s ease;
+  }
+  .panel[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+  .panel > summary:hover { color: var(--ink); }
+  .panel > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 8px; }
+  .panel-body { padding: 2px 14px 12px; }
+  .export { padding: 12px 14px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+  input[type=text], input[type=number], select, textarea {
+    width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 5px;
+    font: inherit; background: var(--field); color: var(--ink);
+  }
+  textarea { min-height: 58px; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { margin-bottom: 10px; }
+  .field:last-child { margin-bottom: 0; }
+  .inline { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink); }
+  .inline input[type=checkbox] { width: auto; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+  .seg button {
+    flex: 1; padding: 6px 4px; border: 0; background: var(--field); color: var(--ink);
+    font: inherit; cursor: pointer;
+  }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button:hover { background: var(--hover); }
+  .seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+    border: 1px solid var(--line); border-radius: 5px; background: var(--field);
+    color: var(--ink); font-size: 12px; font-weight: 600; text-decoration: none;
+    white-space: nowrap;
+  }
+  .back-link:hover { border-color: var(--accent); color: var(--accent); }
+  .back-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.act {
+    padding: 7px 13px; border: 1px solid var(--line); border-radius: 5px; background: var(--field);
+    color: var(--ink); font: inherit; cursor: pointer;
+  }
+  button.act.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  button.act:hover { border-color: var(--accent); }
+  button.link {
+    border: 0; padding: 0; background: none; color: var(--accent); font: inherit;
+    cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+  }
+  .stage { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .preview {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    min-height: 420px; display: flex; align-items: center; justify-content: center;
+    overflow: auto; padding: 16px; position: relative;
+  }
+  .preview canvas { display: block; position: relative; }
+  .preview .hint-overlay {
+    position: absolute; top: 8px; left: 8px; right: 8px;
+    font-size: 11.5px; color: var(--muted); pointer-events: none;
+    background: rgba(0,0,0,0.4); color: #fff; padding: 4px 8px; border-radius: 4px;
+    text-align: center;
+  }
+  .swatch { height: 14px; margin-top: 6px; border: 1px solid var(--line); border-radius: 4px; }
+  .combo { position: relative; }
+  .combo-button {
+    width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px 8px;
+    border: 1px solid var(--line); border-radius: 5px; background: var(--field);
+    color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  }
+  .combo-button:hover { background: var(--hover); }
+  .combo-button:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .combo-value { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .combo-preview {
+    flex: 0 0 108px; height: 10px; border: 1px solid var(--line); border-radius: 3px;
+  }
+  .combo-menu {
+    position: absolute; z-index: 40; left: 0; right: 0; margin-top: 4px;
+    max-height: 330px; overflow: auto; padding: 4px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .22);
+  }
+  .combo-group {
+    padding: 7px 8px 3px; font-size: 11px; font-weight: 600; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .combo-option {
+    display: flex; align-items: center; gap: 10px; padding: 4px 8px;
+    border-radius: 4px; cursor: pointer;
+  }
+  .combo-option:hover, .combo-option:focus { background: var(--hover); outline: none; }
+  .combo-option[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+  .combo-option .combo-name {
+    flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .combo-option .combo-bar {
+    flex: 0 0 108px; height: 9px; border-radius: 2px;
+    border: 1px solid rgba(0, 0, 0, .3);
+  }
+  .combo-option[aria-selected="true"] .combo-bar { border-color: rgba(255, 255, 255, .7); }
+  .combo-empty { padding: 6px 8px; color: var(--muted); }
+  .hint { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+  .md-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .md-note code, .hint code { background: var(--chip); padding: 1px 4px; border-radius: 3px; }
+  .sources { font-size: 11px; color: var(--muted); margin: 10px 0 0; line-height: 1.5; }
+  .sources a { color: var(--accent); }
+  #status { font-size: 12px; color: var(--muted); min-height: 18px; margin-top: 8px; overflow-wrap: anywhere; }
+  .checks { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .checks b { color: var(--ink); font-weight: 600; }
+  .stage > .hint { margin-top: 0; }
+  .image-canvas-container {
+    position: relative; display: inline-block; margin-top: 8px;
+  }
+  #imageCanvas { cursor: crosshair; }
+  #overlayCanvas { position: absolute; top: 0; left: 0; pointer-events: none; }
+  .extracted-preview {
+    display: flex; align-items: center; gap: 10px; margin-top: 8px;
+    padding: 8px; background: var(--chip); border-radius: 6px;
+  }
+  .extracted-preview .swatch { flex: 1; height: 20px; margin-top: 0; }
+  .extracted-preview .info { font-size: 12px; color: var(--muted); }
+  .color-well {
+    width: 40px; height: 40px; border-radius: 6px; border: 1px solid var(--line);
+    cursor: pointer; position: relative;
+  }
+  .color-well::after {
+    content: ""; position: absolute; inset: 0; border-radius: 5px;
+    background: inherit;
+  }
+  .color-well input[type=color] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="back-link" href="/tools/" aria-label="Return to all tools">← All tools</a>
+  <h1>Colormap Switcher</h1>
+  <span class="sub">Extract colormap from image line &middot; Map to new colormap or single color &middot; Export result</span>
+  <div class="seg theme" id="theme" role="group" aria-label="Theme">
+    <button type="button" data-value="auto" aria-pressed="true">Auto</button>
+    <button type="button" data-value="light" aria-pressed="false">Light</button>
+    <button type="button" data-value="dark" aria-pressed="false">Dark</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="side">
+    <details class="panel" id="panelImage" open>
+      <summary>Image &amp; Extraction</summary>
+      <div class="panel-body">
+        <div class="field">
+          <label for="imageFile">Upload image</label>
+          <input type="file" id="imageFile" accept="image/*">
+          <div class="hint">PNG, JPEG, or WebP. The image will be displayed below.</div>
+        </div>
+        <div class="field">
+          <label for="exampleSelect">Or load an example</label>
+          <select id="exampleSelect">
+            <option value="">— choose an example —</option>
+            <option value="strip-turbo">Colormap strip (turbo)</option>
+            <option value="strip-viridis">Colormap strip (viridis)</option>
+            <option value="strip-coolwarm">Colormap strip (coolwarm)</option>
+            <option value="gradient-turbo">2D gradient (turbo)</option>
+            <option value="gradient-viridis">2D gradient (viridis)</option>
+          </select>
+          <div class="hint">Built-in test images rendered from the bundled colormap data.</div>
+        </div>
+        <div class="field">
+          <label>Extraction method</label>
+          <div class="seg" id="extractMode">
+            <button type="button" data-value="line" aria-pressed="true">Draw Line</button>
+            <button type="button" data-value="preset" aria-pressed="false">Preset Colormap</button>
+          </div>
+          <div class="hint">Draw a straight line on the image to extract colors, or pick a preset.</div>
+        </div>
+        <div id="presetColormapField" hidden>
+          <div class="field">
+            <label for="presetSource">Source</label>
+            <select id="presetSource"></select>
+          </div>
+          <div class="field">
+            <label for="presetSearch">Search</label>
+            <input type="text" id="presetSearch" placeholder="turbo, batlow, diverging...">
+          </div>
+          <div class="field">
+            <label id="presetLabel" for="presetButton">Colormap</label>
+            <div class="combo" id="presetCombo">
+              <button type="button" class="combo-button" id="presetButton"
+                      aria-haspopup="listbox" aria-expanded="false" aria-labelledby="presetLabel">
+                <span class="combo-value" id="presetButtonLabel"></span>
+                <span class="combo-preview" id="presetButtonSwatch" aria-hidden="true"></span>
+              </button>
+              <div class="combo-menu" id="presetMenu" role="listbox" aria-labelledby="presetLabel" hidden></div>
+            </div>
+          </div>
+        </div>
+        <div id="lineInfo" class="hint">
+          <strong>Line mode:</strong> Click and drag on the image to draw a line.
+          The colors along that line will be extracted as the original colormap.
+        </div>
+        <div id="extractedPreview" class="extracted-preview" hidden>
+          <div class="swatch" id="extractedSwatch"></div>
+          <div class="info" id="extractedInfo"></div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="origVmin">Original min</label>
+            <input type="number" id="origVmin" value="0" step="any">
+          </div>
+          <div class="field">
+            <label for="origVmax">Original max</label>
+            <input type="number" id="origVmax" value="1" step="any">
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="panel" id="panelTarget">
+      <summary>Target Mapping</summary>
+      <div class="panel-body">
+        <div class="field">
+          <label>Target type</label>
+          <div class="seg" id="targetType">
+            <button type="button" data-value="colormap" aria-pressed="true">Colormap</button>
+            <button type="button" data-value="single" aria-pressed="false">Single Color</button>
+          </div>
+        </div>
+        <div id="targetColormapField">
+          <div class="field">
+            <label for="targetSource">Source</label>
+            <select id="targetSource"></select>
+          </div>
+          <div class="field">
+            <label for="targetSearch">Search</label>
+            <input type="text" id="targetSearch" placeholder="viridis, plasma...">
+          </div>
+          <div class="field">
+            <label id="targetLabel" for="targetButton">Target Colormap</label>
+            <div class="combo" id="targetCombo">
+              <button type="button" class="combo-button" id="targetButton"
+                      aria-haspopup="listbox" aria-expanded="false" aria-labelledby="targetLabel">
+                <span class="combo-value" id="targetButtonLabel"></span>
+                <span class="combo-preview" id="targetButtonSwatch" aria-hidden="true"></span>
+              </button>
+              <div class="combo-menu" id="targetMenu" role="listbox" aria-labelledby="targetLabel" hidden></div>
+            </div>
+            <div class="hint" id="targetHint"></div>
+          </div>
+        </div>
+        <div id="targetSingleField" hidden>
+          <div class="field">
+            <label>Single color</label>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <div class="color-well" id="singleColorWell" style="background:#1f6feb;">
+                <input type="color" id="singleColor" value="#1f6feb">
+              </div>
+              <input type="text" id="singleColorHex" value="#1f6feb" style="width:100px;">
+            </div>
+            <div class="hint">All pixels will be mapped to this color, preserving luminance.</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="targetVmin">Target min</label>
+            <input type="number" id="targetVmin" value="0" step="any">
+          </div>
+          <div class="field">
+            <label for="targetVmax">Target max</label>
+            <input type="number" id="targetVmax" value="1" step="any">
+          </div>
+        </div>
+        <div class="field">
+          <label class="inline">
+            <input type="checkbox" id="syncRanges" checked>
+            Sync ranges (same as original)
+          </label>
+        </div>
+        <div class="field">
+          <button class="link" id="resetTargetBtn" type="button">Reset target to match original</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="panel" id="panelOutput">
+      <summary>Output</summary>
+      <div class="panel-body">
+        <div class="field">
+          <label for="outputDPI">Export DPI</label>
+          <select id="outputDPI">
+            <option value="72">72</option>
+            <option value="150">150</option>
+            <option value="300" selected>300</option>
+            <option value="600">600</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="outputFormat">Format</label>
+          <select id="outputFormat">
+            <option value="png" selected>PNG</option>
+            <option value="jpeg">JPEG</option>
+            <option value="webp">WebP</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="inline">
+            <input type="checkbox" id="showComparison" checked>
+            Show side-by-side comparison
+          </label>
+        </div>
+      </div>
+    </details>
+
+    <div class="export">
+      <div class="buttons">
+        <button class="act primary" id="processBtn">Process Image</button>
+        <button class="act" id="downloadBtn" disabled>Download Result</button>
+        <button class="act" id="resetBtn">Reset</button>
+      </div>
+      <div id="status"></div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="preview" id="preview">
+      <div class="hint-overlay" id="hintOverlay">Upload an image to begin. Then draw a line to extract its colormap.</div>
+      <div class="image-canvas-container" id="canvasContainer" hidden>
+        <canvas id="imageCanvas"></canvas>
+        <canvas id="overlayCanvas"></canvas>
+      </div>
+      <canvas id="resultCanvas" hidden></canvas>
+    </div>
+    <div class="checks" id="checks"></div>
+    <div class="hint" id="stageHint">Draw a straight line on the uploaded image to extract the original colormap. The line endpoints define the value range.</div>
+  </div>
+</div>
+
+<script>
+"use strict";
+<script>
+"use strict";
+
+/* ------------------------------------------------------------------ *
+ * Colormap Switcher
+ *
+ * Extracts a colormap from an image by drawing a line, then remaps
+ * the image colors to a target colormap or single color.
+ * ------------------------------------------------------------------ */
+
+const SAMPLES = 256;
+const $ = id => document.getElementById(id);
+
+/* ---------- theme --------------------------------------------------- */
+const THEME_KEY = 'colormapswitcher.theme';
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+function storedTheme() {
+  try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (error) { return 'auto'; }
+}
+function applyTheme(mode) {
+  const resolved = mode === 'auto' ? (darkQuery.matches ? 'dark' : 'light') : mode;
+  document.documentElement.dataset.theme = resolved;
+  for (const button of $('theme').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.value === mode));
+  }
+}
+function setTheme(mode) {
+  try { localStorage.setItem(THEME_KEY, mode); } catch (error) {}
+  applyTheme(mode);
+}
+darkQuery.addEventListener('change', () => { if (state.theme === 'auto') applyTheme('auto'); });
+
+/* ---------- colormap data ------------------------------------------- *
+ * The dataset is fetched from colormaps.json (served alongside this
+ * page) so the tool HTML stays small and both tools share the same data.
+ * Registration is deferred until the fetch completes.                  */
+let COLORMAPS = { version: '', samples: 256, sources: [], colormaps: [] };
+const byName = new Map();
+function registerColormap(name, source, group, rgb) {
+  const n = rgb.length / 3;
+  const rev = new Uint8Array(rgb.length);
+  for (let i = 0; i < n; i++) {
+    rev[i*3] = rgb[(n-1-i)*3]; rev[i*3+1] = rgb[(n-1-i)*3+1]; rev[i*3+2] = rgb[(n-1-i)*3+2];
+  }
+  byName.set(name, { name, source, group, rgb });
+  byName.set(name + '_r', { name: name + '_r', source, group, rgb: rev });
+}
+function registerAllColormaps() {
+  byName.clear();
+  for (const entry of COLORMAPS.colormaps || []) {
+    const bytes = Uint8Array.from(atob(entry.data), c => c.charCodeAt(0));
+    registerColormap(entry.name, entry.source || 'matplotlib', entry.group, bytes);
+  }
+}
+function colormapRGB(name) {
+  const found = byName.get(name);
+  if (found) return found.rgb;
+  const fallback = byName.get('viridis');
+  if (fallback) return fallback.rgb;
+  return new Uint8Array(SAMPLES*3).fill(128);
+}
+function gradientCSS(name) {
+  const rgb = colormapRGB(name);
+  const n = rgb.length / 3;
+  const stops = [];
+  for (let i = 0; i < 32; i++) {
+    const idx = Math.round(i / 31 * (n - 1)) * 3;
+    stops.push(`rgb(${rgb[idx]},${rgb[idx+1]},${rgb[idx+2]})`);
+  }
+  return `linear-gradient(to right, ${stops.join(',')})`;
+}
+
+/* ---------- state --------------------------------------------------- */
+const state = {
+  theme: storedTheme(),
+  extractMode: 'line',           // 'line' | 'preset'
+  targetType: 'colormap',        // 'colormap' | 'single'
+  image: null,                   // HTMLImageElement
+  imageData: null,               // ImageData from canvas
+  lineStart: null,               // {x, y} in image pixels
+  lineEnd: null,
+  originalColormap: null,        // Uint8Array of RGB samples
+  originalCmapName: null,        // name when extraction is 'preset'
+  originalVmin: 0,
+  originalVmax: 1,
+  targetVmin: 0,
+  targetVmax: 1,
+  presetColormap: 'viridis',     // preset shown in the source picker
+  targetColormap: 'viridis',
+  targetOverridden: false,       // user picked a target different from original
+  singleColor: '#1f6feb',
+  resultImageData: null,
+  presetSource: 'matplotlib',
+  presetSearch: '',
+  targetSource: 'all',
+  targetSearch: '',
+  previousTarget: 'viridis',
+  processed: false,
+};
+
+/* ---------- image handling ------------------------------------------ */
+const imageCanvas = $('imageCanvas');
+const overlayCanvas = $('overlayCanvas');
+const imageCtx = imageCanvas.getContext('2d', { willReadFrequently: true });
+const overlayCtx = overlayCanvas.getContext('2d');
+let scale = 1;
+
+function loadImageFromSource(source) {
+  const img = new Image();
+  img.onload = () => {
+    state.image = img;
+    state.lineStart = null;
+    state.lineEnd = null;
+    state.originalColormap = null;
+    state.processed = false;
+    state.resultImageData = null;
+    displayImage();
+    $('downloadBtn').disabled = true;
+    $('status').textContent = `Loaded ${img.width} × ${img.height} px. Draw a line to extract the colormap.`;
+  };
+  img.src = source;
+}
+
+$('imageFile').addEventListener('change', event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  loadImageFromSource(URL.createObjectURL(file));
+});
+
+/* ---------- built-in example images --------------------------------- *
+ * Rendered on the fly from the bundled colormap data so the user can
+ * test extraction and remapping without uploading anything.           */
+function exampleColormapStrip(name, width, height) {
+  const rgb = colormapRGB(name);
+  const canvas = document.createElement('canvas');
+  canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, width, 0);
+  for (let i = 0; i < 64; i++) {
+    const t = i / 63;
+    const idx = Math.round(t * (rgb.length / 3 - 1)) * 3;
+    grad.addColorStop(t, `rgb(${rgb[idx]},${rgb[idx+1]},${rgb[idx+2]})`);
+  }
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, width, height);
+  return canvas.toDataURL('image/png');
+}
+function exampleGradient2D(name, width, height) {
+  const rgb = colormapRGB(name);
+  const canvas = document.createElement('canvas');
+  canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  const img = ctx.createImageData(width, height);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      // Radial-ish pattern: value = 0 at top-left, 1 at bottom-right
+      const t = Math.min(1, Math.hypot(x / width, y / height) / Math.hypot(1, 1));
+      const idx = Math.round(t * (rgb.length / 3 - 1)) * 3;
+      const p = (y * width + x) * 4;
+      img.data[p] = rgb[idx];
+      img.data[p+1] = rgb[idx+1];
+      img.data[p+2] = rgb[idx+2];
+      img.data[p+3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return canvas.toDataURL('image/png');
+}
+$('exampleSelect').addEventListener('change', () => {
+  const key = $('exampleSelect').value;
+  if (!key) return;
+  const [kind, cmap] = key.split('-');
+  const url = kind === 'strip'
+    ? exampleColormapStrip(cmap, 600, 120)
+    : exampleGradient2D(cmap, 400, 300);
+  loadImageFromSource(url);
+});
+
+function displayImage() {
+  if (!state.image) return;
+  const container = $('canvasContainer');
+  const maxWidth = Math.min(800, $('preview').clientWidth - 40);
+  scale = Math.min(maxWidth / state.image.width, 600 / state.image.height, 1);
+  const w = Math.round(state.image.width * scale);
+  const h = Math.round(state.image.height * scale);
+
+  imageCanvas.width = w; imageCanvas.height = h;
+  overlayCanvas.width = w; overlayCanvas.height = h;
+  overlayCanvas.style.width = w + 'px';
+  overlayCanvas.style.height = h + 'px';
+
+  imageCtx.drawImage(state.image, 0, 0, w, h);
+  state.imageData = imageCtx.getImageData(0, 0, w, h);
+
+  container.hidden = false;
+  $('resultCanvas').hidden = true;
+  $('hintOverlay').hidden = true;
+  $('stageHint').textContent = 'Draw a straight line on the image to extract the colormap.';
+  redrawOverlay();
+}
+
+/* ---------- line drawing -------------------------------------------- */
+let drawing = false;
+let drawStart = null;
+
+function getImagePoint(event) {
+  const rect = imageCanvas.getBoundingClientRect();
+  const x = (event.clientX - rect.left) / rect.width * imageCanvas.width;
+  const y = (event.clientY - rect.top) / rect.height * imageCanvas.height;
+  return { x: Math.round(x), y: Math.round(y) };
+}
+
+imageCanvas.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || state.extractMode !== 'line' || !state.imageData) return;
+  drawing = true;
+  drawStart = getImagePoint(event);
+  imageCanvas.setPointerCapture(event.pointerId);
+});
+
+imageCanvas.addEventListener('pointermove', event => {
+  if (!drawing || !drawStart) return;
+  state.lineStart = drawStart;
+  state.lineEnd = getImagePoint(event);
+  redrawOverlay();
+});
+
+imageCanvas.addEventListener('pointerup', event => {
+  if (!drawing) return;
+  drawing = false;
+  state.lineStart = drawStart;
+  state.lineEnd = getImagePoint(event);
+  imageCanvas.releasePointerCapture(event.pointerId);
+  extractColormapFromLine();
+  redrawOverlay();
+});
+
+function redrawOverlay() {
+  overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+  if (!state.lineStart || !state.lineEnd) return;
+  const sx = state.lineStart.x, sy = state.lineStart.y;
+  const ex = state.lineEnd.x, ey = state.lineEnd.y;
+
+  // Draw the line
+  overlayCtx.strokeStyle = '#1f6feb';
+  overlayCtx.lineWidth = 2;
+  overlayCtx.setLineDash([5, 5]);
+  overlayCtx.beginPath();
+  overlayCtx.moveTo(sx, sy);
+  overlayCtx.lineTo(ex, ey);
+  overlayCtx.stroke();
+  overlayCtx.setLineDash([]);
+
+  // Draw endpoints
+  for (const p of [state.lineStart, state.lineEnd]) {
+    overlayCtx.fillStyle = '#1f6feb';
+    overlayCtx.beginPath();
+    overlayCtx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+    overlayCtx.fill();
+    overlayCtx.strokeStyle = '#fff';
+    overlayCtx.lineWidth = 2;
+    overlayCtx.stroke();
+  }
+}
+
+/* ---------- colormap extraction ------------------------------------- */
+function extractColormapFromLine() {
+  if (!state.lineStart || !state.lineEnd || !state.imageData) return;
+  const data = state.imageData.data;
+  const w = state.imageData.width;
+  const h = state.imageData.height;
+  const x0 = state.lineStart.x, y0 = state.lineStart.y;
+  const x1 = state.lineEnd.x, y1 = state.lineEnd.y;
+  const length = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0)));
+  const samples = Math.min(SAMPLES, length);
+  const rgb = new Uint8Array(SAMPLES * 3);
+
+  for (let i = 0; i < SAMPLES; i++) {
+    const t = i / (SAMPLES - 1);
+    const x = Math.round(x0 + (x1 - x0) * t);
+    const y = Math.round(y0 + (y1 - y0) * t);
+    if (x >= 0 && x < w && y >= 0 && y < h) {
+      const idx = (y * w + x) * 4;
+      rgb[i*3] = data[idx];
+      rgb[i*3+1] = data[idx+1];
+      rgb[i*3+2] = data[idx+2];
+    } else {
+      // Edge: use nearest valid sample
+      const ci = Math.max(0, Math.min(SAMPLES-1, i));
+      rgb[i*3] = rgb[ci*3] || 128;
+      rgb[i*3+1] = rgb[ci*3+1] || 128;
+      rgb[i*3+2] = rgb[ci*3+2] || 128;
+    }
+  }
+
+  state.originalColormap = rgb;
+  state.originalCmapName = 'extracted';
+  // Register the extracted colormap (and its reverse) so it appears as a
+  // selectable target, letting the user test value-range remapping against
+  // the same palette without picking a preset.
+  const n = rgb.length / 3;
+  const rev = new Uint8Array(rgb.length);
+  for (let i = 0; i < n; i++) {
+    rev[i*3] = rgb[(n-1-i)*3]; rev[i*3+1] = rgb[(n-1-i)*3+1]; rev[i*3+2] = rgb[(n-1-i)*3+2];
+  }
+  byName.set('extracted', { name: 'extracted', source: 'custom', group: 'Extracted', rgb });
+  byName.set('extracted_r', { name: 'extracted_r', source: 'custom', group: 'Extracted', rgb: rev });
+  if (state.targetType === 'colormap' && !state.targetOverridden) {
+    state.targetColormap = 'extracted';
+    state.previousTarget = 'extracted';
+    updateTargetSwatch();
+    fillTargetColormaps();
+  }
+  showExtractedPreview(rgb);
+  $('status').textContent = `Extracted ${SAMPLES} color samples from line (${length} px). Target defaulted to the same colormap.`;
+}
+
+function showExtractedPreview(rgb) {
+  const swatch = $('extractedSwatch');
+  const stops = [];
+  for (let i = 0; i < 32; i++) {
+    const idx = Math.round(i / 31 * (SAMPLES - 1)) * 3;
+    stops.push(`rgb(${rgb[idx]},${rgb[idx+1]},${rgb[idx+2]})`);
+  }
+  swatch.style.background = `linear-gradient(to right, ${stops.join(',')})`;
+  $('extractedInfo').textContent = `${SAMPLES} samples`;
+  $('extractedPreview').hidden = false;
+}
+
+/* ---------- preset colormap ----------------------------------------- */
+const MPL_GROUP_ORDER = ['Perceptually uniform', 'Sequential', 'Sequential (2)', 'Diverging',
+                         'Cyclic', 'Qualitative', 'Miscellaneous', 'Other'];
+function groupInfo(entry, allSources) {
+  const sourceLabels = new Map([['matplotlib', 'Matplotlib']]);
+  for (const s of COLORMAPS.sources || []) sourceLabels.set(s.id, s.label);
+  sourceLabels.set('custom', 'Custom');
+  const label = sourceLabels.get(entry.source) || entry.source;
+  if (entry.source === 'matplotlib') {
+    const base = MPL_GROUP_ORDER.includes(entry.group) ? entry.group : 'Other';
+    return { label: allSources ? `Matplotlib · ${base}` : base, sourceRank: 0, categoryRank: MPL_GROUP_ORDER.indexOf(base) };
+  }
+  return { label: entry.group ? `${label} · ${entry.group}` : label, sourceRank: 1, categoryRank: 0 };
+}
+
+function fillPresetSources() {
+  const select = $('presetSource');
+  const ids = ['matplotlib'];
+  for (const s of COLORMAPS.sources || []) if (s.id !== 'matplotlib') ids.push(s.id);
+  for (const id of ids) {
+    const option = document.createElement('option');
+    option.value = id; option.textContent = id === 'matplotlib' ? 'Matplotlib' : id;
+    select.appendChild(option);
+  }
+  select.value = state.presetSource;
+}
+
+function fillTargetSources() {
+  const select = $('targetSource');
+  const ids = ['all', 'matplotlib'];
+  for (const s of COLORMAPS.sources || []) if (s.id !== 'matplotlib') ids.push(s.id);
+  for (const id of ids) {
+    const option = document.createElement('option');
+    option.value = id; option.textContent = id === 'all' ? 'All sources' : (id === 'matplotlib' ? 'Matplotlib' : id);
+    select.appendChild(option);
+  }
+  select.value = state.targetSource;
+}
+
+function populateMenu(entries, menuId, selectedName, onSelect) {
+  const menu = $(menuId);
+  menu.innerHTML = '';
+  const groups = new Map();
+  const allSources = menuId === 'targetMenu' ? state.targetSource === 'all' : false;
+  for (const entry of entries) {
+    const info = groupInfo(entry, allSources);
+    if (!groups.has(info.label)) groups.set(info.label, { info, entries: [] });
+    groups.get(info.label).entries.push(entry);
+  }
+  const sorted = [...groups.values()].sort((a, b) =>
+    a.info.sourceRank - b.info.sourceRank ||
+    (a.info.sourceRank === 0 ? a.info.categoryRank - b.info.categoryRank : a.info.label.localeCompare(b.info.label)));
+  for (const group of sorted) {
+    const header = document.createElement('div');
+    header.className = 'combo-group';
+    header.textContent = group.info.label;
+    menu.appendChild(header);
+    group.entries.sort((p, q) => p.name.localeCompare(q.name));
+    for (const entry of group.entries) {
+      const row = document.createElement('div');
+      row.className = 'combo-option';
+      row.setAttribute('role', 'option');
+      row.tabIndex = -1;
+      row.dataset.name = entry.name;
+      row.setAttribute('aria-selected', String(entry.name === selectedName));
+      const name = document.createElement('span');
+      name.className = 'combo-name';
+      name.textContent = entry.name;
+      const bar = document.createElement('span');
+      bar.className = 'combo-bar';
+      bar.style.background = gradientCSS(entry.name);
+      row.append(name, bar);
+      row.addEventListener('click', () => onSelect(entry.name));
+      menu.appendChild(row);
+    }
+  }
+  return [...menu.querySelectorAll('.combo-option')].map(row => row.dataset.name);
+}
+
+function fillPresetColormaps() {
+  const needle = state.presetSearch.toLowerCase();
+  const entries = [];
+  for (const entry of byName.values()) {
+    if (state.presetSource !== 'all' && entry.source !== state.presetSource) continue;
+    if (needle && !entry.name.toLowerCase().includes(needle) && !(entry.group || '').toLowerCase().includes(needle)) continue;
+    entries.push(entry);
+  }
+  const names = populateMenu(entries, 'presetMenu', state.presetColormap, selectPreset);
+  if (!names.includes(state.presetColormap) && names.length) {
+    state.presetColormap = names[0];
+  }
+  updatePresetSwatch();
+}
+
+function fillTargetColormaps() {
+  const needle = state.targetSearch.toLowerCase();
+  const entries = [];
+  for (const entry of byName.values()) {
+    if (state.targetSource !== 'all' && entry.source !== state.targetSource) continue;
+    if (needle && !entry.name.toLowerCase().includes(needle) && !(entry.group || '').toLowerCase().includes(needle)) continue;
+    entries.push(entry);
+  }
+  const names = populateMenu(entries, 'targetMenu', state.targetColormap, selectTarget);
+  if (!names.includes(state.targetColormap) && names.length) {
+    state.targetColormap = names.includes(state.previousTarget) ? state.previousTarget : names[0];
+  }
+  updateTargetSwatch();
+}
+
+function selectPreset(name) {
+  state.presetColormap = name;
+  state.originalCmapName = name;
+  state.originalColormap = colormapRGB(name);
+  state.extractMode = 'preset';
+  // The target colormap defaults to the original, so the user can test
+  // value-range changes with an identical-looking mapping first.
+  if (state.targetType === 'colormap' && !state.targetOverridden) {
+    state.targetColormap = name;
+    state.previousTarget = name;
+    updateTargetSwatch();
+  }
+  $('presetMenu').hidden = true;
+  $('presetButton').setAttribute('aria-expanded', 'false');
+  updatePresetSwatch();
+  showExtractedPreview(state.originalColormap);
+  $('status').textContent = `Original colormap set to ${name}. Target defaulted to the same; change the target range to see the remapping effect.`;
+}
+
+function selectTarget(name) {
+  state.targetColormap = name;
+  state.previousTarget = name;
+  // Mark as overridden when the user picks something different from the
+  // current original — that stops selectPreset from shadowing their choice.
+  state.targetOverridden = (state.extractMode !== 'preset') || (name !== state.originalCmapName);
+  $('targetMenu').hidden = true;
+  $('targetButton').setAttribute('aria-expanded', 'false');
+  updateTargetSwatch();
+  $('status').textContent = `Target colormap: ${name}`;
+}
+
+function updatePresetSwatch() {
+  const name = state.presetColormap;
+  $('presetButtonLabel').textContent = name;
+  $('presetButtonSwatch').style.background = gradientCSS(name);
+}
+
+function updateTargetSwatch() {
+  $('targetButtonLabel').textContent = state.targetColormap;
+  $('targetButtonSwatch').style.background = gradientCSS(state.targetColormap);
+}
+
+/* ---------- combo box handlers -------------------------------------- */
+function setupCombo(buttonId, menuId, onOpen) {
+  $(buttonId).addEventListener('click', event => {
+    event.stopPropagation();
+    const menu = $(menuId);
+    const isOpen = !menu.hidden;
+    // Close all menus first
+    document.querySelectorAll('.combo-menu').forEach(m => m.hidden = true);
+    document.querySelectorAll('.combo-button').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    if (!isOpen) {
+      menu.hidden = false;
+      $(buttonId).setAttribute('aria-expanded', 'true');
+      const rows = menu.querySelectorAll('.combo-option');
+      const selected = menu.querySelector('.combo-option[aria-selected="true"]');
+      (selected || rows[0])?.focus();
+    }
+  });
+}
+
+setupCombo('presetButton', 'presetMenu');
+setupCombo('targetButton', 'targetMenu');
+
+document.addEventListener('click', event => {
+  if (!event.target.closest('.combo')) {
+    document.querySelectorAll('.combo-menu').forEach(m => m.hidden = true);
+    document.querySelectorAll('.combo-button').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  }
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    document.querySelectorAll('.combo-menu').forEach(m => m.hidden = true);
+    document.querySelectorAll('.combo-button').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  }
+});
+
+/* ---------- mapping engine ------------------------------------------ */
+function getLuminance(r, g, b) {
+  // Relative luminance (Rec. 709)
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function findClosestIndex(rgb, r, g, b) {
+  let best = 0, bestDist = Infinity;
+  const n = rgb.length / 3;
+  for (let i = 0; i < n; i++) {
+    const dr = r - rgb[i*3];
+    const dg = g - rgb[i*3+1];
+    const db = b - rgb[i*3+2];
+    const dist = dr*dr + dg*dg + db*db;
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = i;
+    }
+  }
+  return best;
+}
+
+function processImage() {
+  if (!state.imageData) {
+    $('status').textContent = 'No image loaded.';
+    return;
+  }
+  if (!state.originalColormap) {
+    $('status').textContent = 'No original colormap extracted. Draw a line or select a preset.';
+    return;
+  }
+
+  const w = state.imageData.width;
+  const h = state.imageData.height;
+  const src = state.imageData.data;
+  const result = new ImageData(w, h);
+  const dst = result.data;
+
+  const origRange = state.originalVmax - state.originalVmin;
+  const targetRange = state.targetVmax - state.targetVmin;
+  const syncRanges = $('syncRanges').checked;
+
+  // Parse single color
+  let singleR = 0, singleG = 0, singleB = 0;
+  if (state.targetType === 'single') {
+    const hex = state.singleColor.replace('#', '');
+    singleR = parseInt(hex.substr(0, 2), 16);
+    singleG = parseInt(hex.substr(2, 2), 16);
+    singleB = parseInt(hex.substr(4, 2), 16);
+  }
+
+  const targetRGB = state.targetType === 'colormap' ? colormapRGB(state.targetColormap) : null;
+  const origRGB = state.originalColormap;
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const idx = (y * w + x) * 4;
+      const r = src[idx], g = src[idx+1], b = src[idx+2];
+      const a = src[idx+3];
+
+      if (a === 0) {
+        dst[idx] = r; dst[idx+1] = g; dst[idx+2] = b; dst[idx+3] = a;
+        continue;
+      }
+
+      // Find position in original colormap
+      const origIdx = findClosestIndex(origRGB, r, g, b);
+      const t = origIdx / (SAMPLES - 1);  // 0..1 position in original colormap
+
+      let outR, outG, outB;
+      if (state.targetType === 'single') {
+        // Map luminance to the single color
+        const lum = getLuminance(r, g, b) / 255;
+        outR = Math.round(singleR * lum);
+        outG = Math.round(singleG * lum);
+        outB = Math.round(singleB * lum);
+      } else {
+        // Map to target colormap
+        // If ranges are synced, use same t; otherwise scale t to target range
+        let targetT = t;
+        if (!syncRanges && targetRange !== 0 && origRange !== 0) {
+          const value = state.originalVmin + t * origRange;
+          targetT = (value - state.targetVmin) / targetRange;
+          targetT = Math.max(0, Math.min(1, targetT));
+        }
+        const targetIdx = Math.round(targetT * (SAMPLES - 1)) * 3;
+        outR = targetRGB[targetIdx];
+        outG = targetRGB[targetIdx+1];
+        outB = targetRGB[targetIdx+2];
+      }
+
+      dst[idx] = outR;
+      dst[idx+1] = outG;
+      dst[idx+2] = outB;
+      dst[idx+3] = a;
+    }
+  }
+
+  state.resultImageData = result;
+  state.processed = true;
+  displayResult(result);
+  $('downloadBtn').disabled = false;
+  $('status').textContent = `Processed ${w} × ${h} px. ${state.targetType === 'single' ? 'Mapped to single color.' : `Mapped to ${state.targetColormap}.`}`;
+}
+
+function displayResult(imageData) {
+  const canvas = $('resultCanvas');
+  const showComparison = $('showComparison').checked;
+  const container = $('canvasContainer');
+
+  if (showComparison) {
+    canvas.width = imageData.width * 2;
+    canvas.height = imageData.height;
+    const ctx = canvas.getContext('2d');
+    ctx.putImageData(state.imageData, 0, 0);
+    ctx.putImageData(imageData, imageData.width, 0);
+    // Draw separator
+    ctx.strokeStyle = '#1f6feb';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(imageData.width, 0);
+    ctx.lineTo(imageData.width, imageData.height);
+    ctx.stroke();
+  } else {
+    canvas.width = imageData.width;
+    canvas.height = imageData.height;
+    canvas.getContext('2d').putImageData(imageData, 0, 0);
+  }
+
+  canvas.hidden = false;
+  container.hidden = true;
+  $('hintOverlay').hidden = true;
+  $('stageHint').textContent = showComparison
+    ? 'Left: original image. Right: processed image. Toggle comparison in Output panel.'
+    : 'Processed image. Enable comparison in Output panel to see side-by-side.';
+
+  $('checks').innerHTML = [
+    `original <b>${state.imageData.width} × ${state.imageData.height} px</b>`,
+    `mode <b>${state.extractMode === 'line' ? 'line extraction' : 'preset'}</b>`,
+    `target <b>${state.targetType === 'single' ? state.singleColor : state.targetColormap}</b>`,
+    `range <b>${state.originalVmin}–${state.originalVmax}</b> → <b>${state.targetVmin}–${state.targetVmax}</b>`,
+  ].join('');
+}
+
+/* ---------- export --------------------------------------------------- */
+function downloadResult() {
+  if (!state.resultImageData) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = state.resultImageData.width;
+  canvas.height = state.resultImageData.height;
+  canvas.getContext('2d').putImageData(state.resultImageData, 0, 0);
+
+  const format = $('outputFormat').value;
+  const mime = `image/${format}`;
+  const quality = format === 'png' ? undefined : 0.92;
+
+  canvas.toBlob(blob => {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `colormap_switched.${format}`;
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    $('status').textContent = `Downloaded ${format.toUpperCase()}: ${canvas.width} × ${canvas.height} px`;
+  }, mime, quality);
+}
+
+/* ---------- UI wiring ------------------------------------------------ */
+$('extractMode').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  for (const other of $('extractMode').querySelectorAll('button')) other.setAttribute('aria-pressed', 'false');
+  button.setAttribute('aria-pressed', 'true');
+  state.extractMode = button.dataset.value;
+  $('presetColormapField').hidden = state.extractMode !== 'preset';
+  $('lineInfo').hidden = state.extractMode !== 'line';
+  if (state.extractMode === 'preset') {
+    selectPreset(state.presetColormap);
+  }
+});
+
+$('targetType').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  for (const other of $('targetType').querySelectorAll('button')) other.setAttribute('aria-pressed', 'false');
+  button.setAttribute('aria-pressed', 'true');
+  state.targetType = button.dataset.value;
+  $('targetColormapField').hidden = state.targetType !== 'colormap';
+  $('targetSingleField').hidden = state.targetType !== 'single';
+});
+
+$('syncRanges').addEventListener('change', () => {
+  if ($('syncRanges').checked) {
+    state.targetVmin = state.originalVmin;
+    state.targetVmax = state.originalVmax;
+    $('targetVmin').value = state.targetVmin;
+    $('targetVmax').value = state.targetVmax;
+  }
+});
+
+$('origVmin').addEventListener('input', () => {
+  state.originalVmin = parseFloat($('origVmin').value) || 0;
+  if ($('syncRanges').checked) {
+    state.targetVmin = state.originalVmin;
+    $('targetVmin').value = state.targetVmin;
+  }
+});
+$('origVmax').addEventListener('input', () => {
+  state.originalVmax = parseFloat($('origVmax').value) || 1;
+  if ($('syncRanges').checked) {
+    state.targetVmax = state.originalVmax;
+    $('targetVmax').value = state.targetVmax;
+  }
+});
+$('targetVmin').addEventListener('input', () => {
+  state.targetVmin = parseFloat($('targetVmin').value) || 0;
+  $('syncRanges').checked = false;
+});
+$('targetVmax').addEventListener('input', () => {
+  state.targetVmax = parseFloat($('targetVmax').value) || 1;
+  $('syncRanges').checked = false;
+});
+
+$('presetSource').addEventListener('change', () => {
+  state.presetSource = $('presetSource').value;
+  fillPresetColormaps();
+});
+$('presetSearch').addEventListener('input', () => {
+  state.presetSearch = $('presetSearch').value;
+  fillPresetColormaps();
+});
+
+$('targetSource').addEventListener('change', () => {
+  state.targetSource = $('targetSource').value;
+  fillTargetColormaps();
+});
+$('targetSearch').addEventListener('input', () => {
+  state.targetSearch = $('targetSearch').value;
+  fillTargetColormaps();
+});
+
+$('singleColor').addEventListener('input', () => {
+  state.singleColor = $('singleColor').value;
+  $('singleColorWell').style.background = state.singleColor;
+  $('singleColorHex').value = state.singleColor;
+});
+$('singleColorHex').addEventListener('input', () => {
+  let hex = $('singleColorHex').value;
+  if (!hex.startsWith('#')) hex = '#' + hex;
+  if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
+    state.singleColor = hex;
+    $('singleColorWell').style.background = hex;
+    $('singleColor').value = hex;
+  }
+});
+
+$('resetTargetBtn').addEventListener('click', () => {
+  if (!state.originalCmapName) {
+    $('status').textContent = 'No original colormap selected yet.';
+    return;
+  }
+  state.targetColormap = state.originalCmapName;
+  state.previousTarget = state.originalCmapName;
+  state.targetOverridden = false;
+  state.targetVmin = state.originalVmin;
+  state.targetVmax = state.originalVmax;
+  $('targetVmin').value = state.targetVmin;
+  $('targetVmax').value = state.targetVmax;
+  $('syncRanges').checked = true;
+  updateTargetSwatch();
+  fillTargetColormaps();
+  $('status').textContent = `Target reset to match original: ${state.originalCmapName}.`;
+});
+
+$('showComparison').addEventListener('change', () => {
+  if (state.processed && state.resultImageData) displayResult(state.resultImageData);
+});
+
+$('processBtn').addEventListener('click', processImage);
+$('downloadBtn').addEventListener('click', downloadResult);
+$('resetBtn').addEventListener('click', () => {
+  state.image = null;
+  state.imageData = null;
+  state.lineStart = null;
+  state.lineEnd = null;
+  state.originalColormap = null;
+  state.originalCmapName = null;
+  state.resultImageData = null;
+  state.processed = false;
+  state.targetOverridden = false;
+  byName.delete('extracted');
+  byName.delete('extracted_r');
+  $('canvasContainer').hidden = true;
+  $('resultCanvas').hidden = true;
+  $('hintOverlay').hidden = false;
+  $('extractedPreview').hidden = true;
+  $('downloadBtn').disabled = true;
+  $('status').textContent = '';
+  $('checks').innerHTML = '';
+  $('imageFile').value = '';
+  $('exampleSelect').value = '';
+  $('stageHint').textContent = 'Upload an image to begin. Then draw a line to extract its colormap.';
+});
+
+$('theme').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (button) setTheme(button.dataset.value);
+});
+
+window.addEventListener('resize', () => {
+  if (state.image && !state.processed) displayImage();
+});
+
+/* One open section at a time keeps the tool panel compact. */
+for (const panel of document.querySelectorAll('details.panel')) {
+  panel.addEventListener('toggle', () => {
+    if (!panel.open) return;
+    for (const other of document.querySelectorAll('details.panel')) {
+      if (other !== panel) other.open = false;
+    }
+  });
+}
+
+/* ---------- init ------------------------------------------------------ *
+ * The colormap menus and swatches depend on the fetched dataset, so they
+ * run once colormaps.json has arrived. The rest of the UI is wired up
+ * immediately and works with an empty dataset (the pickers just show a
+ * fallback).                                                              */
+function init() {
+  fillPresetSources();
+  fillTargetSources();
+  fillPresetColormaps();
+  fillTargetColormaps();
+  applyTheme(state.theme);
+  updatePresetSwatch();
+  updateTargetSwatch();
+}
+fetch('colormaps.json')
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(data => {
+    COLORMAPS = data;
+    registerAllColormaps();
+    init();
+  })
+  .catch(err => {
+    console.warn('colormaps.json failed to load:', err);
+    init();
+  });
+</script>
+</body>
+</html>

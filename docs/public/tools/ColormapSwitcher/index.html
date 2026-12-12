@@ -41,6 +41,8 @@
   header .sub { color: var(--muted); font-size: 12px; }
   header .theme { margin-left: auto; flex: 0 0 auto; }
   header .theme button { flex: 0 0 auto; padding: 5px 12px; }
+  header .lang { flex: 0 0 auto; }
+  header .lang button { flex: 0 0 auto; padding: 5px 12px; }
   .wrap { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 18px; padding: 18px; align-items: start; }
   @media (max-width: 1000px) { .wrap { grid-template-columns: 1fr; } }
   .panel, .export { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
@@ -202,57 +204,62 @@
 </head>
 <body>
 <header>
-  <a class="back-link" href="/tools/" aria-label="Return to all tools">← All tools</a>
-  <h1>Colormap Switcher</h1>
-  <span class="sub">Drop or paste an image &middot; Extract colormap along a line &middot; Remap whole image or selected regions</span>
-  <div class="seg theme" id="theme" role="group" aria-label="Theme">
-    <button type="button" data-value="auto" aria-pressed="true">Auto</button>
-    <button type="button" data-value="light" aria-pressed="false">Light</button>
-    <button type="button" data-value="dark" aria-pressed="false">Dark</button>
+  <a class="back-link" href="/tools/" aria-label="Return to all tools"
+     data-i18n="allTools" data-i18n-aria="backLinkAria">← All tools</a>
+  <h1 data-i18n="title">Colormap Switcher</h1>
+  <span class="sub" data-i18n="subtitle">Drop or paste an image &middot; Extract colormap along a line &middot; Remap whole image or selected regions</span>
+  <div class="seg lang" id="lang" role="group" aria-label="Language" data-i18n-aria="langLabel">
+    <button type="button" data-value="en" aria-pressed="true">EN</button>
+    <button type="button" data-value="zh" aria-pressed="false">中文</button>
+  </div>
+  <div class="seg theme" id="theme" role="group" aria-label="Theme" data-i18n-aria="themeLabel">
+    <button type="button" data-value="auto" aria-pressed="true" data-i18n="themeAuto">Auto</button>
+    <button type="button" data-value="light" aria-pressed="false" data-i18n="themeLight">Light</button>
+    <button type="button" data-value="dark" aria-pressed="false" data-i18n="themeDark">Dark</button>
   </div>
 </header>
 
 <div class="wrap">
   <div class="side">
     <details class="panel" id="panelImage" open>
-      <summary>Image &amp; Extraction</summary>
+      <summary data-i18n="panelImage">Image &amp; Extraction</summary>
       <div class="panel-body">
         <div class="field">
-          <label for="imageFile">Upload image</label>
+          <label for="imageFile" data-i18n="uploadImage">Upload image</label>
           <input type="file" id="imageFile" accept="image/*">
-          <div class="hint">PNG, JPEG, or WebP. You can also drag an image onto the preview area or paste it from the clipboard.</div>
+          <div class="hint" data-i18n="uploadHint">PNG, JPEG, or WebP. You can also drag an image onto the preview area or paste it from the clipboard.</div>
         </div>
         <div class="field">
-          <label for="exampleSelect">Or load an example</label>
+          <label for="exampleSelect" data-i18n="orLoadExample">Or load an example</label>
           <select id="exampleSelect">
-            <option value="">— choose an example —</option>
-            <option value="strip-turbo">Colormap strip (turbo)</option>
-            <option value="strip-viridis">Colormap strip (viridis)</option>
-            <option value="strip-coolwarm">Colormap strip (coolwarm)</option>
-            <option value="gradient-turbo">2D gradient (turbo)</option>
-            <option value="gradient-viridis">2D gradient (viridis)</option>
+            <option value="" data-i18n="exampleChoose">— choose an example —</option>
+            <option value="strip-turbo" data-i18n="exampleStripTurbo">Colormap strip (turbo)</option>
+            <option value="strip-viridis" data-i18n="exampleStripViridis">Colormap strip (viridis)</option>
+            <option value="strip-coolwarm" data-i18n="exampleStripCoolwarm">Colormap strip (coolwarm)</option>
+            <option value="gradient-turbo" data-i18n="exampleGradientTurbo">2D gradient (turbo)</option>
+            <option value="gradient-viridis" data-i18n="exampleGradientViridis">2D gradient (viridis)</option>
           </select>
-          <div class="hint">Built-in test images rendered from the bundled colormap data.</div>
+          <div class="hint" data-i18n="exampleHint">Built-in test images rendered from the bundled colormap data.</div>
         </div>
         <div class="field">
-          <label>Extraction method</label>
+          <label data-i18n="extractionMethod">Extraction method</label>
           <div class="seg" id="extractMode">
-            <button type="button" data-value="line" aria-pressed="true">Draw Line</button>
-            <button type="button" data-value="preset" aria-pressed="false">Preset Colormap</button>
+            <button type="button" data-value="line" aria-pressed="true" data-i18n="modeLine">Draw Line</button>
+            <button type="button" data-value="preset" aria-pressed="false" data-i18n="modePreset">Preset Colormap</button>
           </div>
-          <div class="hint">Draw a straight line on the image to extract colors, or pick a preset.</div>
+          <div class="hint" data-i18n="extractionHint">Draw a straight line on the image to extract colors, or pick a preset.</div>
         </div>
         <div id="presetColormapField" hidden>
           <div class="field">
-            <label for="presetSource">Source</label>
+            <label for="presetSource" data-i18n="source">Source</label>
             <select id="presetSource"></select>
           </div>
           <div class="field">
-            <label for="presetSearch">Search</label>
+            <label for="presetSearch" data-i18n="search">Search</label>
             <input type="text" id="presetSearch" placeholder="turbo, batlow, diverging...">
           </div>
           <div class="field">
-            <label id="presetLabel" for="presetButton">Colormap</label>
+            <label id="presetLabel" for="presetButton" data-i18n="colormap">Colormap</label>
             <div class="combo" id="presetCombo">
               <button type="button" class="combo-button" id="presetButton"
                       aria-haspopup="listbox" aria-expanded="false" aria-labelledby="presetLabel">
@@ -264,8 +271,8 @@
           </div>
         </div>
         <div id="lineInfo" class="hint">
-          <strong>Line mode:</strong> Click and drag on the image to draw a line.
-          The colors along that line will be extracted as the original colormap.
+          <strong data-i18n="lineInfoStrong">Line mode:</strong>
+          <span data-i18n="lineInfoText">Click and drag on the image to draw a line. The colors along that line will be extracted as the original colormap.</span>
         </div>
         <div id="extractedPreview" class="extracted-preview" hidden>
           <div class="swatch" id="extractedSwatch"></div>
@@ -273,11 +280,11 @@
         </div>
         <div class="row">
           <div class="field">
-            <label for="origVmin">Original min</label>
+            <label for="origVmin" data-i18n="originalMin">Original min</label>
             <input type="number" id="origVmin" value="0" step="any">
           </div>
           <div class="field">
-            <label for="origVmax">Original max</label>
+            <label for="origVmax" data-i18n="originalMax">Original max</label>
             <input type="number" id="origVmax" value="1" step="any">
           </div>
         </div>
@@ -285,53 +292,53 @@
     </details>
 
     <details class="panel" id="panelRegions">
-      <summary>Selection Regions</summary>
+      <summary data-i18n="panelRegions">Selection Regions</summary>
       <div class="panel-body">
         <div class="field">
           <label class="inline">
             <input type="checkbox" id="regionEnabled">
-            Map only selected regions
+            <span data-i18n="mapOnlyRegions">Map only selected regions</span>
           </label>
-          <div class="hint">Drag on the image to add a rectangle. Repeat to add more; overlapping rectangles count once. Unselected pixels keep their original colors.</div>
+          <div class="hint" data-i18n="regionsHint">Drag on the image to add a rectangle. Repeat to add more; overlapping rectangles count once. Unselected pixels keep their original colors.</div>
         </div>
         <div class="field">
-          <label>Image drag action</label>
+          <label data-i18n="dragAction">Image drag action</label>
           <div class="seg" id="pointerMode">
-            <button type="button" data-value="extract" aria-pressed="true">Extract Line</button>
-            <button type="button" data-value="region" aria-pressed="false">Add Region</button>
+            <button type="button" data-value="extract" aria-pressed="true" data-i18n="actionExtract">Extract Line</button>
+            <button type="button" data-value="region" aria-pressed="false" data-i18n="actionRegion">Add Region</button>
           </div>
-          <div class="hint" id="pointerModeHint">Line mode extracts the original colormap. Switch to Add Region to select where the mapping applies.</div>
+          <div class="hint" id="pointerModeHint" data-i18n="dragHint">Line mode extracts the original colormap. Switch to Add Region to select where the mapping applies.</div>
         </div>
         <div class="buttons">
-          <button class="act" id="selectAllBtn" type="button">Select All</button>
-          <button class="act" id="undoRegionBtn" type="button" disabled>Undo Region</button>
-          <button class="act" id="clearRegionsBtn" type="button" disabled>Clear Regions</button>
+          <button class="act" id="selectAllBtn" type="button" data-i18n="selectAll">Select All</button>
+          <button class="act" id="undoRegionBtn" type="button" disabled data-i18n="undoRegion">Undo Region</button>
+          <button class="act" id="clearRegionsBtn" type="button" disabled data-i18n="clearRegions">Clear Regions</button>
         </div>
         <div class="hint" id="regionInfo">No rectangles. Whole-image mapping is used unless region-only mapping is enabled.</div>
       </div>
     </details>
 
     <details class="panel" id="panelTarget">
-      <summary>Target Mapping</summary>
+      <summary data-i18n="panelTarget">Target Mapping</summary>
       <div class="panel-body">
         <div class="field">
-          <label>Target type</label>
+          <label data-i18n="targetType">Target type</label>
           <div class="seg" id="targetType">
-            <button type="button" data-value="colormap" aria-pressed="true">Colormap</button>
-            <button type="button" data-value="single" aria-pressed="false">Single Color</button>
+            <button type="button" data-value="colormap" aria-pressed="true" data-i18n="typeColormap">Colormap</button>
+            <button type="button" data-value="single" aria-pressed="false" data-i18n="typeSingle">Single Color</button>
           </div>
         </div>
         <div id="targetColormapField">
           <div class="field">
-            <label for="targetSource">Source</label>
+            <label for="targetSource" data-i18n="source">Source</label>
             <select id="targetSource"></select>
           </div>
           <div class="field">
-            <label for="targetSearch">Search</label>
+            <label for="targetSearch" data-i18n="search">Search</label>
             <input type="text" id="targetSearch" placeholder="viridis, plasma...">
           </div>
           <div class="field">
-            <label id="targetLabel" for="targetButton">Target Colormap</label>
+            <label id="targetLabel" for="targetButton" data-i18n="targetColormap">Target Colormap</label>
             <div class="combo" id="targetCombo">
               <button type="button" class="combo-button" id="targetButton"
                       aria-haspopup="listbox" aria-expanded="false" aria-labelledby="targetLabel">
@@ -345,53 +352,53 @@
         </div>
         <div id="targetSingleField" hidden>
           <div class="field">
-            <label>Single color</label>
+            <label data-i18n="singleColor">Single color</label>
             <div style="display:flex; gap:10px; align-items:center;">
               <div class="color-well" id="singleColorWell" style="background:#1f6feb;">
                 <input type="color" id="singleColor" value="#1f6feb">
               </div>
               <input type="text" id="singleColorHex" value="#1f6feb" style="width:100px;">
             </div>
-            <div class="hint">Colors become shades between black and the selected color as their position in the original colormap increases.</div>
+            <div class="hint" data-i18n="singleColorHint">Colors become shades between black and the selected color as their position in the original colormap increases.</div>
           </div>
         </div>
         <div class="row">
           <div class="field">
-            <label for="targetVmin">Target min</label>
+            <label for="targetVmin" data-i18n="targetMin">Target min</label>
             <input type="number" id="targetVmin" value="0" step="any">
           </div>
           <div class="field">
-            <label for="targetVmax">Target max</label>
+            <label for="targetVmax" data-i18n="targetMax">Target max</label>
             <input type="number" id="targetVmax" value="1" step="any">
           </div>
         </div>
         <div class="field">
           <label class="inline">
             <input type="checkbox" id="syncRanges" checked>
-            Sync ranges (same as original)
+            <span data-i18n="syncRanges">Sync ranges (same as original)</span>
           </label>
         </div>
         <div class="field">
-          <button class="link" id="resetTargetBtn" type="button">Reset target to match original</button>
+          <button class="link" id="resetTargetBtn" type="button" data-i18n="resetTarget">Reset target to match original</button>
         </div>
       </div>
     </details>
 
     <details class="panel" id="panelOutput">
-      <summary>Output</summary>
+      <summary data-i18n="panelOutput">Output</summary>
       <div class="panel-body">
         <div class="field">
-          <label for="outputScale">Export scale</label>
+          <label for="outputScale" data-i18n="exportScale">Export scale</label>
           <select id="outputScale">
-            <option value="1" selected>Original resolution (1×)</option>
+            <option value="1" selected data-i18n="scaleOriginal">Original resolution (1×)</option>
             <option value="2">2×</option>
             <option value="3">3×</option>
             <option value="4">4×</option>
           </select>
-          <div class="hint">Exports processed pixels at the source image's original size, even when the preview is scaled down. Larger scales interpolate the result.</div>
+          <div class="hint" data-i18n="scaleHint">Exports processed pixels at the source image's original size, even when the preview is scaled down. Larger scales interpolate the result.</div>
         </div>
         <div class="field">
-          <label for="outputFormat">Format</label>
+          <label for="outputFormat" data-i18n="format">Format</label>
           <select id="outputFormat">
             <option value="png" selected>PNG</option>
             <option value="jpeg">JPEG</option>
@@ -401,7 +408,7 @@
         <div class="field">
           <label class="inline">
             <input type="checkbox" id="showComparison" checked>
-            Show side-by-side comparison
+            <span data-i18n="showComparison">Show side-by-side comparison</span>
           </label>
         </div>
       </div>
@@ -409,10 +416,10 @@
 
     <div class="export">
       <div class="buttons">
-        <button class="act primary" id="processBtn">Process Image</button>
-        <button class="act" id="editImageBtn" disabled>Edit Image / Regions</button>
-        <button class="act" id="downloadBtn" disabled>Download Result</button>
-        <button class="act" id="resetBtn">Reset</button>
+        <button class="act primary" id="processBtn" data-i18n="processImage">Process Image</button>
+        <button class="act" id="editImageBtn" disabled data-i18n="editImage">Edit Image / Regions</button>
+        <button class="act" id="downloadBtn" disabled data-i18n="downloadResult">Download Result</button>
+        <button class="act" id="resetBtn" data-i18n="reset">Reset</button>
       </div>
       <div id="status"></div>
     </div>
@@ -420,8 +427,8 @@
 
   <div class="stage">
     <div class="preview" id="preview">
-      <div class="hint-overlay" id="hintOverlay">Drop an image here, paste from clipboard (Ctrl+V), or use the upload button. Then draw a line to extract its colormap.</div>
-      <div class="drop-overlay" id="dropOverlay" hidden>Drop image to load it</div>
+      <div class="hint-overlay" id="hintOverlay" data-i18n="hintOverlay">Drop an image here, paste from clipboard (Ctrl+V), or use the upload button. Then draw a line to extract its colormap.</div>
+      <div class="drop-overlay" id="dropOverlay" hidden data-i18n="dropOverlay">Drop image to load it</div>
       <div class="image-canvas-container" id="canvasContainer" hidden>
         <canvas id="imageCanvas"></canvas>
         <canvas id="overlayCanvas"></canvas>
@@ -429,7 +436,7 @@
       <canvas id="resultCanvas" hidden></canvas>
     </div>
     <div class="checks" id="checks"></div>
-    <div class="hint" id="stageHint">Draw a straight line on the uploaded image to extract the original colormap. The line endpoints define the value range.</div>
+    <div class="hint" id="stageHint" data-i18n="stageHintInitial">Draw a straight line on the uploaded image to extract the original colormap. The line endpoints define the value range.</div>
   </div>
 </div>
 
@@ -465,6 +472,345 @@ function setTheme(mode) {
   applyTheme(mode);
 }
 darkQuery.addEventListener('change', () => { if (state.theme === 'auto') applyTheme('auto'); });
+
+/* ---------- i18n ----------------------------------------------------- *
+ * Every user-facing string lives here. Static markup carries data-i18n
+ * (text), data-i18n-aria (aria-label) or data-i18n-placeholder attributes;
+ * dynamic text goes through t()/setStatus()/setHint() so switching the
+ * language re-renders what is currently on screen.                        */
+const LANG_KEY = 'colormapswitcher.lang';
+const I18N = {
+  allTools: { en: '← All tools', zh: '← 所有工具' },
+  backLinkAria: { en: 'Return to all tools', zh: '返回所有工具' },
+  title: { en: 'Colormap Switcher', zh: '颜色映射切换器' },
+  subtitle: {
+    en: 'Drop or paste an image · Extract colormap along a line · Remap whole image or selected regions',
+    zh: '拖入或粘贴图片 · 沿直线提取颜色映射 · 重映射整张图片或选定区域'
+  },
+  langLabel: { en: 'Language', zh: '语言' },
+  themeLabel: { en: 'Theme', zh: '主题' },
+  themeAuto: { en: 'Auto', zh: '自动' },
+  themeLight: { en: 'Light', zh: '浅色' },
+  themeDark: { en: 'Dark', zh: '深色' },
+
+  panelImage: { en: 'Image & Extraction', zh: '图像与提取' },
+  uploadImage: { en: 'Upload image', zh: '上传图片' },
+  uploadHint: {
+    en: 'PNG, JPEG, or WebP. You can also drag an image onto the preview area or paste it from the clipboard.',
+    zh: 'PNG、JPEG 或 WebP。也可以把图片拖到预览区域，或从剪贴板粘贴。'
+  },
+  orLoadExample: { en: 'Or load an example', zh: '或加载示例' },
+  exampleChoose: { en: '— choose an example —', zh: '— 选择一个示例 —' },
+  exampleStripTurbo: { en: 'Colormap strip (turbo)', zh: '颜色条示例 (turbo)' },
+  exampleStripViridis: { en: 'Colormap strip (viridis)', zh: '颜色条示例 (viridis)' },
+  exampleStripCoolwarm: { en: 'Colormap strip (coolwarm)', zh: '颜色条示例 (coolwarm)' },
+  exampleGradientTurbo: { en: '2D gradient (turbo)', zh: '二维渐变 (turbo)' },
+  exampleGradientViridis: { en: '2D gradient (viridis)', zh: '二维渐变 (viridis)' },
+  exampleHint: {
+    en: 'Built-in test images rendered from the bundled colormap data.',
+    zh: '由内置颜色映射数据生成的测试图片。'
+  },
+  extractionMethod: { en: 'Extraction method', zh: '提取方式' },
+  modeLine: { en: 'Draw Line', zh: '绘制直线' },
+  modePreset: { en: 'Preset Colormap', zh: '预设颜色映射' },
+  extractionHint: {
+    en: 'Draw a straight line on the image to extract colors, or pick a preset.',
+    zh: '在图片上拖动一条直线以提取颜色，或选择一个预设。'
+  },
+  source: { en: 'Source', zh: '来源' },
+  search: { en: 'Search', zh: '搜索' },
+  colormap: { en: 'Colormap', zh: '颜色映射' },
+  lineInfoStrong: { en: 'Line mode:', zh: '直线模式：' },
+  lineInfoText: {
+    en: 'Click and drag on the image to draw a line. The colors along that line will be extracted as the original colormap.',
+    zh: '在图片上点击并拖动以画一条直线。沿该直线的颜色将被提取为原始颜色映射。'
+  },
+  originalMin: { en: 'Original min', zh: '原始最小值' },
+  originalMax: { en: 'Original max', zh: '原始最大值' },
+
+  panelRegions: { en: 'Selection Regions', zh: '选择区域' },
+  mapOnlyRegions: { en: 'Map only selected regions', zh: '仅映射选定区域' },
+  regionsHint: {
+    en: 'Drag on the image to add a rectangle. Repeat to add more; overlapping rectangles count once. Unselected pixels keep their original colors.',
+    zh: '在图片上拖动以添加矩形。可重复添加；重叠的矩形只计算一次。未选中的像素保持原色。'
+  },
+  dragAction: { en: 'Image drag action', zh: '图片拖动操作' },
+  actionExtract: { en: 'Extract Line', zh: '提取直线' },
+  actionRegion: { en: 'Add Region', zh: '添加区域' },
+  dragHint: {
+    en: 'Line mode extracts the original colormap. Switch to Add Region to select where the mapping applies.',
+    zh: '直线模式用于提取原始颜色映射。切换到“添加区域”可选择映射应用的范围。'
+  },
+  selectAll: { en: 'Select All', zh: '全选' },
+  undoRegion: { en: 'Undo Region', zh: '撤销区域' },
+  clearRegions: { en: 'Clear Regions', zh: '清除区域' },
+
+  panelTarget: { en: 'Target Mapping', zh: '目标映射' },
+  targetType: { en: 'Target type', zh: '目标类型' },
+  typeColormap: { en: 'Colormap', zh: '颜色映射' },
+  typeSingle: { en: 'Single Color', zh: '单一颜色' },
+  targetColormap: { en: 'Target Colormap', zh: '目标颜色映射' },
+  singleColor: { en: 'Single color', zh: '单一颜色' },
+  singleColorHint: {
+    en: 'Colors become shades between black and the selected color as their position in the original colormap increases.',
+    zh: '随着在原始颜色映射中的位置增大，颜色从黑色渐变到所选颜色。'
+  },
+  targetMin: { en: 'Target min', zh: '目标最小值' },
+  targetMax: { en: 'Target max', zh: '目标最大值' },
+  syncRanges: { en: 'Sync ranges (same as original)', zh: '同步范围（与原始相同）' },
+  resetTarget: { en: 'Reset target to match original', zh: '重置目标以匹配原始' },
+
+  panelOutput: { en: 'Output', zh: '输出' },
+  exportScale: { en: 'Export scale', zh: '导出缩放' },
+  scaleOriginal: { en: 'Original resolution (1×)', zh: '原始分辨率 (1×)' },
+  scaleHint: {
+    en: 'Exports processed pixels at the source image\'s original size, even when the preview is scaled down. Larger scales interpolate the result.',
+    zh: '即使预览被缩小，导出仍按源图原始尺寸输出处理后的像素。更大的缩放会对结果进行插值。'
+  },
+  format: { en: 'Format', zh: '格式' },
+  showComparison: { en: 'Show side-by-side comparison', zh: '显示并排对比' },
+
+  processImage: { en: 'Process Image', zh: '处理图片' },
+  editImage: { en: 'Edit Image / Regions', zh: '编辑图片/区域' },
+  downloadResult: { en: 'Download Result', zh: '下载结果' },
+  reset: { en: 'Reset', zh: '重置' },
+
+  hintOverlay: {
+    en: 'Drop an image here, paste from clipboard (Ctrl+V), or use the upload button. Then draw a line to extract its colormap.',
+    zh: '将图片拖到此处、从剪贴板粘贴 (Ctrl+V)，或使用上传按钮。然后画一条直线以提取其颜色映射。'
+  },
+  dropOverlay: { en: 'Drop image to load it', zh: '松开以加载图片' },
+  stageHintInitial: {
+    en: 'Draw a straight line on the uploaded image to extract the original colormap. The line endpoints define the value range.',
+    zh: '在上传的图片上画一条直线以提取原始颜色映射。直线两端点决定数值范围。'
+  },
+
+  /* dynamic text */
+  loaded: {
+    en: 'Loaded {w} × {h} px. Draw a line to extract the colormap.',
+    zh: '已加载 {w} × {h} 像素。请画一条直线以提取颜色映射。'
+  },
+  loadError: { en: 'The image could not be loaded.', zh: '图片无法加载。' },
+  originFile: { en: 'file', zh: '文件' },
+  originDrop: { en: 'dropped item', zh: '拖入的内容' },
+  originPaste: { en: 'pasted item', zh: '粘贴的内容' },
+  clipboardItem: { en: 'clipboard item', zh: '剪贴板内容' },
+  unknownType: { en: 'unknown type', zh: '未知类型' },
+  ignoredFile: {
+    en: 'Ignored {origin}: “{name}” is not an image ({type}).',
+    zh: '已忽略{origin}：“{name}”不是图片（{type}）。'
+  },
+  noImageInDrop: {
+    en: 'The dropped content contains no image file.',
+    zh: '拖入的内容中没有图片文件。'
+  },
+  droppedMultiple: {
+    en: 'Dropped {n} images; loading the first one.',
+    zh: '拖入了 {n} 张图片；加载第一张。'
+  },
+  loadingUrl: { en: 'Loading image from pasted URL…', zh: '正在从粘贴的链接加载图片…' },
+  corsHint: {
+    en: 'That image URL blocks pixel access (CORS). Save the image and drop or paste the file instead.',
+    zh: '该图片链接禁止读取像素 (CORS)。请保存图片后拖入或粘贴文件本身。'
+  },
+  corsStatus: {
+    en: 'Cannot read pixels from a cross-origin image. Drop or paste the image file itself.',
+    zh: '无法读取跨域图片的像素。请拖入或粘贴图片文件本身。'
+  },
+  regionsSelectedOnly: {
+    en: '{n} rectangles selected. Only these regions will change.',
+    zh: '已选择 {n} 个矩形。仅这些区域会改变。'
+  },
+  regionsSelectedNeedEnable: {
+    en: '{n} rectangles selected. Enable region-only mapping to exclude the rest.',
+    zh: '已选择 {n} 个矩形。启用“仅映射选定区域”以排除其余部分。'
+  },
+  noRegions: {
+    en: 'No rectangles. Whole-image mapping is used unless region-only mapping is enabled.',
+    zh: '没有矩形。除非启用“仅映射选定区域”，否则将映射整张图片。'
+  },
+  stageHintRegion: {
+    en: 'Drag to add a rectangle. Add as many as you need; unselected pixels remain unchanged.',
+    zh: '拖动以添加矩形。可添加任意多个；未选中的像素保持不变。'
+  },
+  stageHintExtract: {
+    en: 'Drag a line across the colorbar to extract its original colormap. To map only part of the image, switch to Add Region in Selection Regions.',
+    zh: '沿颜色条拖动一条直线以提取其原始颜色映射。若只映射图片的一部分，请在“选择区域”中切换到“添加区域”。'
+  },
+  regionAdded: {
+    en: 'Added region {n}. Unselected pixels will remain unchanged.',
+    zh: '已添加区域 {n}。未选中的像素将保持不变。'
+  },
+  regionTooSmall: {
+    en: 'Drag a larger rectangle to add a region.',
+    zh: '请拖动一个更大的矩形以添加区域。'
+  },
+  lineTooShort: {
+    en: 'The line is too short. Drag between two distinct points inside the image.',
+    zh: '直线太短。请在图片内两个不同的点之间拖动。'
+  },
+  lineOutside: {
+    en: 'Keep both line endpoints inside the image.',
+    zh: '请将直线两个端点都保持在图片内。'
+  },
+  extracted: {
+    en: 'Extracted {n} color samples from line ({len} px). Target defaulted to the same colormap.',
+    zh: '已从直线提取 {n} 个颜色采样（{len} 像素）。目标已默认设为相同的颜色映射。'
+  },
+  samples: { en: '{n} samples', zh: '{n} 个采样' },
+  allSources: { en: 'All sources', zh: '所有来源' },
+  custom: { en: 'Custom', zh: '自定义' },
+  extractedGroup: { en: 'Extracted', zh: '已提取' },
+  noMatch: { en: 'No match', zh: '无匹配' },
+  groupPerceptual: { en: 'Perceptually uniform', zh: '感知均匀' },
+  groupSequential: { en: 'Sequential', zh: '顺序' },
+  groupSequential2: { en: 'Sequential (2)', zh: '顺序 (2)' },
+  groupDiverging: { en: 'Diverging', zh: '发散' },
+  groupCyclic: { en: 'Cyclic', zh: '循环' },
+  groupQualitative: { en: 'Qualitative', zh: '定性' },
+  groupMisc: { en: 'Miscellaneous', zh: '杂项' },
+  groupOther: { en: 'Other', zh: '其他' },
+  presetSet: {
+    en: 'Original colormap set to {name}. Target defaulted to the same; change the target range to see the remapping effect.',
+    zh: '原始颜色映射已设为 {name}。目标默认相同；更改目标范围以查看重映射效果。'
+  },
+  targetSet: { en: 'Target colormap: {name}', zh: '目标颜色映射：{name}' },
+  noImageLoaded: { en: 'No image loaded.', zh: '未加载图片。' },
+  needRegion: {
+    en: 'Add at least one rectangle, choose Select All, or turn off region-only mapping.',
+    zh: '请至少添加一个矩形、选择“全选”，或关闭“仅映射选定区域”。'
+  },
+  noOriginal: {
+    en: 'No original colormap extracted. Draw a line or select a preset.',
+    zh: '尚未提取原始颜色映射。请画一条直线或选择一个预设。'
+  },
+  processed: { en: 'Processed {w} × {h} px.', zh: '已处理 {w} × {h} 像素。' },
+  mappedSingle: { en: 'Mapped to single color.', zh: '已映射为单一颜色。' },
+  mappedCmap: { en: 'Mapped to {name}.', zh: '已映射为 {name}。' },
+  regionsApplied: {
+    en: '{n} selected regions; outside pixels unchanged.',
+    zh: '已选择 {n} 个区域；区域外像素保持不变。'
+  },
+  wholeImageMapped: { en: 'Whole image mapped.', zh: '已映射整张图片。' },
+  comparisonHint: {
+    en: 'Left: original image. Right: processed image. Toggle comparison in Output panel.',
+    zh: '左：原图。右：处理后的图片。可在“输出”面板中切换对比。'
+  },
+  noComparisonHint: {
+    en: 'Processed image. Enable comparison in Output panel to see side-by-side.',
+    zh: '处理后的图片。在“输出”面板中启用对比以查看并排效果。'
+  },
+  checksOriginal: { en: 'original', zh: '原图' },
+  checksMode: { en: 'mode', zh: '方式' },
+  checksModeLine: { en: 'line extraction', zh: '直线提取' },
+  checksModePreset: { en: 'preset', zh: '预设' },
+  checksTarget: { en: 'target', zh: '目标' },
+  checksRange: { en: 'range', zh: '范围' },
+  checksSelection: { en: 'selection', zh: '选择' },
+  checksWholeImage: { en: 'whole image', zh: '整张图片' },
+  checksRegions: { en: '{n} regions', zh: '{n} 个区域' },
+  encodeError: {
+    en: 'The browser could not encode the export.',
+    zh: '浏览器无法编码导出文件。'
+  },
+  downloaded: {
+    en: 'Downloaded {fmt}: {w} × {h} px',
+    zh: '已下载 {fmt}：{w} × {h} 像素'
+  },
+  loadBeforeRegions: {
+    en: 'Load an image before selecting regions.',
+    zh: '请先加载图片再选择区域。'
+  },
+  selectedAll: { en: 'Selected the entire image.', zh: '已选择整张图片。' },
+  removedLast: {
+    en: 'Removed the last selection rectangle.',
+    zh: '已移除最后一个选择矩形。'
+  },
+  clearedAll: {
+    en: 'Cleared all selection rectangles.',
+    zh: '已清除所有选择矩形。'
+  },
+  editing: {
+    en: 'Editing the original image. Add or remove regions, then process again.',
+    zh: '正在编辑原图。添加或移除区域后，再次处理。'
+  },
+  noOriginalYet: {
+    en: 'No original colormap selected yet.',
+    zh: '尚未选择原始颜色映射。'
+  },
+  targetReset: {
+    en: 'Target reset to match original: {name}.',
+    zh: '目标已重置为与原始一致：{name}。'
+  },
+  resetHint: {
+    en: 'Upload an image to begin. Then draw a line to extract its colormap.',
+    zh: '先上传一张图片。然后画一条直线以提取其颜色映射。'
+  }
+};
+
+function storedLang() {
+  try { return localStorage.getItem(LANG_KEY) === 'zh' ? 'zh' : 'en'; } catch (error) { return 'en'; }
+}
+let currentLang = storedLang();
+
+/* Translate `key`, substituting {placeholders} from `vars`. */
+function t(key, vars) {
+  const entry = I18N[key];
+  let text = entry ? (entry[currentLang] ?? entry.en) : key;
+  if (vars) {
+    for (const [name, value] of Object.entries(vars)) text = text.replaceAll(`{${name}}`, value);
+  }
+  return text;
+}
+
+/* Status lines and the hint overlay are re-rendered on a language switch, so
+   remember which template produced them instead of writing text directly. */
+let statusParts = [];
+function setStatus(...parts) {
+  statusParts = parts.filter(Boolean);
+  $('status').textContent = statusParts.map(part => t(part.key, part.vars)).join(' ');
+}
+let hintKey = 'hintOverlay';
+function setHint(key) {
+  hintKey = key;
+  $('hintOverlay').textContent = t(key);
+}
+
+/* Applies the language to static markup and to every dynamic renderer. */
+function applyLang(lang) {
+  currentLang = lang === 'zh' ? 'zh' : 'en';
+  document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+  try { localStorage.setItem(LANG_KEY, currentLang); } catch (error) {}
+
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    const key = el.dataset.i18n;
+    if (I18N[key]) el.textContent = t(key);
+  }
+  for (const el of document.querySelectorAll('[data-i18n-aria]')) {
+    const key = el.dataset.i18nAria;
+    if (I18N[key]) el.setAttribute('aria-label', t(key));
+  }
+  for (const el of document.querySelectorAll('[data-i18n-placeholder]')) {
+    const key = el.dataset.i18nPlaceholder;
+    if (I18N[key]) el.setAttribute('placeholder', t(key));
+  }
+  for (const button of $('lang').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.value === currentLang));
+  }
+
+  // Re-render whatever the current state shows.
+  $('hintOverlay').textContent = t(hintKey);
+  $('status').textContent = statusParts.map(part => t(part.key, part.vars)).join(' ');
+  updateRegionUI();
+  updateStageHint();
+  if (!$('extractedPreview').hidden) $('extractedInfo').textContent = t('samples', { n: SAMPLES });
+  fillPresetSources();
+  fillTargetSources();
+  fillPresetColormaps();
+  fillTargetColormaps();
+  if (state.processed && state.resultImageData) displayResult(state.resultImageData);
+  if (!$('canvasContainer').hidden) redrawOverlay();
+}
 
 /* ---------- colormap data ------------------------------------------- *
  * The dataset is fetched from colormaps.json (served alongside this
@@ -564,9 +910,9 @@ function loadImageFromSource(source) {
     displayImage();
     $('downloadBtn').disabled = true;
   $('editImageBtn').disabled = true;
-    $('status').textContent = `Loaded ${img.width} × ${img.height} px. Draw a line to extract the colormap.`;
+    setStatus({ key: 'loaded', vars: { w: img.width, h: img.height } });
   };
-  img.onerror = () => { $('status').textContent = 'The image could not be loaded.'; };
+  img.onerror = () => { setStatus({ key: 'loadError' }); };
   img.src = source;
 }
 
@@ -576,7 +922,15 @@ function loadImageFromSource(source) {
 function loadImageFile(file, origin) {
   if (!file) return;
   if (!file.type.startsWith('image/')) {
-    $('status').textContent = `Ignored ${origin}: “${file.name || 'clipboard item'}” is not an image (${file.type || 'unknown type'}).`;
+    const originKey = { file: 'originFile', drop: 'originDrop', paste: 'originPaste' }[origin] || 'originFile';
+    setStatus({
+      key: 'ignoredFile',
+      vars: {
+        origin: t(originKey),
+        name: file.name || t('clipboardItem'),
+        type: file.type || t('unknownType')
+      }
+    });
     return;
   }
   const url = URL.createObjectURL(file);
@@ -634,10 +988,10 @@ previewArea.addEventListener('drop', event => {
   setDropActive(false);
   const files = [...event.dataTransfer.files].filter(f => f.type.startsWith('image/'));
   if (!files.length) {
-    $('status').textContent = 'The dropped content contains no image file.';
+    setStatus({ key: 'noImageInDrop' });
     return;
   }
-  if (files.length > 1) $('status').textContent = `Dropped ${files.length} images; loading the first one.`;
+  if (files.length > 1) setStatus({ key: 'droppedMultiple', vars: { n: files.length } });
   loadImageFile(files[0], 'drop');
 });
 
@@ -661,7 +1015,7 @@ document.addEventListener('paste', event => {
       const url = text.trim();
       if (/^https?:\/\/\S+\.(png|jpe?g|webp|gif|bmp|avif)(\?\S*)?$/i.test(url)) {
         loadImageFromSource(url);
-        $('status').textContent = 'Loading image from pasted URL…';
+        setStatus({ key: 'loadingUrl' });
       }
     });
   }
@@ -761,8 +1115,8 @@ function displayImage() {
       // Cross-origin images loaded from a pasted URL taint the canvas.
       container.hidden = true;
       $('hintOverlay').hidden = false;
-      $('hintOverlay').textContent = 'That image URL blocks pixel access (CORS). Save the image and drop or paste the file instead.';
-      $('status').textContent = 'Cannot read pixels from a cross-origin image. Drop or paste the image file itself.';
+      setHint('corsHint');
+      setStatus({ key: 'corsStatus' });
       state.image = null;
       state.imageData = null;
       return;
@@ -784,8 +1138,8 @@ let regionDraft = null;
 function updateRegionUI() {
   const count = state.regions.length;
   $('regionInfo').textContent = count
-    ? `${count} rectangle${count === 1 ? '' : 's'} selected. ${$('regionEnabled').checked ? 'Only these regions will change.' : 'Enable region-only mapping to exclude the rest.'}`
-    : 'No rectangles. Whole-image mapping is used unless region-only mapping is enabled.';
+    ? t($('regionEnabled').checked ? 'regionsSelectedOnly' : 'regionsSelectedNeedEnable', { n: count })
+    : t('noRegions');
   $('undoRegionBtn').disabled = count === 0;
   $('clearRegionsBtn').disabled = count === 0;
 }
@@ -801,8 +1155,8 @@ function setPointerMode(mode) {
 function updateStageHint() {
   if (!state.imageData) return;
   $('stageHint').textContent = state.pointerMode === 'region'
-    ? 'Drag to add a rectangle. Add as many as you need; unselected pixels remain unchanged.'
-    : 'Drag a line across the colorbar to extract its original colormap. To map only part of the image, switch to Add Region in Selection Regions.';
+    ? t('stageHintRegion')
+    : t('stageHintExtract');
 }
 
 function getImagePoint(event) {
@@ -856,9 +1210,9 @@ imageCanvas.addEventListener('pointerup', event => {
         x1: (x1 + 1) / state.imageData.width, y1: (y1 + 1) / state.imageData.height
       });
       $('regionEnabled').checked = true;
-      $('status').textContent = `Added region ${state.regions.length}. Unselected pixels will remain unchanged.`;
+      setStatus({ key: 'regionAdded', vars: { n: state.regions.length } });
     } else {
-      $('status').textContent = 'Drag a larger rectangle to add a region.';
+      setStatus({ key: 'regionTooSmall' });
     }
     regionDraft = null;
     updateRegionUI();
@@ -945,7 +1299,7 @@ function extractColormapFromLine() {
   if (length < 2) {
     state.lineStart = null;
     state.lineEnd = null;
-    $('status').textContent = 'The line is too short. Drag between two distinct points inside the image.';
+    setStatus({ key: 'lineTooShort' });
     return;
   }
   const previewW = state.imageData.width, previewH = state.imageData.height;
@@ -953,15 +1307,15 @@ function extractColormapFromLine() {
   if (!inside(state.lineStart) || !inside(state.lineEnd)) {
     state.lineStart = null;
     state.lineEnd = null;
-    $('status').textContent = 'Keep both line endpoints inside the image.';
+    setStatus({ key: 'lineOutside' });
     return;
   }
   const rgb = new Uint8Array(SAMPLES * 3);
 
   for (let i = 0; i < SAMPLES; i++) {
-    const t = i / (SAMPLES - 1);
-    const x = Math.max(0, Math.min(w - 1, Math.round(x0 + (x1 - x0) * t)));
-    const y = Math.max(0, Math.min(h - 1, Math.round(y0 + (y1 - y0) * t)));
+    const pos = i / (SAMPLES - 1);
+    const x = Math.max(0, Math.min(w - 1, Math.round(x0 + (x1 - x0) * pos)));
+    const y = Math.max(0, Math.min(h - 1, Math.round(y0 + (y1 - y0) * pos)));
     const idx = (y * w + x) * 4;
     rgb[i*3] = data[idx];
     rgb[i*3+1] = data[idx+1];
@@ -987,7 +1341,7 @@ function extractColormapFromLine() {
     fillTargetColormaps();
   }
   showExtractedPreview(rgb);
-  $('status').textContent = `Extracted ${SAMPLES} color samples from line (${length} px). Target defaulted to the same colormap.`;
+  setStatus({ key: 'extracted', vars: { n: SAMPLES, len: length } });
 }
 
 function showExtractedPreview(rgb) {
@@ -998,29 +1352,46 @@ function showExtractedPreview(rgb) {
     stops.push(`rgb(${rgb[idx]},${rgb[idx+1]},${rgb[idx+2]})`);
   }
   swatch.style.background = `linear-gradient(to right, ${stops.join(',')})`;
-  $('extractedInfo').textContent = `${SAMPLES} samples`;
+  $('extractedInfo').textContent = t('samples', { n: SAMPLES });
   $('extractedPreview').hidden = false;
 }
 
 /* ---------- preset colormap ----------------------------------------- */
 const MPL_GROUP_ORDER = ['Perceptually uniform', 'Sequential', 'Sequential (2)', 'Diverging',
                          'Cyclic', 'Qualitative', 'Miscellaneous', 'Other'];
+const MPL_GROUP_KEYS = {
+  'Perceptually uniform': 'groupPerceptual',
+  'Sequential': 'groupSequential',
+  'Sequential (2)': 'groupSequential2',
+  'Diverging': 'groupDiverging',
+  'Cyclic': 'groupCyclic',
+  'Qualitative': 'groupQualitative',
+  'Miscellaneous': 'groupMisc',
+  'Other': 'groupOther'
+};
 function groupInfo(entry, allSources) {
   const sourceLabels = new Map([['matplotlib', 'Matplotlib']]);
   for (const s of COLORMAPS.sources || []) sourceLabels.set(s.id, s.label);
-  sourceLabels.set('custom', 'Custom');
+  sourceLabels.set('custom', t('custom'));
   const label = sourceLabels.get(entry.source) || entry.source;
   if (entry.source === 'matplotlib') {
     const base = MPL_GROUP_ORDER.includes(entry.group) ? entry.group : 'Other';
-    return { label: allSources ? `Matplotlib · ${base}` : base, sourceRank: 0, categoryRank: MPL_GROUP_ORDER.indexOf(base) };
+    const baseLabel = t(MPL_GROUP_KEYS[base] || 'groupOther');
+    return { label: allSources ? `Matplotlib · ${baseLabel}` : baseLabel, sourceRank: 0, categoryRank: MPL_GROUP_ORDER.indexOf(base) };
   }
-  return { label: entry.group ? `${label} · ${entry.group}` : label, sourceRank: 1, categoryRank: 0 };
+  // Group names shared with Matplotlib are translated; third-party group
+  // names are left as published by their source.
+  const groupLabel = entry.group === 'Extracted' ? t('extractedGroup')
+    : (MPL_GROUP_KEYS[entry.group] ? t(MPL_GROUP_KEYS[entry.group]) : entry.group);
+  return { label: groupLabel ? `${label} · ${groupLabel}` : label, sourceRank: 1, categoryRank: 0 };
 }
 
 function fillPresetSources() {
   const select = $('presetSource');
   const ids = ['matplotlib'];
   for (const s of COLORMAPS.sources || []) if (s.id !== 'matplotlib') ids.push(s.id);
+  // Rebuilt from scratch so a language switch does not duplicate options.
+  select.innerHTML = '';
   for (const id of ids) {
     const option = document.createElement('option');
     option.value = id; option.textContent = id === 'matplotlib' ? 'Matplotlib' : id;
@@ -1033,9 +1404,11 @@ function fillTargetSources() {
   const select = $('targetSource');
   const ids = ['all', 'matplotlib'];
   for (const s of COLORMAPS.sources || []) if (s.id !== 'matplotlib') ids.push(s.id);
+  select.innerHTML = '';
   for (const id of ids) {
     const option = document.createElement('option');
-    option.value = id; option.textContent = id === 'all' ? 'All sources' : (id === 'matplotlib' ? 'Matplotlib' : id);
+    option.value = id;
+    option.textContent = id === 'all' ? t('allSources') : (id === 'matplotlib' ? 'Matplotlib' : id);
     select.appendChild(option);
   }
   select.value = state.targetSource;
@@ -1127,7 +1500,7 @@ function selectPreset(name) {
   $('presetButton').setAttribute('aria-expanded', 'false');
   updatePresetSwatch();
   showExtractedPreview(state.originalColormap);
-  $('status').textContent = `Original colormap set to ${name}. Target defaulted to the same; change the target range to see the remapping effect.`;
+  setStatus({ key: 'presetSet', vars: { name } });
 }
 
 function selectTarget(name) {
@@ -1139,7 +1512,7 @@ function selectTarget(name) {
   $('targetMenu').hidden = true;
   $('targetButton').setAttribute('aria-expanded', 'false');
   updateTargetSwatch();
-  $('status').textContent = `Target colormap: ${name}`;
+  setStatus({ key: 'targetSet', vars: { name } });
 }
 
 function updatePresetSwatch() {
@@ -1231,17 +1604,17 @@ function createIndexLookup(rgb) {
 
 function processImage() {
   if (!sourceImageData) {
-    $('status').textContent = 'No image loaded.';
+    setStatus({ key: 'noImageLoaded' });
     return;
   }
   const regionOnly = $('regionEnabled').checked;
   if (regionOnly && !state.regions.length) {
-    $('status').textContent = 'Add at least one rectangle, choose Select All, or turn off region-only mapping.';
+    setStatus({ key: 'needRegion' });
     setPointerMode('region');
     return;
   }
   if (!state.originalColormap) {
-    $('status').textContent = 'No original colormap extracted. Draw a line or select a preset.';
+    setStatus({ key: 'noOriginal' });
     return;
   }
 
@@ -1301,21 +1674,21 @@ function processImage() {
 
       // Find position in original colormap
       const origIdx = nearestIndex(r, g, b);
-      const t = origIdx / (SAMPLES - 1);  // 0..1 position in original colormap
+      const position = origIdx / (SAMPLES - 1);  // 0..1 position in original colormap
 
       let outR, outG, outB;
       if (state.targetType === 'single') {
         // A single-color ramp runs from black to the chosen hue. Use the
         // colormap position, not luminance, so hues such as blue remain blue.
-        outR = Math.round(singleR * t);
-        outG = Math.round(singleG * t);
-        outB = Math.round(singleB * t);
+        outR = Math.round(singleR * position);
+        outG = Math.round(singleG * position);
+        outB = Math.round(singleB * position);
       } else {
         // Map to target colormap
-        // If ranges are synced, use same t; otherwise scale t to target range
-        let targetT = t;
+        // If ranges are synced, use the same position; otherwise scale it.
+        let targetT = position;
         if (!syncRanges && targetRange !== 0 && origRange !== 0) {
-          const value = state.originalVmin + t * origRange;
+          const value = state.originalVmin + position * origRange;
           targetT = (value - state.targetVmin) / targetRange;
           targetT = Math.max(0, Math.min(1, targetT));
         }
@@ -1337,7 +1710,15 @@ function processImage() {
   displayResult(result);
   $('downloadBtn').disabled = false;
   $('editImageBtn').disabled = false;
-  $('status').textContent = `Processed ${w} × ${h} px. ${state.targetType === 'single' ? 'Mapped to single color.' : `Mapped to ${state.targetColormap}.`} ${regionOnly ? `${state.regions.length} selected region${state.regions.length === 1 ? '' : 's'}; outside pixels unchanged.` : 'Whole image mapped.'}`;
+  setStatus(
+    { key: 'processed', vars: { w, h } },
+    state.targetType === 'single'
+      ? { key: 'mappedSingle' }
+      : { key: 'mappedCmap', vars: { name: state.targetColormap } },
+    regionOnly
+      ? { key: 'regionsApplied', vars: { n: state.regions.length } }
+      : { key: 'wholeImageMapped' }
+  );
 }
 
 function displayResult(imageData) {
@@ -1371,15 +1752,15 @@ function displayResult(imageData) {
   container.hidden = true;
   $('hintOverlay').hidden = true;
   $('stageHint').textContent = showComparison
-    ? 'Left: original image. Right: processed image. Toggle comparison in Output panel.'
-    : 'Processed image. Enable comparison in Output panel to see side-by-side.';
+    ? t('comparisonHint')
+    : t('noComparisonHint');
 
   $('checks').innerHTML = [
-    `original <b>${sourceImageData.width} × ${sourceImageData.height} px</b>`,
-    `mode <b>${state.extractMode === 'line' ? 'line extraction' : 'preset'}</b>`,
-    `target <b>${state.targetType === 'single' ? state.singleColor : state.targetColormap}</b>`,
-    `range <b>${state.originalVmin}–${state.originalVmax}</b> → <b>${state.targetVmin}–${state.targetVmax}</b>`,
-    `selection <b>${$('regionEnabled').checked ? `${state.regions.length} region${state.regions.length === 1 ? '' : 's'}` : 'whole image'}</b>`,
+    `${t('checksOriginal')} <b>${sourceImageData.width} × ${sourceImageData.height} px</b>`,
+    `${t('checksMode')} <b>${state.extractMode === 'line' ? t('checksModeLine') : t('checksModePreset')}</b>`,
+    `${t('checksTarget')} <b>${state.targetType === 'single' ? state.singleColor : state.targetColormap}</b>`,
+    `${t('checksRange')} <b>${state.originalVmin}–${state.originalVmax}</b> → <b>${state.targetVmin}–${state.targetVmax}</b>`,
+    `${t('checksSelection')} <b>${$('regionEnabled').checked ? t('checksRegions', { n: state.regions.length }) : t('checksWholeImage')}</b>`,
   ].join('');
 }
 
@@ -1404,7 +1785,7 @@ function downloadResult() {
 
   exportCanvas.toBlob(blob => {
     if (!blob) {
-      $('status').textContent = 'The browser could not encode the export.';
+      setStatus({ key: 'encodeError' });
       return;
     }
     const url = URL.createObjectURL(blob);
@@ -1413,7 +1794,10 @@ function downloadResult() {
     link.download = `colormap_switched.${format}`;
     document.body.appendChild(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    $('status').textContent = `Downloaded ${format.toUpperCase()}: ${exportCanvas.width} × ${exportCanvas.height} px`;
+    setStatus({
+      key: 'downloaded',
+      vars: { fmt: format.toUpperCase(), w: exportCanvas.width, h: exportCanvas.height }
+    });
   }, mime, quality);
 }
 
@@ -1514,27 +1898,27 @@ $('pointerMode').addEventListener('click', event => {
 $('regionEnabled').addEventListener('change', updateRegionUI);
 $('selectAllBtn').addEventListener('click', () => {
   if (!state.imageData) {
-    $('status').textContent = 'Load an image before selecting regions.';
+    setStatus({ key: 'loadBeforeRegions' });
     return;
   }
   state.regions = [{ x0: 0, y0: 0, x1: 1, y1: 1 }];
   $('regionEnabled').checked = true;
   updateRegionUI();
   redrawOverlay();
-  $('status').textContent = 'Selected the entire image.';
+  setStatus({ key: 'selectedAll' });
 });
 $('undoRegionBtn').addEventListener('click', () => {
   state.regions.pop();
   updateRegionUI();
   redrawOverlay();
-  $('status').textContent = 'Removed the last selection rectangle.';
+  setStatus({ key: 'removedLast' });
 });
 $('clearRegionsBtn').addEventListener('click', () => {
   state.regions = [];
   regionDraft = null;
   updateRegionUI();
   redrawOverlay();
-  $('status').textContent = 'Cleared all selection rectangles.';
+  setStatus({ key: 'clearedAll' });
 });
 $('editImageBtn').addEventListener('click', () => {
   if (!state.imageData) return;
@@ -1542,12 +1926,12 @@ $('editImageBtn').addEventListener('click', () => {
   $('canvasContainer').hidden = false;
   setPointerMode('region');
   redrawOverlay();
-  $('status').textContent = 'Editing the original image. Add or remove regions, then process again.';
+  setStatus({ key: 'editing' });
 });
 
 $('resetTargetBtn').addEventListener('click', () => {
   if (!state.originalCmapName) {
-    $('status').textContent = 'No original colormap selected yet.';
+    setStatus({ key: 'noOriginalYet' });
     return;
   }
   state.targetColormap = state.originalCmapName;
@@ -1560,7 +1944,7 @@ $('resetTargetBtn').addEventListener('click', () => {
   $('syncRanges').checked = true;
   updateTargetSwatch();
   fillTargetColormaps();
-  $('status').textContent = `Target reset to match original: ${state.originalCmapName}.`;
+  setStatus({ key: 'targetReset', vars: { name: state.originalCmapName } });
 });
 
 $('showComparison').addEventListener('change', () => {
@@ -1580,6 +1964,7 @@ $('resetBtn').addEventListener('click', () => {
   $('regionEnabled').checked = false;
   setPointerMode('extract');
   updateRegionUI();
+  state.originalColormap = null;
   state.originalCmapName = null;
   state.resultImageData = null;
   state.processed = false;
@@ -1592,16 +1977,23 @@ $('resetBtn').addEventListener('click', () => {
   $('extractedPreview').hidden = true;
   $('downloadBtn').disabled = true;
   $('editImageBtn').disabled = true;
+  statusParts = [];
   $('status').textContent = '';
   $('checks').innerHTML = '';
   $('imageFile').value = '';
   $('exampleSelect').value = '';
-  $('stageHint').textContent = 'Upload an image to begin. Then draw a line to extract its colormap.';
+  setHint('hintOverlay');
+  $('stageHint').textContent = t('resetHint');
 });
 
 $('theme').addEventListener('click', event => {
   const button = event.target.closest('button');
   if (button) setTheme(button.dataset.value);
+});
+
+$('lang').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (button) applyLang(button.dataset.value);
 });
 
 window.addEventListener('resize', () => {
@@ -1624,11 +2016,10 @@ for (const panel of document.querySelectorAll('details.panel')) {
  * immediately and works with an empty dataset (the pickers just show a
  * fallback).                                                              */
 function init() {
-  fillPresetSources();
-  fillTargetSources();
-  fillPresetColormaps();
-  fillTargetColormaps();
   applyTheme(state.theme);
+  // applyLang fills the source selects and colormap menus and re-renders
+  // every dynamic string in the stored language.
+  applyLang(currentLang);
   updatePresetSwatch();
   updateTargetSwatch();
 }

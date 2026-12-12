@@ -44,8 +44,9 @@
   }
   header h1 { font-size: 16px; margin: 0; font-weight: 600; }
   header .sub { color: var(--muted); font-size: 12px; }
-  header .theme { margin-left: auto; flex: 0 0 auto; }
-  header .theme button { flex: 0 0 auto; padding: 5px 12px; }
+  header .lang { margin-left: auto; flex: 0 0 auto; }
+  header .theme { flex: 0 0 auto; }
+  header .theme button, header .lang button { flex: 0 0 auto; padding: 5px 12px; }
   .wrap { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; padding: 18px; align-items: start; }
   @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
   .panel, .export { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
@@ -170,9 +171,13 @@
 </head>
 <body>
 <header>
-  <a class="back-link" href="/tools/" aria-label="Return to all tools">← All tools</a>
-  <h1>Colorbar Maker</h1>
-  <span class="sub">matplotlib &amp; scientific colormaps &middot; exact millimetre sizing &middot; PNG / SVG export</span>
+  <a class="back-link" href="/tools/" aria-label="Return to all tools" data-i18n="backLink">← All tools</a>
+  <h1 data-i18n="pageTitle">Colorbar Maker</h1>
+  <span class="sub" data-i18n="pageSub">matplotlib &amp; scientific colormaps &middot; exact millimetre sizing &middot; PNG / SVG export</span>
+  <div class="seg lang" id="lang" role="group" aria-label="Language">
+    <button type="button" data-value="en" aria-pressed="true">EN</button>
+    <button type="button" data-value="zh" aria-pressed="false">中文</button>
+  </div>
   <div class="seg theme" id="theme" role="group" aria-label="Theme">
     <button type="button" data-value="auto" aria-pressed="true">Auto</button>
     <button type="button" data-value="light" aria-pressed="false">Light</button>
@@ -183,18 +188,18 @@
 <div class="wrap">
   <div class="side">
     <details class="panel" id="panelColour" open>
-      <summary>Colour</summary>
+      <summary data-i18n="panelColour">Colour</summary>
       <div class="panel-body">
         <div class="field">
-          <label for="cmapSource">Source</label>
+          <label for="cmapSource" data-i18n="source">Source</label>
           <select id="cmapSource"></select>
         </div>
         <div class="field">
-          <label for="cmapSearch">Search</label>
-          <input type="text" id="cmapSearch" placeholder="turbo, batlow, diverging...">
+          <label for="cmapSearch" data-i18n="search">Search</label>
+          <input type="text" id="cmapSearch" placeholder="turbo, batlow, diverging..." data-i18n-placeholder="searchPlaceholder">
         </div>
         <div class="field">
-          <label id="cmapLabel" for="cmapButton">Colormap</label>
+          <label id="cmapLabel" for="cmapButton" data-i18n="colormap">Colormap</label>
           <div class="combo" id="cmapCombo">
             <button type="button" class="combo-button" id="cmapButton"
                     aria-haspopup="listbox" aria-expanded="false" aria-labelledby="cmapLabel">
@@ -207,22 +212,22 @@
         </div>
         <div id="customField" hidden>
           <div class="field">
-            <label for="customName">Custom name</label>
+            <label for="customName" data-i18n="customName">Custom name</label>
             <input type="text" id="customName" value="custom">
           </div>
           <div class="field">
-            <label for="customColors">Custom colours</label>
+            <label for="customColors" data-i18n="customColors">Custom colours</label>
             <textarea id="customColors" spellcheck="false">#1b2a6b, #f7d13b, #b3202a</textarea>
-            <div class="hint">Hex or CSS colour names, comma or space separated, evenly spaced.</div>
+            <div class="hint" data-i18n="customColorsHint">Hex or CSS colour names, comma or space separated, evenly spaced.</div>
           </div>
         </div>
         <div class="row">
           <div class="field">
-            <label for="vmin">Minimum</label>
+            <label for="vmin" data-i18n="minimum">Minimum</label>
             <input type="number" id="vmin" value="0.04" step="0.01">
           </div>
           <div class="field">
-            <label for="vmax">Maximum</label>
+            <label for="vmax" data-i18n="maximum">Maximum</label>
             <input type="number" id="vmax" value="0.18" step="0.01">
           </div>
         </div>
@@ -231,28 +236,28 @@
     </details>
 
     <details class="panel" id="panelGeometry">
-      <summary>Geometry</summary>
+      <summary data-i18n="panelGeometry">Geometry</summary>
       <div class="panel-body">
         <div class="field">
-          <label>Orientation</label>
+          <label data-i18n="orientation">Orientation</label>
           <div class="seg" id="orientation">
-            <button type="button" data-value="vertical" aria-pressed="true">Vertical</button>
-            <button type="button" data-value="horizontal" aria-pressed="false">Horizontal</button>
+            <button type="button" data-value="vertical" aria-pressed="true" data-i18n="vertical">Vertical</button>
+            <button type="button" data-value="horizontal" aria-pressed="false" data-i18n="horizontal">Horizontal</button>
           </div>
         </div>
         <div class="row">
           <div class="field">
-            <label for="length">Bar length (mm)</label>
+            <label for="length" data-i18n="barLength">Bar length (mm)</label>
             <input type="number" id="length" value="120" min="1" step="1">
           </div>
           <div class="field">
-            <label for="width">Bar width (mm)</label>
+            <label for="width" data-i18n="barWidth">Bar width (mm)</label>
             <input type="number" id="width" value="4" min="0.5" step="0.5">
           </div>
         </div>
         <div class="row">
           <div class="field">
-            <label for="dpi">Export dpi</label>
+            <label for="dpi" data-i18n="exportDpi">Export dpi</label>
             <select id="dpi">
               <option value="300">300</option>
               <option value="600" selected>600</option>
@@ -260,10 +265,10 @@
             </select>
           </div>
           <div class="field">
-            <label for="background">Background</label>
+            <label for="background" data-i18n="background">Background</label>
             <select id="background">
-              <option value="transparent" selected>Transparent</option>
-              <option value="white">White</option>
+              <option value="transparent" selected data-i18n="transparent">Transparent</option>
+              <option value="white" data-i18n="white">White</option>
             </select>
           </div>
         </div>
@@ -271,52 +276,52 @@
     </details>
 
     <details class="panel" id="panelTicks">
-      <summary>Ticks</summary>
+      <summary data-i18n="panelTicks">Ticks</summary>
       <div class="panel-body">
         <div class="field">
-          <label>Tick side</label>
+          <label data-i18n="tickSide">Tick side</label>
           <div class="seg" id="tickSide">
-            <button type="button" data-value="right" aria-pressed="true">Right</button>
-            <button type="button" data-value="left" aria-pressed="false">Left</button>
-            <button type="button" data-value="top" aria-pressed="false">Top</button>
-            <button type="button" data-value="bottom" aria-pressed="false">Bottom</button>
+            <button type="button" data-value="right" aria-pressed="true" data-i18n="right">Right</button>
+            <button type="button" data-value="left" aria-pressed="false" data-i18n="left">Left</button>
+            <button type="button" data-value="top" aria-pressed="false" data-i18n="top">Top</button>
+            <button type="button" data-value="bottom" aria-pressed="false" data-i18n="bottom">Bottom</button>
           </div>
         </div>
         <div class="field">
-          <label>Tick direction</label>
+          <label data-i18n="tickDirection">Tick direction</label>
           <div class="seg" id="tickDir">
-            <button type="button" data-value="out" aria-pressed="true">Outward</button>
-            <button type="button" data-value="in" aria-pressed="false">Inward</button>
+            <button type="button" data-value="out" aria-pressed="true" data-i18n="outward">Outward</button>
+            <button type="button" data-value="in" aria-pressed="false" data-i18n="inward">Inward</button>
           </div>
         </div>
         <div class="field">
-          <label for="tickMode">Ticks</label>
+          <label for="tickMode" data-i18n="ticks">Ticks</label>
           <select id="tickMode">
-            <option value="auto" selected>Evenly spaced</option>
-            <option value="manual">Manual list</option>
+            <option value="auto" selected data-i18n="evenlySpaced">Evenly spaced</option>
+            <option value="manual" data-i18n="manualList">Manual list</option>
           </select>
         </div>
         <div class="row" id="autoTicks">
           <div class="field">
-            <label for="tickInc">Increment</label>
+            <label for="tickInc" data-i18n="increment">Increment</label>
             <input type="number" id="tickInc" value="0.02" min="0" step="any">
           </div>
           <div class="field">
-            <label for="tickCount">Tick number</label>
+            <label for="tickCount" data-i18n="tickNumber">Tick number</label>
             <input type="number" id="tickCount" value="8" min="2" max="200" step="1">
           </div>
         </div>
         <div class="field" id="manualTicks" hidden>
-          <label for="tickList">Manual tick values (space separated)</label>
+          <label for="tickList" data-i18n="manualTickValues">Manual tick values (space separated)</label>
           <input type="text" id="tickList" value="0.04 0.06 0.08 0.10 0.12 0.14 0.16 0.18">
         </div>
         <div class="row">
           <div class="field">
-            <label for="tickSize">Tick length (pt)</label>
+            <label for="tickSize" data-i18n="tickLength">Tick length (pt)</label>
             <input type="number" id="tickSize" value="2" min="0" step="0.5">
           </div>
           <div class="field">
-            <label for="tickFont">Tick font (pt)</label>
+            <label for="tickFont" data-i18n="tickFont">Tick font (pt)</label>
             <input type="number" id="tickFont" value="6" min="1" step="0.5">
           </div>
         </div>
@@ -324,40 +329,40 @@
     </details>
 
     <details class="panel" id="panelTitle">
-      <summary>Title</summary>
+      <summary data-i18n="panelTitle">Title</summary>
       <div class="panel-body">
         <div class="field">
-          <label class="inline"><input type="checkbox" id="showTitle" checked> Show title</label>
+          <label class="inline"><input type="checkbox" id="showTitle" checked> <span data-i18n="showTitle">Show title</span></label>
         </div>
         <div class="field">
-          <label for="titleText">Title (Markdown)</label>
+          <label for="titleText" data-i18n="titleMarkdown">Title (Markdown)</label>
           <textarea id="titleText">Write Title by Markdown here</textarea>
           <div class="md-note">
-            Markdown: <code>**bold**</code>, <code>*italic*</code>, <code>`code`</code>,
-            <code>$math$</code> with <code>_sub</code> and <code>^sup</code>.
+            <span data-i18n="markdownNoteA">Markdown:</span> <code>**bold**</code>, <code>*italic*</code>, <code>`code`</code>,
+            <code>$math$</code> <span data-i18n="markdownNoteB">with</span> <code>_sub</code> <span data-i18n="markdownNoteC">and</span> <code>^sup</code>.
           </div>
         </div>
         <div class="field">
-          <label>Title position</label>
+          <label data-i18n="titlePosition">Title position</label>
           <div class="seg" id="titlePos">
-            <button type="button" data-value="auto" aria-pressed="true">Auto</button>
-            <button type="button" data-value="outer" aria-pressed="false">Outer</button>
-            <button type="button" data-value="inner" aria-pressed="false">Inner</button>
+            <button type="button" data-value="auto" aria-pressed="true" data-i18n="auto">Auto</button>
+            <button type="button" data-value="outer" aria-pressed="false" data-i18n="outer">Outer</button>
+            <button type="button" data-value="inner" aria-pressed="false" data-i18n="inner">Inner</button>
           </div>
           <div class="hint" id="titleOffset" hidden></div>
         </div>
         <div class="row">
           <div class="field">
-            <label for="titleMargin">Margin to bar (mm)</label>
+            <label for="titleMargin" data-i18n="marginToBar">Margin to bar (mm)</label>
             <input type="number" id="titleMargin" value="4" min="0" step="0.5">
           </div>
           <div class="field">
-            <label for="titleFont">Title font (pt)</label>
+            <label for="titleFont" data-i18n="titleFont">Title font (pt)</label>
             <input type="number" id="titleFont" value="8" min="1" step="0.5">
           </div>
         </div>
         <div class="field">
-          <label for="fontFamily">Font family</label>
+          <label for="fontFamily" data-i18n="fontFamily">Font family</label>
           <select id="fontFamily">
             <option value="Times New Roman, Times, serif" selected>Times New Roman</option>
             <option value="Arial, Helvetica, sans-serif">Arial</option>
@@ -373,9 +378,9 @@
 
     <div class="export">
       <div class="buttons">
-        <button class="act primary" id="png">Download PNG</button>
-        <button class="act" id="svg">Download SVG</button>
-        <button class="act" id="copyCmd">Copy Python command</button>
+        <button class="act primary" id="png" data-i18n="downloadPng">Download PNG</button>
+        <button class="act" id="svg" data-i18n="downloadSvg">Download SVG</button>
+        <button class="act" id="copyCmd" data-i18n="copyPython">Copy Python command</button>
       </div>
       <div id="status"></div>
     </div>
@@ -387,7 +392,7 @@
       <canvas id="canvas"></canvas>
     </div>
     <div class="checks" id="checks"></div>
-    <div class="hint">Drag the square handles to resize the bar. Drag the title to set its margin from the bar (and slide it along the bar); drag its corner handle to resize the text.</div>
+    <div class="hint" data-i18n="stageHint">Drag the square handles to resize the bar. Drag the title to set its margin from the bar (and slide it along the bar); drag its corner handle to resize the text.</div>
   </div>
 </div>
 
@@ -415,6 +420,138 @@ const measureCtx = document.createElement('canvas').getContext('2d');
 const COLORMAPS = JSON.parse(document.getElementById('colormap-data').textContent);
 const SAMPLES = COLORMAPS.samples;
 const $ = id => document.getElementById(id);
+
+/* ---------- language (English / 简体中文) ---------------------------- *
+ * The static strings live in data-i18n attributes; dynamic strings are
+ * rendered through t(). The choice persists under 'colorbar.lang'.     */
+const LANG_KEY = 'colorbar.lang';
+const I18N = {
+  pageTitle:     { en: 'Colorbar Maker', zh: '颜色条生成器' },
+  pageSub:       { en: 'matplotlib & scientific colormaps · exact millimetre sizing · PNG / SVG export',
+                   zh: 'matplotlib 与科学颜色映射 · 精确毫米尺寸 · PNG / SVG 导出' },
+  backLink:      { en: '← All tools', zh: '← 所有工具' },
+  panelColour:   { en: 'Colour', zh: '颜色' },
+  panelGeometry: { en: 'Geometry', zh: '几何' },
+  panelTicks:    { en: 'Ticks', zh: '刻度' },
+  panelTitle:    { en: 'Title', zh: '标题' },
+  source:        { en: 'Source', zh: '来源' },
+  search:        { en: 'Search', zh: '搜索' },
+  searchPlaceholder: { en: 'turbo, batlow, diverging...', zh: 'turbo、batlow、diverging……' },
+  colormap:      { en: 'Colormap', zh: '颜色映射' },
+  customName:    { en: 'Custom name', zh: '自定义名称' },
+  customColors:  { en: 'Custom colours', zh: '自定义颜色' },
+  customColorsHint: { en: 'Hex or CSS colour names, comma or space separated, evenly spaced.',
+                      zh: '十六进制或 CSS 颜色名，用逗号或空格分隔，均匀分布。' },
+  minimum:       { en: 'Minimum', zh: '最小值' },
+  maximum:       { en: 'Maximum', zh: '最大值' },
+  orientation:   { en: 'Orientation', zh: '方向' },
+  vertical:      { en: 'Vertical', zh: '垂直' },
+  horizontal:    { en: 'Horizontal', zh: '水平' },
+  barLength:     { en: 'Bar length (mm)', zh: '颜色条长度 (mm)' },
+  barWidth:      { en: 'Bar width (mm)', zh: '颜色条宽度 (mm)' },
+  exportDpi:     { en: 'Export dpi', zh: '导出 dpi' },
+  background:    { en: 'Background', zh: '背景' },
+  transparent:   { en: 'Transparent', zh: '透明' },
+  white:         { en: 'White', zh: '白色' },
+  ticks:         { en: 'Ticks', zh: '刻度' },
+  tickSide:      { en: 'Tick side', zh: '刻度位置' },
+  right:         { en: 'Right', zh: '右' },
+  left:          { en: 'Left', zh: '左' },
+  top:           { en: 'Top', zh: '上' },
+  bottom:        { en: 'Bottom', zh: '下' },
+  tickDirection: { en: 'Tick direction', zh: '刻度方向' },
+  outward:       { en: 'Outward', zh: '朝外' },
+  inward:        { en: 'Inward', zh: '朝内' },
+  evenlySpaced:  { en: 'Evenly spaced', zh: '均匀分布' },
+  manualList:    { en: 'Manual list', zh: '手动列表' },
+  increment:     { en: 'Increment', zh: '间隔' },
+  tickNumber:    { en: 'Tick number', zh: '刻度数量' },
+  manualTickValues: { en: 'Manual tick values (space separated)', zh: '手动刻度值（空格分隔）' },
+  tickLength:    { en: 'Tick length (pt)', zh: '刻度长度 (pt)' },
+  tickFont:      { en: 'Tick font (pt)', zh: '刻度字号 (pt)' },
+  showTitle:     { en: 'Show title', zh: '显示标题' },
+  titleMarkdown: { en: 'Title (Markdown)', zh: '标题 (Markdown)' },
+  markdownNoteA: { en: 'Markdown:', zh: 'Markdown：' },
+  markdownNoteB: { en: 'with', zh: '支持' },
+  markdownNoteC: { en: 'and', zh: '和' },
+  titlePosition: { en: 'Title position', zh: '标题位置' },
+  auto:          { en: 'Auto', zh: '自动' },
+  outer:         { en: 'Outer', zh: '外侧' },
+  inner:         { en: 'Inner', zh: '内侧' },
+  marginToBar:   { en: 'Margin to bar (mm)', zh: '与颜色条间距 (mm)' },
+  titleFont:     { en: 'Title font (pt)', zh: '标题字号 (pt)' },
+  fontFamily:    { en: 'Font family', zh: '字体' },
+  downloadPng:   { en: 'Download PNG', zh: '下载 PNG' },
+  downloadSvg:   { en: 'Download SVG', zh: '下载 SVG' },
+  copyPython:    { en: 'Copy Python command', zh: '复制 Python 命令' },
+  stageHint:     { en: 'Drag the square handles to resize the bar. Drag the title to set its margin from the bar (and slide it along the bar); drag its corner handle to resize the text.',
+                   zh: '拖动方形手柄调整颜色条尺寸。拖动标题可设置它与颜色条的间距（并沿颜色条滑动）；拖动其角部手柄可调整文字大小。' },
+  /* dynamic strings */
+  sideRight:     { en: 'right', zh: '右侧' },
+  sideLeft:      { en: 'left', zh: '左侧' },
+  sideTop:       { en: 'top', zh: '上方' },
+  sideBottom:    { en: 'bottom', zh: '下方' },
+  dirOut:        { en: 'outward', zh: '朝外' },
+  dirIn:         { en: 'inward', zh: '朝内' },
+  bgTransparent: { en: 'transparent', zh: '透明' },
+  bgWhite:       { en: 'white', zh: '白色' },
+  allSources:    { en: 'All sources', zh: '所有来源' },
+  custom:        { en: 'Custom', zh: '自定义' },
+  noMatch:       { en: 'No match', zh: '无匹配项' },
+  hintEnterColour: { en: 'Enter at least one valid colour.', zh: '请输入至少一个有效颜色。' },
+  hintNoColormap:  { en: 'No colormap matches the search.', zh: '没有匹配搜索的颜色映射。' },
+  hintNoMatchIn:   { en: 'No match in {source}. Choose "All sources" to search everywhere.',
+                     zh: '{source} 中无匹配项。请选择“所有来源”以全局搜索。' },
+  colormapData:    { en: 'Colormap data: ', zh: '颜色映射数据：' },
+  embedded:      { en: 'embedded', zh: '内嵌' },
+  embeddedFontHint: { en: 'Using the embedded {font}; export is identical on every machine.',
+                      zh: '正在使用内嵌字体 {font}；导出结果在任何机器上都一致。' },
+  titleSlideHint:   { en: 'Slid {mm} mm along the bar. ', zh: '已沿颜色条滑动 {mm} mm。' },
+  reset:            { en: 'Reset', zh: '重置' },
+  pngSaved:      { en: 'PNG saved: {size} at {dpi} dpi (canvas {w} x {h} mm)',
+                   zh: 'PNG 已保存：{size}，{dpi} dpi（画布 {w} x {h} mm）' },
+  svgSaved:      { en: 'SVG saved (vector, millimetre units).', zh: 'SVG 已保存（矢量，毫米单位）。' },
+  cmdCopied:     { en: 'Python command copied to clipboard.', zh: 'Python 命令已复制到剪贴板。' },
+  cmdCopyFailed: { en: 'Copy failed; the command is in the console.', zh: '复制失败；命令已输出到控制台。' },
+  checksBar:     { en: 'bar', zh: '颜色条' },
+  checksCanvas:  { en: 'canvas', zh: '画布' },
+  checksTicks:   { en: 'ticks', zh: '刻度' },
+  checksOnThe:   { en: 'on the', zh: '位于' },
+  checksExport:  { en: 'export', zh: '导出' },
+  checksBackground: { en: 'background', zh: '背景' },
+};
+function storedLang() {
+  try { return localStorage.getItem(LANG_KEY) || 'en'; } catch (error) { return 'en'; }
+}
+/* Translate one key into the active language; `{name}` placeholders in the
+   template are filled from `vars`. Falls back to English, then to the key. */
+function t(key, vars) {
+  const entry = I18N[key];
+  let text = entry ? (entry[state.lang] || entry.en) : key;
+  if (vars) for (const name of Object.keys(vars)) text = text.split('{' + name + '}').join(String(vars[name]));
+  return text;
+}
+function applyLang(lang) {
+  state.lang = lang === 'zh' ? 'zh' : 'en';
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    const key = el.dataset.i18n;
+    const entry = I18N[key];
+    if (entry) el.textContent = entry[state.lang] || entry.en;
+  }
+  for (const el of document.querySelectorAll('[data-i18n-placeholder]')) {
+    const key = el.dataset.i18nPlaceholder;
+    const entry = I18N[key];
+    if (entry) el.placeholder = entry[state.lang] || entry.en;
+  }
+  for (const button of $('lang').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.value === state.lang));
+  }
+}
+function setLang(lang) {
+  try { localStorage.setItem(LANG_KEY, lang); } catch (error) {}
+  applyLang(lang);
+}
 
 /* ---------- theme --------------------------------------------------- *
  * Only the page chrome follows the theme. The figure is always drawn
@@ -562,6 +699,7 @@ const state = {
   titleSlide: 0,
   fontFamily: 'Times New Roman, Times, serif',
   theme: storedTheme(),
+  lang: storedLang(),
 };
 
 /* ---------- ticks: increment and tick number follow each other ------ */
@@ -1056,19 +1194,24 @@ function applyEmbeddedFont() {
   const embedded = window.__EMBEDDED_FONT__;
   if (!embedded) return;
   const select = $('fontFamily');
-  const option = document.createElement('option');
-  option.value = `'${embedded}', Times, serif`;
-  option.textContent = `${embedded} (embedded)`;
-  select.insertBefore(option, select.firstChild);
+  const value = `'${embedded}', Times, serif`;
+  let option = [...select.options].find(o => o.value === value);
+  if (!option) {
+    option = document.createElement('option');
+    option.value = value;
+    select.insertBefore(option, select.firstChild);
+  }
+  option.textContent = `${embedded} (${t('embedded')})`;
   select.value = option.value;
   const hint = $('embeddedFontHint');
   hint.hidden = false;
-  hint.textContent = `Using the embedded ${embedded}; export is identical on every machine.`;
+  hint.textContent = t('embeddedFontHint', { font: embedded });
   state.fontFamily = option.value;
 }
 
 function fillSources() {
   const select = $('cmapSource');
+  select.innerHTML = '';
   const ids = ['matplotlib'];
   for (const source of COLORMAPS.sources || []) if (source.id !== 'matplotlib') ids.push(source.id);
   for (const id of ids) {
@@ -1076,9 +1219,9 @@ function fillSources() {
     option.value = id; option.textContent = sourceLabels.get(id) || id;
     select.appendChild(option);
   }
-  for (const [value, label] of [['all', 'All sources'], ['custom', 'Custom']]) {
+  for (const [value, key] of [['all', 'allSources'], ['custom', 'custom']]) {
     const option = document.createElement('option');
-    option.value = value; option.textContent = label;
+    option.value = value; option.textContent = t(key);
     select.appendChild(option);
   }
   select.value = state.source;
@@ -1192,7 +1335,7 @@ function fillColormaps() {
   } else {
     const empty = document.createElement('div');
     empty.className = 'combo-empty';
-    empty.textContent = 'No match';
+    empty.textContent = t('noMatch');
     $('cmapMenu').appendChild(empty);
   }
   markCmapSelected(state.cmap);
@@ -1204,10 +1347,10 @@ function updateCmapHint() {
   const count = $('cmapMenu').querySelectorAll('.combo-option').length;
   if (!count) {
     $('cmapHint').textContent = state.source === 'custom'
-      ? 'Enter at least one valid colour.'
+      ? t('hintEnterColour')
       : state.source === 'all'
-        ? 'No colormap matches the search.'
-        : `No match in ${sourceLabels.get(state.source)}. Choose "All sources" to search everywhere.`;
+        ? t('hintNoColormap')
+        : t('hintNoMatchIn', { source: sourceLabels.get(state.source) });
   } else if (entry) {
     const label = sourceLabels.get(entry.source) || entry.source;
     $('cmapHint').textContent = entry.group && entry.source !== 'custom' ? `${label} · ${entry.group}` : label;
@@ -1221,7 +1364,7 @@ function fillSourceNote() {
       ? `<a href="${source.url}" target="_blank" rel="noopener noreferrer">${source.label}</a>${licence}`
       : `${source.label}${licence}`;
   });
-  $('sourceNote').innerHTML = parts.length ? 'Colormap data: ' + parts.join(' &middot; ') : '';
+  $('sourceNote').innerHTML = parts.length ? t('colormapData') + parts.join(' &middot; ') : '';
 }
 
 function updateSwatch() {
@@ -1279,12 +1422,15 @@ function update() {
   lastRender = { L, px: scale, box: result.box };
   $('manualTicks').hidden = state.tickMode !== 'manual';
   $('autoTicks').hidden = state.tickMode === 'manual';
+  const sideLabel = t('side' + L.side[0].toUpperCase() + L.side.slice(1));
+  const dirLabel = state.tickDir === 'out' ? t('dirOut') : t('dirIn');
+  const bgLabel = state.background === 'white' ? t('bgWhite') : t('bgTransparent');
   $('checks').innerHTML = [
-    `bar <b>${L.barW.toFixed(1)} &times; ${L.barL.toFixed(1)} mm</b>`,
-    `canvas <b>${L.width.toFixed(1)} &times; ${L.height.toFixed(1)} mm</b>`,
-    `ticks <b>${resolveTicks().length}</b> on the <b>${L.side}</b>, ${state.tickDir}`,
-    `export <b>${state.dpi} dpi</b>, <b>${state.cmap}</b>`,
-    `background <b>${state.background}</b>`,
+    `${t('checksBar')} <b>${L.barW.toFixed(1)} &times; ${L.barL.toFixed(1)} mm</b>`,
+    `${t('checksCanvas')} <b>${L.width.toFixed(1)} &times; ${L.height.toFixed(1)} mm</b>`,
+    `${t('checksTicks')} <b>${resolveTicks().length}</b> ${t('checksOnThe')} <b>${sideLabel}</b>, ${dirLabel}`,
+    `${t('checksExport')} <b>${state.dpi} dpi</b>, <b>${state.cmap}</b>`,
+    `${t('checksBackground')} <b>${bgLabel}</b>`,
   ].join('');
   updateSwatch();
   updateTitleOffset();
@@ -1295,8 +1441,8 @@ function updateTitleOffset() {
   const moved = Math.abs(state.titleSlide) > 1e-9;
   hint.hidden = !moved;
   if (!moved) return;
-  hint.innerHTML = `Slid ${state.titleSlide.toFixed(1)} mm along the bar. ` +
-    '<button type="button" class="link" id="titleReset">Reset</button>';
+  hint.innerHTML = t('titleSlideHint', { mm: state.titleSlide.toFixed(1) }) +
+    `<button type="button" class="link" id="titleReset">${t('reset')}</button>`;
   $('titleReset').addEventListener('click', () => {
     state.titleSlide = 0;
     update();
@@ -1470,14 +1616,24 @@ $('png').addEventListener('click', () => {
   const size = `${canvas.width} x ${canvas.height} px`;
   canvas.toBlob(blob => {
     download(blob, `colorbar_${state.cmap}_${state.length}x${state.width}mm.png`);
-    $('status').textContent = `PNG saved: ${size} at ${state.dpi} dpi (canvas ${L.width.toFixed(1)} x ${L.height.toFixed(1)} mm)`;
+    $('status').textContent = t('pngSaved', { size, dpi: state.dpi, w: L.width.toFixed(1), h: L.height.toFixed(1) });
     update();
   }, 'image/png');
 });
 $('svg').addEventListener('click', () => {
   const svg = buildSVG();
   download(new Blob([svg], { type: 'image/svg+xml' }), `colorbar_${state.cmap}_${state.length}x${state.width}mm.svg`);
-  $('status').textContent = 'SVG saved (vector, millimetre units).';
+  $('status').textContent = t('svgSaved');
+});
+$('copyCmd').addEventListener('click', () => {
+  const command = pythonCommand();
+  const done = ok => { $('status').textContent = t(ok ? 'cmdCopied' : 'cmdCopyFailed'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(command).then(() => done(true), () => done(false));
+  } else {
+    console.log(command);
+    done(false);
+  }
 });
 /* ---------- colormap pickers ---------------------------------------- */
 $('cmapSource').addEventListener('change', () => {
@@ -1597,6 +1753,17 @@ $('theme').addEventListener('click', event => {
   const button = event.target.closest('button');
   if (button) setTheme(button.dataset.value);
 });
+$('lang').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  setLang(button.dataset.value);
+  /* Re-render every dynamic string in the new language. */
+  fillSources();
+  fillSourceNote();
+  fillColormaps();
+  applyEmbeddedFont();
+  update();
+});
 
 /* One open section at a time keeps the tool panel compact. */
 for (const panel of document.querySelectorAll('details.panel')) {
@@ -1609,6 +1776,7 @@ for (const panel of document.querySelectorAll('details.panel')) {
 }
 window.addEventListener('resize', () => update());
 
+applyLang(state.lang);
 fillSources();
 fillSourceNote();
 fillColormaps();

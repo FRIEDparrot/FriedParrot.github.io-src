@@ -16,8 +16,8 @@ const tools = [
   // Built from colorbar_ui.template.html in the color-map-generation project
   // (MultiLattice Diffusion repo); edit the template there, not this copy.
   {
-    name: 'Colormap Tools',
-    description: 'Remap a plot or an uploaded picture to another colormap, size it in millimetres, drag the bar and title, export the example with or without its colour bar.',
+    name: 'Colorbar Maker',
+    description: 'Build a publication colour bar: pick a Matplotlib or scientific colormap, size it in millimetres, drag the bar and title, export PNG or SVG.',
     link: '/tools/ColormapTools/',
     tags: ['colour', 'matplotlib']
   }

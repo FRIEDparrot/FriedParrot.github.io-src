@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Colour bar configurator</title>
+<title>Colorbar Maker</title>
 <!-- Inline icon: a deployed page then never asks the server for /favicon.ico. -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0' stop-color='%231b2a6b'/%3E%3Cstop offset='.5' stop-color='%23f7d13b'/%3E%3Cstop offset='1' stop-color='%23b3202a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='5' y='1' width='6' height='14' rx='1' fill='url(%23g)'/%3E%3C/svg%3E">
 <script>
@@ -74,20 +74,6 @@
   }
   textarea { min-height: 58px; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
   input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
-  input[type=color] {
-    width: 100%; height: 32px; padding: 2px; border: 1px solid var(--line); border-radius: 5px;
-    background: var(--field); cursor: pointer;
-  }
-  input[type=file] { width: 100%; font: inherit; font-size: 12px; color: var(--muted); }
-  input[type=file]::file-selector-button {
-    margin-right: 8px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 5px;
-    background: var(--field); color: var(--ink); font: inherit; cursor: pointer;
-  }
-  input[type=file]::file-selector-button:hover { border-color: var(--accent); }
-  .export-row { display: grid; grid-template-columns: 74px 1fr 1fr; gap: 8px; align-items: center; margin-bottom: 8px; }
-  .export-row span { font-size: 12px; color: var(--muted); }
-  .export-row button { padding: 6px 8px; }
-  #pickHint { color: var(--accent); font-weight: 600; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .field { margin-bottom: 10px; }
   .field:last-child { margin-bottom: 0; }
@@ -139,8 +125,8 @@
 </head>
 <body>
 <header>
-  <h1>Colour bar configurator</h1>
-  <span class="sub">colormap mapping &middot; exact millimetre sizing &middot; PNG / SVG export</span>
+  <h1>Colorbar Maker</h1>
+  <span class="sub">matplotlib &amp; scientific colormaps &middot; exact millimetre sizing &middot; PNG / SVG export</span>
   <div class="seg theme" id="theme" role="group" aria-label="Theme">
     <button type="button" data-value="auto" aria-pressed="true">Auto</button>
     <button type="button" data-value="light" aria-pressed="false">Light</button>
@@ -150,22 +136,7 @@
 
 <div class="wrap">
   <div class="side">
-    <details class="panel" id="panelExample" open>
-      <summary>Example</summary>
-      <div class="panel-body">
-        <div class="field">
-          <label for="example">Plot</label>
-          <select id="example"></select>
-        </div>
-        <div class="field">
-          <label for="upload">Or upload a picture</label>
-          <input type="file" id="upload" accept="image/*">
-          <div class="hint" id="exampleInfo">Pictures stay in the browser; nothing is uploaded.</div>
-        </div>
-      </div>
-    </details>
-
-    <details class="panel" id="panelColour">
+    <details class="panel" id="panelColour" open>
       <summary>Colour</summary>
       <div class="panel-body">
         <div class="field">
@@ -196,79 +167,14 @@
         <div class="row">
           <div class="field">
             <label for="vmin">Minimum</label>
-            <input type="number" id="vmin" value="0" step="any">
+            <input type="number" id="vmin" value="0.04" step="0.01">
           </div>
           <div class="field">
             <label for="vmax">Maximum</label>
-            <input type="number" id="vmax" value="1" step="any">
+            <input type="number" id="vmax" value="0.18" step="0.01">
           </div>
         </div>
-        <div class="hint">Limits of the colour bar and of the example.</div>
         <p class="sources" id="sourceNote"></p>
-      </div>
-    </details>
-
-    <details class="panel" id="panelMapping">
-      <summary>Mapping</summary>
-      <div class="panel-body">
-        <div class="field">
-          <label>Mode</label>
-          <div class="seg" id="mapMode">
-            <button type="button" data-value="none" aria-pressed="true">None</button>
-            <button type="button" data-value="remap" aria-pressed="false">Change colormap</button>
-            <button type="button" data-value="replace" aria-pressed="false">Replace colour</button>
-          </div>
-        </div>
-        <div id="remapFields" hidden>
-          <div class="field">
-            <label for="srcCmap">Picture colormap</label>
-            <select id="srcCmap"></select>
-            <div class="swatch" id="srcSwatch" aria-hidden="true"></div>
-          </div>
-          <div class="row">
-            <div class="field">
-              <label for="srcMin">Picture minimum</label>
-              <input type="number" id="srcMin" value="0" step="any">
-            </div>
-            <div class="field">
-              <label for="srcMax">Picture maximum</label>
-              <input type="number" id="srcMax" value="1" step="any">
-            </div>
-          </div>
-          <div class="field">
-            <label class="inline"><input type="checkbox" id="keepUnmatched" checked> Keep colours that are not on the colormap</label>
-          </div>
-          <div class="field">
-            <div class="buttons">
-              <button class="act" id="detectBar">Detect colour bar</button>
-              <button class="act" id="pickBar">Pick 2 points</button>
-            </div>
-            <div class="hint" id="detectInfo">The picture is read as drawn with this colormap, then redrawn with the colormap chosen above.</div>
-          </div>
-        </div>
-        <div id="replaceFields" hidden>
-          <div class="row">
-            <div class="field">
-              <label for="fromColor">From</label>
-              <input type="color" id="fromColor" value="#ffffff">
-            </div>
-            <div class="field">
-              <label for="toColor">To</label>
-              <input type="color" id="toColor" value="#1f6feb">
-            </div>
-          </div>
-          <div class="row">
-            <div class="field">
-              <label for="offset">Offset</label>
-              <input type="number" id="offset" value="12" min="0" max="255" step="1">
-            </div>
-            <div class="field">
-              <label>&nbsp;</label>
-              <button class="act" id="pickFrom">Pick from picture</button>
-            </div>
-          </div>
-          <div class="hint">Colours within the offset of From become To plus the same difference, so shading is kept.</div>
-        </div>
       </div>
     </details>
 
@@ -284,7 +190,7 @@
         </div>
         <div class="row">
           <div class="field">
-            <label for="length">Length along bar (mm)</label>
+            <label for="length">Bar length (mm)</label>
             <input type="number" id="length" value="120" min="1" step="1">
           </div>
           <div class="field">
@@ -292,7 +198,6 @@
             <input type="number" id="width" value="4" min="0.5" step="0.5">
           </div>
         </div>
-        <div class="hint">The bar spans the picture; its length sets the picture size.</div>
         <div class="row">
           <div class="field">
             <label for="dpi">Export dpi</label>
@@ -342,16 +247,16 @@
         <div class="row" id="autoTicks">
           <div class="field">
             <label for="tickInc">Increment</label>
-            <input type="number" id="tickInc" value="0.2" min="0" step="any">
+            <input type="number" id="tickInc" value="0.02" min="0" step="any">
           </div>
           <div class="field">
             <label for="tickCount">Tick number</label>
-            <input type="number" id="tickCount" value="6" min="2" max="200" step="1">
+            <input type="number" id="tickCount" value="8" min="2" max="200" step="1">
           </div>
         </div>
         <div class="field" id="manualTicks" hidden>
           <label for="tickList">Manual tick values (space separated)</label>
-          <input type="text" id="tickList" value="0 0.2 0.4 0.6 0.8 1">
+          <input type="text" id="tickList" value="0.04 0.06 0.08 0.10 0.12 0.14 0.16 0.18">
         </div>
         <div class="row">
           <div class="field">
@@ -415,22 +320,9 @@
     </details>
 
     <div class="export">
-      <div class="export-row">
-        <span>Colour bar</span>
-        <button class="act primary" id="png">PNG</button>
-        <button class="act" id="svg">SVG</button>
-      </div>
-      <div class="export-row">
-        <span>Example</span>
-        <button class="act" id="exPng">PNG</button>
-        <span></span>
-      </div>
-      <div class="export-row">
-        <span>With bar</span>
-        <button class="act" id="figPng">PNG</button>
-        <button class="act" id="figSvg">SVG</button>
-      </div>
       <div class="buttons">
+        <button class="act primary" id="png">Download PNG</button>
+        <button class="act" id="svg">Download SVG</button>
         <button class="act" id="copyCmd">Copy Python command</button>
       </div>
       <div id="status"></div>
@@ -438,11 +330,11 @@
   </div>
 
   <div class="stage">
+
     <div class="preview checker" id="preview">
       <canvas id="canvas"></canvas>
     </div>
     <div class="checks" id="checks"></div>
-    <div class="hint" id="pickHint" hidden></div>
     <div class="hint">Drag the square handles to resize the bar, drag the title to move it, and drag the title's corner handle to resize the text.</div>
   </div>
 </div>
@@ -544,176 +436,6 @@ function rebuildCustom() {
   return name;
 }
 
-/* ---------- examples: procedural plots, each with its own colormap --- */
-const EXAMPLE_SIZE = 512;
-function hash2(ix, iy) {
-  let h = (Math.imul(ix, 374761393) + Math.imul(iy, 668265263)) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
-function valueNoise(u, v) {
-  const x = u * 8, y = v * 8;
-  const x0 = Math.floor(x), y0 = Math.floor(y);
-  const fx = x - x0, fy = y - y0;
-  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-  const a = hash2(x0, y0), b = hash2(x0 + 1, y0), c = hash2(x0, y0 + 1), d = hash2(x0 + 1, y0 + 1);
-  return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
-}
-function fbm(u, v) {
-  let sum = 0, amp = 0.5, freq = 1;
-  for (let octave = 0; octave < 5; octave++) {
-    sum += amp * valueNoise(u * freq, v * freq);
-    amp *= 0.5; freq *= 2;
-  }
-  return sum / 0.96875;
-}
-function mandelbrot(u, v) {
-  const cr = -2.2 + 3.0 * u, ci = -1.2 + 2.4 * v;
-  let zr = 0, zi = 0, i = 0;
-  for (; i < 120; i++) {
-    const r2 = zr * zr, i2 = zi * zi;
-    if (r2 + i2 > 256) break;
-    zi = 2 * zr * zi + ci;
-    zr = r2 - i2 + cr;
-  }
-  if (i === 120) return 0;
-  const smooth = i + 1 - Math.log(Math.log(Math.sqrt(zr * zr + zi * zi))) / Math.LN2;
-  return Math.min(1, smooth / 40);
-}
-const DIFFUSION_BLOBS = Array.from({ length: 16 }, (_, k) => ({
-  x: hash2(k, 11), y: hash2(k, 23), w: 0.004 + 0.02 * hash2(k, 37), a: 0.35 + 0.65 * hash2(k, 51),
-}));
-const EXAMPLES = [
-  { id: 'gaussian', name: 'Gaussian hill', cmap: 'viridis',
-    fn: (u, v) => 0.85 * Math.exp(-((u - 0.5) ** 2 + (v - 0.5) ** 2) / 0.025) + 0.35 * Math.exp(-((u - 0.78) ** 2 + (v - 0.3) ** 2) / 0.006) },
-  { id: 'interference', name: 'Two-source interference', cmap: 'cividis',
-    fn: (u, v) => {
-      const r1 = Math.hypot(u - 0.3, v - 0.5), r2 = Math.hypot(u - 0.7, v - 0.5);
-      return 0.5 + 0.5 * Math.cos(60 * (r1 - r2)) * Math.exp(-2.2 * (r1 + r2));
-    } },
-  { id: 'mandelbrot', name: 'Mandelbrot set', cmap: 'magma', fn: mandelbrot },
-  { id: 'noise', name: 'Fractal noise', cmap: 'terrain', fn: fbm },
-  { id: 'saddle', name: 'Saddle surface', cmap: 'coolwarm', fn: (u, v) => 0.5 + 2 * (u - 0.5) * (v - 0.5) },
-  { id: 'ripples', name: 'Radial ripples', cmap: 'plasma',
-    fn: (u, v) => { const r = Math.hypot(u - 0.5, v - 0.5); return 0.5 + 0.5 * Math.cos(45 * r) * Math.exp(-3.5 * r); } },
-  { id: 'diffusion', name: 'Diffusion from point sources', cmap: 'inferno',
-    fn: (u, v) => {
-      let sum = 0;
-      for (const blob of DIFFUSION_BLOBS) sum += blob.a * Math.exp(-((u - blob.x) ** 2 + (v - blob.y) ** 2) / blob.w);
-      return sum / 2.2;
-    } },
-  { id: 'spiral', name: 'Spiral phase', cmap: 'twilight',
-    fn: (u, v) => { const dx = u - 0.5, dy = v - 0.5; return 0.5 + 0.5 * Math.sin(2 * Math.atan2(dy, dx) + 30 * Math.hypot(dx, dy)); } },
-];
-const examples = new Map();
-function currentExample() { return examples.get(state.exampleId); }
-
-/* Writes the colour of a colormap at position t (0..1) into out[o..o+2]. */
-function sampleAt(rgb, t, out, o) {
-  const n = rgb.length / 3;
-  const x = Math.min(1, Math.max(0, t)) * (n - 1);
-  const k = Math.min(n - 2, Math.floor(x)), f = x - k;
-  for (let c = 0; c < 3; c++) {
-    const a = rgb[k*3 + c], b = rgb[k*3 + 3 + c];
-    out[o + c] = Math.round(a + (b - a) * f);
-  }
-}
-function renderField(src, target, vmin, vmax) {
-  const n = src.width * src.height, out = new Uint8ClampedArray(n * 4);
-  const span = vmax - vmin || 1;
-  for (let i = 0; i < n; i++) {
-    sampleAt(target, (src.field[i] - vmin) / span, out, i * 4);
-    out[i*4 + 3] = 255;
-  }
-  return out;
-}
-function makeExample(definition) {
-  const N = EXAMPLE_SIZE, field = new Float32Array(N * N);
-  for (let y = 0; y < N; y++) {
-    for (let x = 0; x < N; x++) field[y*N + x] = definition.fn((x + 0.5) / N, (y + 0.5) / N);
-  }
-  const full = { width: N, height: N, field };
-  full.data = renderField(full, colormapRGB(definition.cmap), 0, 1);
-  return { id: definition.id, name: definition.name, kind: 'builtin', cmap: definition.cmap, vmin: 0, vmax: 1, full };
-}
-function ensureExample(id) {
-  if (!examples.has(id)) {
-    const definition = EXAMPLES.find(item => item.id === id);
-    if (definition) examples.set(id, makeExample(definition));
-  }
-  return examples.get(id);
-}
-
-/* ---------- colormap mapping ---------------------------------------- *
- * remap:   read every pixel's position on the picture's colormap and
- *          redraw it with the selected colormap over the selected limits.
- * replace: recolour one colour, plus the colours within the offset.      */
-const KEEP_DISTANCE_SQ = 60 * 60;   // colours this far from the colormap stay as they are
-let nearestDistanceSq = 0;
-function nearestSample(S, r, g, b) {
-  const n = S.length / 3, STEP = 16;
-  let best = 0, bestD = Infinity;
-  for (let k = 0; k < n; k += STEP) {
-    const d = (S[k*3] - r) ** 2 + (S[k*3+1] - g) ** 2 + (S[k*3+2] - b) ** 2;
-    if (d < bestD) { bestD = d; best = k; }
-  }
-  const lo = Math.max(0, best - STEP), hi = Math.min(n - 1, best + STEP);
-  for (let k = lo; k <= hi; k++) {
-    const d = (S[k*3] - r) ** 2 + (S[k*3+1] - g) ** 2 + (S[k*3+2] - b) ** 2;
-    if (d < bestD) { bestD = d; best = k; }
-  }
-  nearestDistanceSq = bestD;
-  return best;
-}
-function remapPixels(src, S, sMin, sMax, T, vmin, vmax, keepUnmatched) {
-  const n = src.width * src.height, out = new Uint8ClampedArray(n * 4);
-  const ns = S.length / 3, sourceSpan = sMax - sMin || 1, span = vmax - vmin || 1;
-  const data = src.data;
-  for (let i = 0; i < n; i++) {
-    const o = i * 4;
-    const k = nearestSample(S, data[o], data[o+1], data[o+2]);
-    if (keepUnmatched && nearestDistanceSq > KEEP_DISTANCE_SQ) {
-      out[o] = data[o]; out[o+1] = data[o+1]; out[o+2] = data[o+2];
-    } else {
-      const value = sMin + (k / (ns - 1)) * sourceSpan;
-      sampleAt(T, (value - vmin) / span, out, o);
-    }
-    out[o+3] = data[o+3];
-  }
-  return out;
-}
-function replaceColour(base, from, to, offset) {
-  const out = new Uint8ClampedArray(base.length);
-  const limit = offset * offset * 3;   // per-channel RMS difference
-  for (let o = 0; o < base.length; o += 4) {
-    const dr = base[o] - from[0], dg = base[o+1] - from[1], db = base[o+2] - from[2];
-    if (dr*dr + dg*dg + db*db <= limit) {
-      // The new colour keeps the difference the pixel had from the picked one.
-      out[o] = to[0] + dr; out[o+1] = to[1] + dg; out[o+2] = to[2] + db;
-    } else {
-      out[o] = base[o]; out[o+1] = base[o+1]; out[o+2] = base[o+2];
-    }
-    out[o+3] = base[o+3];
-  }
-  return out;
-}
-function sourceSamples(m) { return m.measured || colormapRGB(m.sourceCmap); }
-function processImage(src) {
-  const m = state.mapping, ex = currentExample();
-  const target = colormapRGB(state.cmap);
-  let base;
-  if (m.mode === 'remap') {
-    // A built-in plot knows its own values, so its own colormap needs no read-back.
-    const direct = src.field && !m.measured && m.sourceCmap === ex.cmap && m.sourceMin === ex.vmin && m.sourceMax === ex.vmax;
-    base = direct
-      ? renderField(src, target, state.vmin, state.vmax)
-      : remapPixels(src, sourceSamples(m), m.sourceMin, m.sourceMax, target, state.vmin, state.vmax, m.keepUnmatched);
-  } else {
-    base = src.field ? renderField(src, target, state.vmin, state.vmax) : src.data;
-  }
-  return m.mode === 'replace' ? replaceColour(base, m.from, m.to, m.offset) : base;
-}
-
 /* ---------- markdown / inline-math to styled spans ----------------- *
  * Supports **bold**, *italic*, `code`, $math$ with _sub and ^sup.
  * Returns [{text, bold, italic, code, math, sub, sup}].
@@ -766,31 +488,18 @@ function richToHTML(spans, base) {
 
 /* ---------- state -------------------------------------------------- */
 const state = {
-  cmap: 'viridis', source: 'matplotlib', previousCmap: 'viridis',
-  vmin: 0, vmax: 1,
+  cmap: 'turbo', source: 'matplotlib', previousCmap: 'turbo',
+  vmin: 0.04, vmax: 0.18,
   orientation: 'vertical', length: 120, width: 4,
   dpi: 600, background: 'transparent',
   tickSide: 'right', tickDir: 'out',
-  tickMode: 'auto', tickCount: 6, tickIncrement: 0.2, tickAnchor: 'count',
-  tickList: [0, 0.2, 0.4, 0.6, 0.8, 1],
+  tickMode: 'auto', tickCount: 8, tickIncrement: 0.02, tickAnchor: 'increment',
+  tickList: [0.04, 0.06, 0.08, 0.10, 0.12, 0.14, 0.16, 0.18],
   tickSize: 2, tickFont: 6,
   showTitle: true, titleText: "Effective Young's Modulus ($E/E_0$)",
   titlePos: 'auto', titleMargin: 4, titleFont: 8,
   titleDx: 0, titleDy: 0,
   fontFamily: 'Times New Roman, Times, serif',
-  exampleId: 'gaussian',
-  /* Colormap mapping of the example picture. */
-  mapping: {
-    mode: 'none',            // 'none' | 'remap' | 'replace'
-    sourceCmap: 'viridis',   // the colormap the picture is drawn with, or 'measured'
-    measured: null,          // Uint8Array of samples read from the picture's own colour bar
-    measuredId: 0,
-    sourceMin: 0, sourceMax: 1,
-    keepUnmatched: true,
-    low: null, high: null,   // picked ends of the picture's colour bar, in picture pixels
-    from: [255, 255, 255], to: [31, 111, 235], offset: 12,
-  },
-  pick: null,                // 'from' | 'low' | 'high' while the next click samples the picture
   theme: storedTheme(),
 };
 
@@ -1125,106 +834,6 @@ function renderCanvas(canvas, scale, interactive, L) {
   return { L, px, box };
 }
 
-/* ---------- figure: example picture + colour bar --------------------- */
-const FIGURE_GAP = 3;   // mm between the picture and the bar
-function figureLayout() {
-  const L = layout();
-  const ex = currentExample();
-  const aspect = ex.full.width / ex.full.height;
-  const vertical = L.vertical;
-  const along = vertical ? L.barL : L.barW;        // the bar spans the picture
-  const imgW = vertical ? along * aspect : along;
-  const imgH = vertical ? along : along / aspect;
-  const blockX = vertical ? imgW + FIGURE_GAP - L.originX : -L.originX;
-  const blockY = vertical ? -L.originY : imgH + FIGURE_GAP - L.originY;
-  const minX = Math.min(0, blockX), minY = Math.min(0, blockY);
-  const maxX = Math.max(imgW, blockX + L.width), maxY = Math.max(imgH, blockY + L.height);
-  const pad = 1;
-  return {
-    L, imgW, imgH, blockX, blockY,
-    originX: -minX + pad, originY: -minY + pad,
-    width: maxX - minX + 2*pad, height: maxY - minY + 2*pad,
-  };
-}
-
-/* The processed picture, kept in an offscreen canvas and redrawn only when
-   the colormap, the limits or the mapping change. */
-const imageCanvas = document.createElement('canvas');
-let processedImage = null;   // { width, height, data } of what imageCanvas shows
-let imageKey = '', imageDirty = true;
-function currentImageKey() {
-  const m = state.mapping;
-  const custom = byName.get(state.cmap)?.source === 'custom' ? $('customColors').value : '';
-  return [state.exampleId, state.cmap, custom, state.vmin, state.vmax, m.mode, m.sourceCmap, m.measuredId,
-          m.sourceMin, m.sourceMax, m.keepUnmatched, m.from.join(','), m.to.join(','), m.offset].join('|');
-}
-function refreshImage() {
-  if (!imageDirty) return;
-  const ex = currentExample();
-  const src = ex.small || ex.full;
-  processedImage = { width: src.width, height: src.height, data: processImage(src) };
-  imageCanvas.width = src.width; imageCanvas.height = src.height;
-  imageCanvas.getContext('2d').putImageData(new ImageData(processedImage.data, src.width, src.height), 0, 0);
-  imageDirty = false;
-}
-function exampleCanvas() {
-  const ex = currentExample();
-  const pixels = processImage(ex.full);
-  const c = document.createElement('canvas');
-  c.width = ex.full.width; c.height = ex.full.height;
-  c.getContext('2d').putImageData(new ImageData(pixels, ex.full.width, ex.full.height), 0, 0);
-  return c;
-}
-/* Figure millimetres -> picture pixel, or null when outside the picture. */
-function picturePoint(F, point) {
-  const x = point.x - F.originX, y = point.y - F.originY;
-  if (x < 0 || y < 0 || x > F.imgW || y > F.imgH) return null;
-  const ex = currentExample();
-  return { x: x / F.imgW * ex.full.width, y: y / F.imgH * ex.full.height };
-}
-function drawPickMarkers(ctx, F, px) {
-  const m = state.mapping;
-  if (m.mode !== 'remap') return;
-  const ex = currentExample();
-  const points = [m.low, m.high].filter(Boolean).map(p => ({
-    x: (F.originX + p.x / ex.full.width * F.imgW) * px,
-    y: (F.originY + p.y / ex.full.height * F.imgH) * px,
-  }));
-  if (!points.length) return;
-  ctx.save();
-  ctx.strokeStyle = '#1f6feb'; ctx.fillStyle = '#ffffff'; ctx.lineWidth = 1.5;
-  if (points.length === 2) {
-    ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y); ctx.lineTo(points[1].x, points[1].y); ctx.stroke();
-  }
-  for (const p of points) {
-    ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
-  }
-  ctx.restore();
-}
-/* `picture` defaults to the preview image; exports pass the full-resolution one. */
-function renderFigure(canvas, scale, interactive, F, picture) {
-  F = F || figureLayout();
-  const L = F.L, px = scale;
-  const width = Math.ceil(F.width * px), height = Math.ceil(F.height * px);
-  canvas.width = width; canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, width, height);
-  if (state.background === 'white') {
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, width, height);
-  }
-  refreshImage();
-  ctx.drawImage(picture || imageCanvas, F.originX * px, F.originY * px, F.imgW * px, F.imgH * px);
-  ctx.save();
-  ctx.translate((F.originX + F.blockX) * px, (F.originY + F.blockY) * px);
-  drawBar(ctx, L, px, colormapRGB(state.cmap));
-  drawTicks(ctx, L, px);
-  const box = drawTitle(ctx, L, px);
-  if (interactive) drawHandles(ctx, L, px, box);
-  ctx.restore();
-  if (interactive) drawPickMarkers(ctx, F, px);
-  return { F, L, px, box };
-}
-
 /* ---------- SVG export --------------------------------------------- */
 function svgEscape(text) {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -1313,20 +922,9 @@ function buildSVG() {
   const L = layout();
   return svgDocument(L.width, L.height, svgBarParts(L));
 }
-function buildFigureSVG() {
-  const F = figureLayout();
-  const url = exampleCanvas().toDataURL('image/png');
-  return svgDocument(F.width, F.height, [
-    `<image x="${F.originX}" y="${F.originY}" width="${F.imgW}" height="${F.imgH}" href="${url}" preserveAspectRatio="none"/>`,
-    `<g transform="translate(${F.originX + F.blockX} ${F.originY + F.blockY})">`,
-    ...svgBarParts(F.L),
-    '</g>',
-  ]);
-}
-
 /* ---------- UI wiring ---------------------------------------------- */
 const canvas = $('canvas');
-let lastRender = null;   // { F, L, px, box } of the preview currently on screen
+let lastRender = null;   // { L, px, box } of the preview currently on screen
 let drag = null;
 let hover = null;
 
@@ -1434,302 +1032,6 @@ function fillColormaps() {
   updateCmapHint();
 }
 
-function fillSourceColormaps() {
-  const select = $('srcCmap');
-  populateColormapSelect(select, [...byName.values()], true);
-  const measured = document.createElement('option');
-  measured.value = 'measured'; measured.textContent = 'Measured from picture';
-  measured.disabled = !state.mapping.measured;
-  select.insertBefore(measured, select.firstChild);
-  select.value = state.mapping.measured ? 'measured' : state.mapping.sourceCmap;
-  updateSourceSwatch();
-}
-function updateSourceSwatch() {
-  const rgb = sourceSamples(state.mapping);
-  const n = rgb.length / 3, stops = [];
-  for (let i = 0; i < 32; i++) {
-    const idx = Math.round(i / 31 * (n - 1)) * 3;
-    stops.push(`rgb(${rgb[idx]},${rgb[idx+1]},${rgb[idx+2]})`);
-  }
-  $('srcSwatch').style.background = `linear-gradient(to right, ${stops.join(',')})`;
-}
-
-/* ---------- example pictures ---------------------------------------- */
-function fillExamples() {
-  const select = $('example');
-  select.innerHTML = '';
-  for (const definition of EXAMPLES) {
-    const option = document.createElement('option');
-    option.value = definition.id; option.textContent = definition.name;
-    select.appendChild(option);
-  }
-  const upload = examples.get('upload');
-  if (upload) {
-    const option = document.createElement('option');
-    option.value = 'upload'; option.textContent = 'Uploaded: ' + upload.name;
-    select.appendChild(option);
-  }
-  select.value = state.exampleId;
-}
-function selectExample(id) {
-  const ex = ensureExample(id);
-  if (!ex) return;
-  state.exampleId = id;
-  $('example').value = id;
-  const m = state.mapping;
-  m.mode = 'none'; m.measured = null; m.low = null; m.high = null;
-  state.pick = null;
-  if (ex.kind === 'builtin') {
-    // A built-in plot brings its own colormap and limits.
-    m.sourceCmap = ex.cmap; m.sourceMin = ex.vmin; m.sourceMax = ex.vmax;
-    state.cmap = ex.cmap; state.source = byName.get(ex.cmap).source;
-    state.vmin = ex.vmin; state.vmax = ex.vmax;
-    $('vmin').value = ex.vmin; $('vmax').value = ex.vmax;
-    $('cmapSource').value = state.source;
-    state.tickAnchor = 'count'; state.tickCount = 6;
-    state.tickIncrement = incrementForCount(6);
-    $('tickCount').value = state.tickCount;
-    $('tickInc').value = formatIncrement(state.tickIncrement);
-  }
-  $('exampleInfo').textContent = `${ex.name}: ${ex.full.width} × ${ex.full.height} px` +
-    (ex.kind === 'builtin' ? `, drawn with ${ex.cmap}.` : '. Pictures stay in the browser; nothing is uploaded.');
-  syncMappingInputs();
-  fillColormaps();
-  update();
-}
-function loadUpload(file) {
-  const url = URL.createObjectURL(file);
-  const image = new Image();
-  image.onload = () => {
-    URL.revokeObjectURL(url);
-    const grab = maxSide => {
-      const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
-      const width = Math.max(1, Math.round(image.naturalWidth * scale));
-      const height = Math.max(1, Math.round(image.naturalHeight * scale));
-      const c = document.createElement('canvas');
-      c.width = width; c.height = height;
-      const ctx = c.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(image, 0, 0, width, height);
-      return { width, height, data: ctx.getImageData(0, 0, width, height).data };
-    };
-    examples.set('upload', { id: 'upload', name: file.name, kind: 'upload', full: grab(4096), small: grab(480) });
-    fillExamples();
-    selectExample('upload');
-  };
-  image.onerror = () => {
-    URL.revokeObjectURL(url);
-    $('exampleInfo').textContent = 'That file could not be read as an image.';
-  };
-  image.src = url;
-}
-
-/* ---------- mapping controls ---------------------------------------- */
-const MODE_LABELS = { none: 'none', remap: 'change colormap', replace: 'replace colour' };
-function hexOf(rgb) { return '#' + rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join(''); }
-function rgbOf(hex) { return [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); }
-function syncMappingInputs() {
-  const m = state.mapping;
-  for (const button of $('mapMode').querySelectorAll('button')) {
-    button.setAttribute('aria-pressed', String(button.dataset.value === m.mode));
-  }
-  $('remapFields').hidden = m.mode !== 'remap';
-  $('replaceFields').hidden = m.mode !== 'replace';
-  fillSourceColormaps();
-  $('srcMin').value = m.sourceMin; $('srcMax').value = m.sourceMax;
-  $('keepUnmatched').checked = m.keepUnmatched;
-  $('fromColor').value = hexOf(m.from); $('toColor').value = hexOf(m.to);
-  $('offset').value = m.offset;
-  updatePickHint();
-}
-function updatePickHint() {
-  const hint = $('pickHint');
-  hint.hidden = !state.pick;
-  if (state.pick === 'from') hint.textContent = 'Click a colour in the picture.';
-  else if (state.pick === 'low') hint.textContent = 'Click the low end of the colour bar in the picture.';
-  else if (state.pick === 'high') hint.textContent = 'Now click the high end of the colour bar.';
-}
-
-/* ---------- reading a colour bar out of a picture -------------------- */
-function sampleLine(img, p0, p1, count) {
-  const out = new Uint8Array(count * 3);
-  // Stay a little inside the two ends, where a border or a tick label may sit.
-  const length = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1;
-  const inset = Math.min(2, length / 10) / length;
-  const ax = p0.x + (p1.x - p0.x) * inset, ay = p0.y + (p1.y - p0.y) * inset;
-  const bx = p1.x - (p1.x - p0.x) * inset, by = p1.y - (p1.y - p0.y) * inset;
-  for (let k = 0; k < count; k++) {
-    const t = k / (count - 1);
-    const cx = Math.round(ax + (bx - ax) * t), cy = Math.round(ay + (by - ay) * t);
-    let r = 0, g = 0, b = 0, n = 0;
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dx = -1; dx <= 1; dx++) {
-        const x = cx + dx, y = cy + dy;
-        if (x < 0 || y < 0 || x >= img.width || y >= img.height) continue;
-        const o = (y * img.width + x) * 4;
-        r += img.data[o]; g += img.data[o+1]; b += img.data[o+2]; n += 1;
-      }
-    }
-    out[k*3] = Math.round(r / n); out[k*3+1] = Math.round(g / n); out[k*3+2] = Math.round(b / n);
-  }
-  return out;
-}
-/* Finds thin strips whose colour is constant across and runs one way along
-   them. Strips of the plot itself can qualify too, so the caller keeps the
-   one that best matches a known colormap. */
-function detectColorbar(img) {
-  const W = img.width, H = img.height, data = img.data;
-  const TOL = 10, DIFFER = 6;
-  function scan(vertical) {
-    const strips = vertical ? W : H, along = vertical ? H : W;
-    const offset = (s, p) => (vertical ? (p * W + s) : (s * W + p)) * 4;
-    const runs = [];
-    for (let s = 0; s < strips; s++) {
-      let start = -1, best = null;
-      for (let p = 0; p <= along; p++) {
-        let ok = false;
-        if (p < along) {
-          ok = true;
-          const o = offset(s, p);
-          for (const d of [-1, 1]) {
-            const s2 = s + d;
-            if (s2 < 0 || s2 >= strips) continue;
-            const q = offset(s2, p);
-            if (Math.abs(data[o] - data[q]) > TOL || Math.abs(data[o+1] - data[q+1]) > TOL || Math.abs(data[o+2] - data[q+2]) > TOL) {
-              ok = false;
-              break;
-            }
-          }
-        }
-        if (ok && start < 0) start = p;
-        if (!ok && start >= 0) {
-          if (!best || p - start > best.len) best = { a: start, b: p - 1, len: p - start };
-          start = -1;
-        }
-      }
-      if (!best || best.len < Math.max(12, along * 0.12)) continue;
-      // Cut off a plain background at both ends of the run: keep the part that
-      // differs from the colour the run starts and ends with.
-      const at = p => [data[offset(s, p)], data[offset(s, p) + 1], data[offset(s, p) + 2]];
-      const differs = (p, ref) => Math.abs(data[offset(s, p)] - ref[0]) > DIFFER ||
-        Math.abs(data[offset(s, p) + 1] - ref[1]) > DIFFER || Math.abs(data[offset(s, p) + 2] - ref[2]) > DIFFER;
-      const from = at(best.a), to = at(best.b);
-      let a = best.a, b = best.b;
-      while (a < b && !differs(a, from)) a++;
-      while (b > a && !differs(b, to)) b--;
-      // A one-pixel border line at either end is not part of the gradient.
-      while (a < b && differs(a + 1, at(a)) && !differs(a + 2, at(a + 1))) a++;
-      while (b > a && differs(b - 1, at(b)) && !differs(b - 2, at(b - 1))) b--;
-      if (b - a + 1 < Math.max(12, along * 0.12)) continue;
-      // A colour bar runs one way: its colours keep moving in the same direction.
-      const start3 = at(a), end3 = at(b);
-      const d = [end3[0] - start3[0], end3[1] - start3[1], end3[2] - start3[2]];
-      const reach = Math.max(Math.abs(d[0]), Math.abs(d[1]), Math.abs(d[2]));
-      const squared = d[0]*d[0] + d[1]*d[1] + d[2]*d[2];
-      if (reach < 60 || squared === 0) continue;
-      let progress = 0;
-      for (let p = a + 1; p <= b; p++) {
-        const o = offset(s, p), q = offset(s, p - 1);
-        for (let c = 0; c < 3; c++) progress += (data[o+c] - data[q+c]) * d[c];
-      }
-      if (progress / squared < 0.8) continue;
-      runs.push({ s, a, b, reach });
-    }
-    const groups = [];
-    for (const run of runs) {
-      const g = groups[groups.length - 1];
-      if (g && run.s === g.s1 + 1 && Math.abs(run.a - g.a) <= 3 && Math.abs(run.b - g.b) <= 3) {
-        g.s1 = run.s;
-        g.reach = Math.max(g.reach, run.reach);
-      } else {
-        groups.push({ s0: run.s, s1: run.s, a: run.a, b: run.b, reach: run.reach });
-      }
-    }
-    const scored = groups.map(g => {
-      const width = g.s1 - g.s0 + 1, len = g.b - g.a + 1;
-      return { ...g, width, len, score: len * g.reach * Math.min(width, 24) };
-    });
-    // A colour bar is thin; a picture that is nothing but a bar is the exception.
-    const thin = scored.filter(g => g.width >= 2 && g.width <= Math.max(12, strips * 0.15));
-    const whole = scored.filter(g => g.width >= strips * 0.8 && g.len >= along * 0.8);
-    return (thin.length ? thin : whole)
-      .sort((p, q) => q.score - p.score)
-      .slice(0, 2)
-      .map(best => vertical
-        ? { vertical: true, x0: best.s0, x1: best.s1, y0: best.a, y1: best.b }
-        : { vertical: false, x0: best.a, x1: best.b, y0: best.s0, y1: best.s1 });
-  }
-  return scan(true).concat(scan(false));
-}
-/* The candidate strip that best matches a known colormap, or null. */
-function recognizeColorbar(img) {
-  let best = null;
-  for (const bar of detectColorbar(img)) {
-    const across = (bar.x0 + bar.x1) / 2, along = (bar.y0 + bar.y1) / 2;
-    // The low end of a vertical bar is its bottom, of a horizontal bar its left.
-    const low = bar.vertical ? { x: across, y: bar.y1 } : { x: bar.x0, y: along };
-    const high = bar.vertical ? { x: across, y: bar.y0 } : { x: bar.x1, y: along };
-    const match = matchColormap(sampleLine(img, low, high, SAMPLES));
-    if (!best || match.error < best.match.error) best = { bar, low, high, match };
-  }
-  return best;
-}
-function matchColormap(samples) {
-  const count = samples.length / 3;
-  let best = null;
-  for (const entry of byName.values()) {
-    const rgb = entry.rgb, n = rgb.length / 3;
-    let error = 0;
-    for (let k = 0; k < count; k++) {
-      const i = Math.round(k / (count - 1) * (n - 1)) * 3;
-      error += Math.abs(rgb[i] - samples[k*3]) + Math.abs(rgb[i+1] - samples[k*3+1]) + Math.abs(rgb[i+2] - samples[k*3+2]);
-    }
-    error /= count * 3;
-    if (!best || error < best.error) best = { name: entry.name, error };
-  }
-  return best;
-}
-function useMeasured(low, high, how) {
-  const m = state.mapping, ex = currentExample();
-  m.low = low; m.high = high;
-  m.measured = sampleLine(ex.full, low, high, SAMPLES);
-  m.measuredId += 1;
-  m.mode = 'remap';
-  state.pick = null;
-  const best = matchColormap(m.measured);
-  $('detectInfo').innerHTML = `${how} Closest colormap: ${best.name} (mean error ${best.error.toFixed(1)} of 255). ` +
-    '<button type="button" class="link" id="useMatch">Use it</button>';
-  $('useMatch').addEventListener('click', () => {
-    m.measured = null;
-    m.sourceCmap = best.name;
-    $('detectInfo').textContent = `Picture colormap set to ${best.name}.`;
-    syncMappingInputs();
-    update();
-  });
-  syncMappingInputs();
-  update();
-}
-function handlePick(p) {
-  const m = state.mapping, ex = currentExample();
-  if (state.pick === 'from') {
-    // Sample what the preview shows, which for a built-in plot is the redrawn one.
-    const img = processedImage || ex.full;
-    const x = Math.min(img.width - 1, Math.max(0, Math.floor(p.x / ex.full.width * img.width)));
-    const y = Math.min(img.height - 1, Math.max(0, Math.floor(p.y / ex.full.height * img.height)));
-    const o = (y * img.width + x) * 4;
-    m.from = [img.data[o], img.data[o+1], img.data[o+2]];
-    state.pick = null;
-    syncMappingInputs();
-    update();
-  } else if (state.pick === 'low') {
-    m.low = p;
-    state.pick = 'high';
-    updatePickHint();
-    update();
-  } else if (state.pick === 'high') {
-    useMeasured(m.low, p, 'Colour bar read from the two points.');
-  }
-}
-
 function updateCmapHint() {
   const entry = byName.get($('cmap').value) || byName.get(state.cmap);
   const count = $('cmap').querySelectorAll('option:not([disabled])').length;
@@ -1801,28 +1103,23 @@ function readInputs() {
   const entry = byName.get(state.cmap);
   if (entry && entry.source !== 'custom') state.previousCmap = state.cmap;
 }
-function previewScale(F) {
+function previewScale(L) {
   const available = Math.max(160, $('preview').clientWidth - 34);
-  return Math.min(6, Math.max(1.5, available / F.width));
+  return Math.min(6, Math.max(1.5, available / L.width));
 }
 
 function update() {
   readInputs();
-  const key = currentImageKey();
-  if (key !== imageKey) { imageKey = key; imageDirty = true; }
-  const F = figureLayout();
-  const scale = previewScale(F);
-  const result = renderFigure(canvas, scale, true, F);
-  lastRender = { F, L: F.L, px: scale, box: result.box };
+  const L = layout();
+  const scale = previewScale(L);
+  const result = renderCanvas(canvas, scale, true, L);
+  lastRender = { L, px: scale, box: result.box };
   $('manualTicks').hidden = state.tickMode !== 'manual';
   $('autoTicks').hidden = state.tickMode === 'manual';
-  const ex = currentExample();
   $('checks').innerHTML = [
-    `example <b>${ex.name}</b>`,
-    `mapping <b>${MODE_LABELS[state.mapping.mode]}</b>`,
-    `bar <b>${F.L.barW.toFixed(1)} &times; ${F.L.barL.toFixed(1)} mm</b>`,
-    `figure <b>${F.width.toFixed(1)} &times; ${F.height.toFixed(1)} mm</b>`,
-    `ticks <b>${resolveTicks().length}</b> on the <b>${F.L.side}</b>, ${state.tickDir}`,
+    `bar <b>${L.barW.toFixed(1)} &times; ${L.barL.toFixed(1)} mm</b>`,
+    `canvas <b>${L.width.toFixed(1)} &times; ${L.height.toFixed(1)} mm</b>`,
+    `ticks <b>${resolveTicks().length}</b> on the <b>${L.side}</b>, ${state.tickDir}`,
     `export <b>${state.dpi} dpi</b>, <b>${state.cmap}</b>`,
     `background <b>${state.background}</b>`,
   ].join('');
@@ -1855,13 +1152,12 @@ function canvasPoint(event) {
 }
 function hitTest(point) {
   if (!lastRender) return null;
-  const { F, L, box, px } = lastRender;
-  const bx = point.x - F.originX - F.blockX, by = point.y - F.originY - F.blockY;   // the bar block's own coordinates
-  const tolerance = 7 / px;
-  for (const handle of handleList(L, box)) {
-    if (Math.abs(bx - handle.x) <= tolerance && Math.abs(by - handle.y) <= tolerance) return handle;
+  const tolerance = 7 / lastRender.px;
+  for (const handle of handleList(lastRender.L, lastRender.box)) {
+    if (Math.abs(point.x - handle.x) <= tolerance && Math.abs(point.y - handle.y) <= tolerance) return handle;
   }
-  if (box && bx >= box.x0 && bx <= box.x1 && by >= box.y0 && by <= box.y1) {
+  const box = lastRender.box;
+  if (box && point.x >= box.x0 && point.x <= box.x1 && point.y >= box.y0 && point.y <= box.y1) {
     return { kind: 'title-move', cursor: 'move' };
   }
   return null;
@@ -1871,23 +1167,14 @@ const round1 = value => Math.round(value * 10) / 10;
 
 canvas.addEventListener('pointerdown', event => {
   if (event.button !== 0 || !lastRender) return;
-  const point = canvasPoint(event);
-  if (state.pick) {
-    const hit = picturePoint(lastRender.F, point);
-    if (hit) {
-      handlePick(hit);
-      event.preventDefault();
-    }
-    return;
-  }
-  const hit = hitTest(point);
+  const hit = hitTest(canvasPoint(event));
   if (!hit) return;
   const rect = canvas.getBoundingClientRect();
-  const { F, px, box } = lastRender;
-  const css = rect.width / canvas.width;
+  const px = lastRender.px, css = rect.width / canvas.width;
+  const box = lastRender.box;
   const centre = box ? {
-    x: rect.left + (F.blockX + (box.x0 + box.x1) / 2) * px * css,
-    y: rect.top + (F.blockY + (box.y0 + box.y1) / 2) * px * css,
+    x: rect.left + (box.x0 + box.x1) / 2 * px * css,
+    y: rect.top + (box.y0 + box.y1) / 2 * px * css,
   } : null;
   drag = {
     kind: hit.kind, pointerId: event.pointerId,
@@ -1897,9 +1184,9 @@ canvas.addEventListener('pointerdown', event => {
     titleDx: state.titleDx, titleDy: state.titleDy, titleFont: state.titleFont,
     centre,
     startDistance: centre ? Math.max(1, Math.hypot(event.clientX - centre.x, event.clientY - centre.y)) : 1,
-    // Screen position of the figure's origin corner; it stays put during the drag.
-    originX: rect.left + F.originX * px * css,
-    originY: rect.top + F.originY * px * css,
+    // Screen position of the bar's origin corner; it stays put during the drag.
+    originX: rect.left + lastRender.L.originX * px * css,
+    originY: rect.top + lastRender.L.originY * px * css,
   };
   canvas.setPointerCapture(event.pointerId);
   event.preventDefault();
@@ -1908,11 +1195,9 @@ canvas.addEventListener('pointerdown', event => {
 canvas.addEventListener('pointermove', event => {
   if (!lastRender) return;
   if (!drag) {
-    const point = canvasPoint(event);
-    const hit = hitTest(point);
+    const hit = hitTest(canvasPoint(event));
     const kind = hit ? hit.kind : null;
-    const picking = state.pick && picturePoint(lastRender.F, point);
-    canvas.style.cursor = picking ? 'crosshair' : hit ? hit.cursor : 'default';
+    canvas.style.cursor = hit ? hit.cursor : 'default';
     if (kind !== hover) { hover = kind; update(); }
     return;
   }
@@ -1934,14 +1219,14 @@ canvas.addEventListener('pointermove', event => {
     $('titleFont').value = state.titleFont;
   }
   update();
-  // The canvas grows or shrinks as the figure changes. Pin the figure's origin
+  // The canvas grows or shrinks as the figure changes. Pin the bar's origin
   // corner to the same place on screen, so the handle stays under the pointer.
   canvas.style.left = '';
   canvas.style.top = '';
   const natural = canvas.getBoundingClientRect();
   const css = natural.width / canvas.width;
-  canvas.style.left = (drag.originX - lastRender.F.originX * lastRender.px * css - natural.left) + 'px';
-  canvas.style.top = (drag.originY - lastRender.F.originY * lastRender.px * css - natural.top) + 'px';
+  canvas.style.left = (drag.originX - lastRender.L.originX * lastRender.px * css - natural.left) + 'px';
+  canvas.style.top = (drag.originY - lastRender.L.originY * lastRender.px * css - natural.top) + 'px';
 });
 
 function endDrag(event) {
@@ -2005,38 +1290,6 @@ $('svg').addEventListener('click', () => {
   download(new Blob([svg], { type: 'image/svg+xml' }), `colorbar_${state.cmap}_${state.length}x${state.width}mm.svg`);
   $('status').textContent = 'SVG saved (vector, millimetre units).';
 });
-function fileSlug(text) { return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
-$('exPng').addEventListener('click', () => {
-  const ex = currentExample();
-  exampleCanvas().toBlob(blob => {
-    download(blob, `example_${fileSlug(ex.name)}.png`);
-    $('status').textContent = `Example saved: ${ex.full.width} x ${ex.full.height} px, without the colour bar.`;
-  }, 'image/png');
-});
-$('figPng').addEventListener('click', () => {
-  const { F } = renderFigure(canvas, state.dpi/25.4, false, undefined, exampleCanvas());
-  const size = `${canvas.width} x ${canvas.height} px`;
-  canvas.toBlob(blob => {
-    download(blob, `figure_${fileSlug(currentExample().name)}_${state.cmap}.png`);
-    $('status').textContent = `Figure saved: ${size} at ${state.dpi} dpi (${F.width.toFixed(1)} x ${F.height.toFixed(1)} mm).`;
-    update();
-  }, 'image/png');
-});
-$('figSvg').addEventListener('click', () => {
-  const svg = buildFigureSVG();
-  download(new Blob([svg], { type: 'image/svg+xml' }), `figure_${fileSlug(currentExample().name)}_${state.cmap}.svg`);
-  $('status').textContent = 'Figure saved as SVG (picture embedded, colour bar as vectors).';
-});
-$('copyCmd').addEventListener('click', async () => {
-  const command = pythonCommand();
-  try {
-    await navigator.clipboard.writeText(command);
-    $('status').textContent = 'Command copied to the clipboard.';
-  } catch (error) {
-    $('status').textContent = command;
-  }
-});
-
 /* ---------- colormap pickers ---------------------------------------- */
 $('cmapSource').addEventListener('change', () => {
   state.source = $('cmapSource').value;
@@ -2056,75 +1309,9 @@ for (const id of ['customName', 'customColors']) {
     const name = rebuildCustom();
     if (name) state.cmap = name;
     fillColormaps();
-    fillSourceColormaps();
     update();
   });
 }
-
-/* ---------- example and mapping -------------------------------------- */
-$('example').addEventListener('change', () => selectExample($('example').value));
-$('upload').addEventListener('change', () => {
-  const file = $('upload').files[0];
-  if (file) loadUpload(file);
-});
-$('mapMode').addEventListener('click', event => {
-  const button = event.target.closest('button');
-  if (!button) return;
-  state.mapping.mode = button.dataset.value;
-  state.pick = null;
-  syncMappingInputs();
-  update();
-});
-$('srcCmap').addEventListener('change', () => {
-  const m = state.mapping;
-  if ($('srcCmap').value !== 'measured') {
-    m.measured = null;
-    m.sourceCmap = $('srcCmap').value;
-  }
-  updateSourceSwatch();
-  update();
-});
-for (const id of ['srcMin', 'srcMax']) {
-  $(id).addEventListener('input', () => {
-    const m = state.mapping;
-    m.sourceMin = parseFloat($('srcMin').value);
-    m.sourceMax = parseFloat($('srcMax').value);
-    update();
-  });
-}
-$('keepUnmatched').addEventListener('change', () => {
-  state.mapping.keepUnmatched = $('keepUnmatched').checked;
-  update();
-});
-$('fromColor').addEventListener('input', () => { state.mapping.from = rgbOf($('fromColor').value); update(); });
-$('toColor').addEventListener('input', () => { state.mapping.to = rgbOf($('toColor').value); update(); });
-$('offset').addEventListener('input', () => { state.mapping.offset = Math.max(0, parseFloat($('offset').value) || 0); update(); });
-$('detectBar').addEventListener('click', () => {
-  const ex = currentExample();
-  const img = ex.small || ex.full;
-  const found = recognizeColorbar(img);
-  if (!found || found.match.error > 12) {
-    $('detectInfo').textContent = found
-      ? `A strip was found but it matches no known colormap (closest ${found.match.name}, error ${found.match.error.toFixed(1)} of 255). Use "Pick 2 points" to mark the colour bar.`
-      : 'No colour bar found. Use "Pick 2 points" to mark its two ends.';
-    return;
-  }
-  const kx = ex.full.width / img.width, ky = ex.full.height / img.height;
-  useMeasured({ x: found.low.x * kx, y: found.low.y * ky }, { x: found.high.x * kx, y: found.high.y * ky },
-    `Detected a ${found.bar.vertical ? 'vertical' : 'horizontal'} colour bar.`);
-});
-$('pickBar').addEventListener('click', () => {
-  const m = state.mapping;
-  m.low = null; m.high = null; m.measured = null;
-  state.pick = 'low';
-  $('detectInfo').textContent = 'Mark the two ends of the colour bar in the picture.';
-  syncMappingInputs();
-  update();
-});
-$('pickFrom').addEventListener('click', () => {
-  state.pick = 'from';
-  updatePickHint();
-});
 
 /* ---------- ticks: the other control follows ------------------------ */
 function followIncrement() {
@@ -2203,11 +1390,10 @@ window.addEventListener('resize', () => update());
 
 fillSources();
 fillSourceNote();
-fillExamples();
-ensureExample(state.exampleId);
+fillColormaps();
 applyTheme(state.theme);
 applyEmbeddedFont();
-selectExample(state.exampleId);
+update();
 </script>
 </body>
 </html>

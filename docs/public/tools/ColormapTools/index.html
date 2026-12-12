@@ -397,6 +397,12 @@ const PT_MM = 25.4 / 72;             // points to millimetres
 /* Text is measured at a large reference size and scaled: Canvas metrics are
    quantised at the real 2-6 px sizes and would bias every baseline. */
 const MEASURE_PX = 100;
+/* Physical SVG stroke widths. Keeping these separate from the 1 px canvas
+   minimum lets both renderers share exactly the same page bounds. */
+const BAR_STROKE_MM = 0.4;
+const TICK_STROKE_MM = 0.3;
+const PAGE_PAD_MM = 1.0;
+const measureCtx = document.createElement('canvas').getContext('2d');
 const COLORMAPS = JSON.parse(document.getElementById('colormap-data').textContent);
 const SAMPLES = COLORMAPS.samples;
 const $ = id => document.getElementById(id);
@@ -602,9 +608,6 @@ function layout() {
   const labelWidth = maxTickLabelWidthMm();
   const tickRoom = (state.tickDir === 'out' ? tickLen : 0) + labelGap
                  + (ticksAside ? labelWidth : labelHeight);
-  // Labels are centred on their value, so the two end ones stick out sideways
-  // on a horizontal bar and need their own half-width at both ends.
-  const endOverhang = ticksAside ? 0 : labelWidth / 2;
 
   // The title sits outside the ticks, separated by its margin. Dragging it
   // perpendicular to the bar edits that margin (so the page grows away from the
@@ -643,20 +646,14 @@ function layout() {
     minY = Math.min(minY, y0); maxY = Math.max(maxY, y1);
   };
   grow(0, 0, barW, barL);
-  // The end labels are centred on the bar ends, so they need half a line of
-  // room beyond each end of the value axis.
-  const alongOverhang = ticksAside ? labelHeight / 2 : labelWidth / 2;
-  if (vertical) grow(0, -alongOverhang, barW, barL + alongOverhang);
-  else grow(-alongOverhang, 0, barW + alongOverhang, barL);
-  // ticks + labels
-  if (side === 'right') {
-    grow(barW, 0, barW + tickRoom, barL);
-  } else if (side === 'left') {
-    grow(-tickRoom, 0, 0, barL);
-  } else if (side === 'top') {
-    grow(-endOverhang, -tickRoom, barW + endOverhang, 0);
-  } else {
-    grow(-endOverhang, barL, barW + endOverhang, barL + tickRoom);
+  // Include the real bounds of every tick line and its glyph ink. In
+  // particular, the first/last labels extend beyond the ends of the bar.
+  for (const tick of tickGeometry({
+    originX: 0, originY: 0, barW, barL, side, vertical,
+    tickLen, labelGap,
+  })) {
+    grow(tick.line.x0, tick.line.y0, tick.line.x1, tick.line.y1);
+    grow(tick.label.x0, tick.label.y0, tick.label.x1, tick.label.y1);
   }
   if (state.showTitle) {
     const halfThick = titleHalfThickness();
@@ -666,19 +663,19 @@ function layout() {
     else grow(titleAcross - halfLen, titleAlong - halfThick, titleAcross + halfLen, titleAlong + halfThick);
   }
 
-  const pad = 1.0;
-  const width = (maxX - minX) + 2*pad;
-  const height = (maxY - minY) + 2*pad;
+  const pad = PAGE_PAD_MM;
+  const strokeHalf = Math.max(BAR_STROKE_MM, TICK_STROKE_MM) / 2;
+  const width = (maxX - minX) + 2*pad + 2*strokeHalf;
+  const height = (maxY - minY) + 2*pad + 2*strokeHalf;
 
   return {
     barW, barL, tickLen, tickGap, labelGap, fontMm, side, vertical,
     titleAcross, titleAlong, titleVertical, titleSlide: slide,
-    originX: -minX + pad, originY: -minY + pad,
-    width, height, labelWidth, tickRoom, endOverhang, alongStart: 0,
+    originX: -minX + pad + strokeHalf, originY: -minY + pad + strokeHalf,
+    width, height, labelWidth, tickRoom, alongStart: 0,
   };
 }
 /* Half the rendered title length in mm (0 when there is no title text). */
-const measureCtx = document.createElement('canvas').getContext('2d');
 function measureRichMm(spans, mmSize) {
   let total = 0;
   const base = `${MEASURE_PX}px ${state.fontFamily}`;
@@ -694,19 +691,32 @@ function titleHalfLength() {
   if (!spans.length) return 0;
   return measureRichMm(spans, state.titleFont * PT_MM) / 2;
 }
+/* Reference-size vertical metrics used to centre titles without relying on
+   dominant-baseline, which Inkscape interprets differently. */
+function titleTextMetrics() {
+  const spans = state.showTitle ? parseRich(state.titleText) : [];
+  const scale = state.titleFont * PT_MM / MEASURE_PX;
+  let ascent = 0, descent = 0;
+  for (const span of spans) {
+    measureCtx.font = spanStyle(span, `${MEASURE_PX}px ${state.fontFamily}`);
+    const m = measureCtx.measureText(span.text);
+    ascent = Math.max(ascent, (m.actualBoundingBoxAscent || 0) * scale);
+    descent = Math.max(descent, (m.actualBoundingBoxDescent || 0) * scale);
+  }
+  return { middle: (ascent - descent) / 2, half: (ascent + descent) / 2 };
+}
 /* Half the thickness of a title line, in mm. */
 function titleHalfThickness() {
-  return state.titleFont * PT_MM * 0.9;
+  return Math.max(state.titleFont * PT_MM * 0.9,
+                  titleTextMetrics().half + state.titleFont * PT_MM * 0.2);
 }
 /* Widest tick label in mm, so the page reserves exactly enough room for it. */
 function maxTickLabelWidthMm() {
-  measureCtx.font = `${MEASURE_PX}px ${state.fontFamily}`;
   let widest = 0;
   for (const tick of tickPositions(null)) {
-    widest = Math.max(widest, measureCtx.measureText(String(tick.value)).width);
+    widest = Math.max(widest, tickInk(String(tick.value), 'start').width);
   }
-  return (widest || state.tickFont * PT_MM * 2 * MEASURE_PX)
-         * (state.tickFont * PT_MM / MEASURE_PX);
+  return widest || state.tickFont * PT_MM * 2;
 }
 
 /* ---------- rendering ---------------------------------------------- */
@@ -727,8 +737,8 @@ function drawBar(ctx, L, px, rgb) {
   // horizontal one. Canvas y grows downward, hence the reversed stops only on
   // the vertical axis.
   const gradient = L.vertical
-    ? ctx.createLinearGradient(0, 0, 0, h)
-    : ctx.createLinearGradient(0, 0, w, 0);
+    ? ctx.createLinearGradient(x, y, x, y + h)
+    : ctx.createLinearGradient(x, y, x + w, y);
   const stops = [];
   for (let i = 0; i < SAMPLES; i++) {
     const t = i / (SAMPLES - 1);
@@ -740,7 +750,7 @@ function drawBar(ctx, L, px, rgb) {
   ctx.fillStyle = gradient;
   ctx.fillRect(x, y, w, h);
   ctx.strokeStyle = '#000';
-  ctx.lineWidth = Math.max(1, 0.4 * PT_MM * px);
+  ctx.lineWidth = Math.max(1, BAR_STROKE_MM * px);
   ctx.strokeRect(x, y, w, h);
 }
 
@@ -771,67 +781,89 @@ function alongSpanMm(L) {
   return (L.side === 'top' || L.side === 'bottom') ? L.barW : L.barL;
 }
 
-/* Ink extents of a tick label in mm. Both renderers place the alphabetic
-   baseline explicitly: Inkscape does not honour dominant-baseline the way a
-   browser does, which shifted the labels off their ticks. */
-function tickInk(text) {
+/* Ink extents of a tick label in mm, measured with the same text alignment
+   the renderers use so the bounding box matches the drawn glyphs exactly.
+   Both renderers place the alphabetic baseline explicitly: Inkscape does not
+   honour dominant-baseline the way a browser does. */
+function tickInk(text, align) {
   measureCtx.font = `${MEASURE_PX}px ${state.fontFamily}`;
+  measureCtx.textAlign = align === 'middle' ? 'center' : (align || 'start');
   const m = measureCtx.measureText(text);
   const scale = state.tickFont * PT_MM / MEASURE_PX;
+  const left = (Number.isFinite(m.actualBoundingBoxLeft) ? m.actualBoundingBoxLeft : 0) * scale;
+  const right = (Number.isFinite(m.actualBoundingBoxRight) ? m.actualBoundingBoxRight : m.width) * scale;
   const asc = m.actualBoundingBoxAscent * scale;
   const desc = m.actualBoundingBoxDescent * scale;
   return {
+    left, right,
+    width: Math.max(right, 0) + Math.max(left, 0),
     asc: Number.isFinite(asc) && asc > 0 ? asc : state.tickFont * PT_MM * 0.72,
     desc: Number.isFinite(desc) ? desc : 0,
   };
 }
 
+/* All tick coordinates live in page millimetres. Canvas and SVG consume this
+   same model, so scale/DPI cannot move ticks independently of the bar. */
+function tickGeometry(L) {
+  const result = [];
+  const along = alongSpanMm(L);
+  const horizontal = L.side === 'top' || L.side === 'bottom';
+  const align = horizontal ? 'middle' : (L.side === 'right' ? 'start' : 'end');
+  for (const tick of tickPositions(L)) {
+    const p = alongPosition(L, tick, along);
+    const text = String(tick.value);
+    const ink = tickInk(text, align);
+    const middle = (ink.asc - ink.desc) / 2;
+    let x0, x1, y0, y1, anchorX, anchorY;
+    if (!horizontal) {
+      const right = L.side === 'right';
+      const edge = L.originX + (right ? L.barW : 0);
+      const direction = right ? 1 : -1;
+      const outward = state.tickDir === 'out';
+      const near = edge + direction * (outward ? 0 : -L.tickLen);
+      const far = edge + direction * (outward ? L.tickLen : 0);
+      x0 = near; x1 = far;
+      y0 = y1 = L.originY + p;
+      // Labels always sit outside the tick zone, including inward ticks.
+      anchorX = far + direction * L.labelGap;
+      anchorY = y0 + middle;
+    } else {
+      const bottom = L.side === 'bottom';
+      const edge = L.originY + (bottom ? L.barL : 0);
+      const direction = bottom ? 1 : -1;
+      const outward = state.tickDir === 'out';
+      const near = edge + direction * (outward ? 0 : -L.tickLen);
+      const far = edge + direction * (outward ? L.tickLen : 0);
+      y0 = near; y1 = far;
+      x0 = x1 = L.originX + p;
+      anchorX = x0;
+      anchorY = far + direction * L.labelGap + (bottom ? ink.asc : -ink.desc);
+    }
+    // Measured with the matching textAlign, the ink extends left of the
+    // anchor by `left` and right of it by `right` for every alignment.
+    const label = {
+      x0: anchorX - ink.left, x1: anchorX + ink.right,
+      y0: anchorY - ink.asc, y1: anchorY + ink.desc,
+    };
+    result.push({ value: tick.value, t: tick.t, text, align,
+      line: { x0, y0, x1, y1 }, anchorX, anchorY, label });
+  }
+  return result;
+}
+
 function drawTicks(ctx, L, px) {
-  const ticks = tickPositions(L);
-  const barX = L.originX, barY = L.originY;
-  const along = alongSpanMm(L) * px;
   ctx.strokeStyle = '#000';
   ctx.fillStyle = '#000';
-  ctx.lineWidth = Math.max(1, 0.3 * PT_MM * px);
-  const baseFont = `${state.tickFont * PT_MM * px}px ${state.fontFamily}`;
+  ctx.lineWidth = Math.max(1, TICK_STROKE_MM * px);
+  ctx.font = `${state.tickFont * PT_MM * px}px ${state.fontFamily}`;
   ctx.textBaseline = 'alphabetic';
-
-  for (const tick of ticks) {
-    const p = alongPosition(L, tick, along);
-    const label = String(tick.value);
-    const ink = tickInk(label);
-    const asc = ink.asc * px, desc = ink.desc * px;
-    const middle = (asc - desc) / 2;
-    if (L.side === 'right') {
-      const x0 = barX + (state.tickDir === 'out' ? L.barW*px : L.barW*px - L.tickLen*px);
-      const x1 = barX + (state.tickDir === 'out' ? L.barW*px + L.tickLen*px : L.barW*px);
-      ctx.beginPath(); ctx.moveTo(x0, barY + p); ctx.lineTo(x1, barY + p); ctx.stroke();
-      ctx.font = baseFont;
-      ctx.textAlign = 'left';
-      ctx.fillText(label, x1 + L.labelGap*px, barY + p + middle);
-    } else if (L.side === 'left') {
-      const x0 = barX + (state.tickDir === 'out' ? -L.tickLen*px : 0);
-      const x1 = barX + (state.tickDir === 'out' ? 0 : L.tickLen*px);
-      ctx.beginPath(); ctx.moveTo(x0, barY + p); ctx.lineTo(x1, barY + p); ctx.stroke();
-      ctx.font = baseFont;
-      ctx.textAlign = 'right';
-      // The labels sit beyond the tick end, not against the bar edge.
-      ctx.fillText(label, barX - (state.tickDir === 'out' ? L.tickLen*px : 0) - L.labelGap*px, barY + p + middle);
-    } else if (L.side === 'top') {
-      const y0 = barY + (state.tickDir === 'out' ? -L.tickLen*px : 0);
-      const y1 = barY + (state.tickDir === 'out' ? 0 : L.tickLen*px);
-      ctx.beginPath(); ctx.moveTo(barX + p, y0); ctx.lineTo(barX + p, y1); ctx.stroke();
-      ctx.font = baseFont;
-      ctx.textAlign = 'center';
-      ctx.fillText(label, barX + p, y0 - L.labelGap*px - desc);
-    } else {
-      const y0 = barY + L.barL*px + (state.tickDir === 'out' ? 0 : -L.tickLen*px);
-      const y1 = barY + L.barL*px + (state.tickDir === 'out' ? L.tickLen*px : 0);
-      ctx.beginPath(); ctx.moveTo(barX + p, y0); ctx.lineTo(barX + p, y1); ctx.stroke();
-      ctx.font = baseFont;
-      ctx.textAlign = 'center';
-      ctx.fillText(label, barX + p, y1 + L.labelGap*px + asc);
-    }
+  for (const tick of tickGeometry(L)) {
+    ctx.beginPath();
+    ctx.moveTo(tick.line.x0 * px, tick.line.y0 * px);
+    ctx.lineTo(tick.line.x1 * px, tick.line.y1 * px);
+    ctx.stroke();
+    ctx.textAlign = tick.align === 'start' ? 'left' : tick.align === 'end' ? 'right' : 'center';
+    ctx.fillText(tick.text, tick.anchorX * px, tick.anchorY * px);
   }
 }
 
@@ -845,27 +877,28 @@ function drawTitle(ctx, L, px) {
   const x = (L.originX + L.titleAcross) * px;
   const y = (L.originY + L.titleAlong) * px;
   const total = richWidth(spans, ctx, base);
+  const baselineShift = titleTextMetrics().middle * px;
   let cursor;
   if (L.titleVertical) {
     cursor = y + total/2;
     ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
+    ctx.textBaseline = 'alphabetic';
     for (const span of spans) {
       ctx.font = spanStyle(span, base);
       ctx.save();
       ctx.translate(x, cursor);
       ctx.rotate(-Math.PI/2);
-      ctx.fillText(span.text, 0, 0);
+      ctx.fillText(span.text, 0, baselineShift);
       ctx.restore();
       cursor -= measureSpan(span, ctx, base);
     }
   } else {
     cursor = x - total/2;
     ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
+    ctx.textBaseline = 'alphabetic';
     for (const span of spans) {
       ctx.font = spanStyle(span, base);
-      ctx.fillText(span.text, cursor, y);
+      ctx.fillText(span.text, cursor, y + baselineShift);
       cursor += measureSpan(span, ctx, base);
     }
   }
@@ -958,38 +991,12 @@ function svgBarParts(L) {
     ? `<linearGradient id="bar" x1="0" y1="${L.originY}" x2="0" y2="${L.originY + L.barL}" gradientUnits="userSpaceOnUse">${stopMarkup}</linearGradient>`
     : `<linearGradient id="bar" x1="${L.originX}" y1="0" x2="${L.originX + L.barW}" y2="0" gradientUnits="userSpaceOnUse">${stopMarkup}</linearGradient>`;
   parts.push(`<defs>${gradient}</defs>`);
-  parts.push(`<rect x="${L.originX}" y="${L.originY}" width="${L.barW}" height="${L.barL}" fill="url(#bar)" stroke="#000" stroke-width="0.4"/>`);
+  parts.push(`<rect x="${L.originX}" y="${L.originY}" width="${L.barW}" height="${L.barL}" fill="url(#bar)" stroke="#000" stroke-width="${BAR_STROKE_MM}"/>`);
 
-  const ticks = tickPositions(L);
-  const along = alongSpanMm(L);
-  for (const tick of ticks) {
-    const p = alongPosition(L, tick, along);
-    const label = String(tick.value);
-    const ink = tickInk(label);
-    const mid = (ink.asc - ink.desc) / 2;
-    let line = '', text = '';
-    if (L.side === 'right') {
-      const x0 = L.originX + (state.tickDir === 'out' ? L.barW : L.barW - L.tickLen);
-      const x1 = L.originX + (state.tickDir === 'out' ? L.barW + L.tickLen : L.barW);
-      line = `M${x0} ${L.originY+p} L${x1} ${L.originY+p}`;
-      text = `<text x="${x1 + L.labelGap}" y="${L.originY+p+mid}" font-size="${state.tickFont*PT_MM}" font-family="${state.fontFamily}" text-anchor="start">${svgEscape(label)}</text>`;
-    } else if (L.side === 'left') {
-      const x0 = L.originX + (state.tickDir === 'out' ? -L.tickLen : 0);
-      const x1 = L.originX + (state.tickDir === 'out' ? 0 : L.tickLen);
-      line = `M${x0} ${L.originY+p} L${x1} ${L.originY+p}`;
-      text = `<text x="${L.originX - (state.tickDir === 'out' ? L.tickLen : 0) - L.labelGap}" y="${L.originY+p+mid}" font-size="${state.tickFont*PT_MM}" font-family="${state.fontFamily}" text-anchor="end">${svgEscape(label)}</text>`;
-    } else if (L.side === 'top') {
-      const y0 = L.originY + (state.tickDir === 'out' ? -L.tickLen : 0);
-      const y1 = L.originY + (state.tickDir === 'out' ? 0 : L.tickLen);
-      line = `M${L.originX+p} ${y0} L${L.originX+p} ${y1}`;
-      text = `<text x="${L.originX+p}" y="${y0 - L.labelGap - ink.desc}" font-size="${state.tickFont*PT_MM}" font-family="${state.fontFamily}" text-anchor="middle">${svgEscape(label)}</text>`;
-    } else {
-      const y0 = L.originY + L.barL + (state.tickDir === 'out' ? 0 : -L.tickLen);
-      const y1 = L.originY + L.barL + (state.tickDir === 'out' ? L.tickLen : 0);
-      line = `M${L.originX+p} ${y0} L${L.originX+p} ${y1}`;
-      text = `<text x="${L.originX+p}" y="${y1 + L.labelGap + ink.asc}" font-size="${state.tickFont*PT_MM}" font-family="${state.fontFamily}" text-anchor="middle">${svgEscape(label)}</text>`;
-    }
-    parts.push(`<path d="${line}" stroke="#000" stroke-width="0.3" fill="none"/>`);
+  for (const tick of tickGeometry(L)) {
+    const line = `M${tick.line.x0} ${tick.line.y0} L${tick.line.x1} ${tick.line.y1}`;
+    const text = `<text x="${tick.anchorX}" y="${tick.anchorY}" font-size="${state.tickFont*PT_MM}" font-family="${state.fontFamily}" text-anchor="${tick.align}">${svgEscape(tick.text)}</text>`;
+    parts.push(`<path d="${line}" stroke="#000" stroke-width="${TICK_STROKE_MM}" fill="none"/>`);
     parts.push(text);
   }
 
@@ -1007,11 +1014,12 @@ function svgBarParts(L) {
     }).join('');
     const x = L.originX + L.titleAcross;
     const y = L.originY + L.titleAlong;
+    const titleY = L.titleVertical ? y : y + titleTextMetrics().middle;
     const transform = L.titleVertical
-      ? `transform="translate(${x} ${y}) rotate(-90)"`
-      : `transform="translate(${x} ${y})"`;
-    // Both orientations are centred on the anchor, as in the canvas preview.
-    parts.push(`<text ${transform} font-size="${state.titleFont*PT_MM}" font-family="${state.fontFamily}" fill="#000" text-anchor="middle" dominant-baseline="middle">${tspans}</text>`);
+      ? `transform="translate(${x} ${titleY}) rotate(-90)"`
+      : `transform="translate(${x} ${titleY})"`;
+    // Centre the title using its explicit alphabetic baseline in both exports.
+    parts.push(`<text ${transform} font-size="${state.titleFont*PT_MM}" font-family="${state.fontFamily}" fill="#000" text-anchor="middle">${tspans}</text>`);
   }
   return parts;
 }

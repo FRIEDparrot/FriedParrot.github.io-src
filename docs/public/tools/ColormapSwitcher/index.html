@@ -200,6 +200,17 @@
   .color-well input[type=color] {
     position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
   }
+  .single-color-row { display: flex; gap: 10px; align-items: center; }
+  .palette { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .palette button {
+    width: 22px; height: 22px; padding: 0; border-radius: 4px;
+    border: 1px solid rgba(0, 0, 0, .28); cursor: pointer;
+  }
+  .palette button:hover { transform: scale(1.12); }
+  .palette button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .palette button[aria-pressed="true"] {
+    outline: 2px solid var(--accent); outline-offset: 1px;
+  }
 </style>
 </head>
 <body>
@@ -353,14 +364,21 @@
         <div id="targetSingleField" hidden>
           <div class="field">
             <label data-i18n="singleColor">Single color</label>
-            <div style="display:flex; gap:10px; align-items:center;">
+            <div class="single-color-row">
               <div class="color-well" id="singleColorWell" style="background:#1f6feb;">
                 <input type="color" id="singleColor" value="#1f6feb">
               </div>
               <input type="text" id="singleColorHex" value="#1f6feb" style="width:100px;">
             </div>
-            <div class="hint" data-i18n="singleColorHint">Colors become shades between black and the selected color as their position in the original colormap increases.</div>
+            <div class="palette" id="singlePalette" role="group"
+                 aria-label="Palette" data-i18n-aria="paletteLabel"></div>
+            <div class="hint" data-i18n="singleColorHint">Every color that matches the original colormap becomes this flat color. Colors outside the sampled colormap (background, text, axes) are kept.</div>
           </div>
+        </div>
+        <div class="field">
+          <label for="matchTolerance" data-i18n="matchTolerance">Color match tolerance</label>
+          <input type="number" id="matchTolerance" value="28" min="0" max="255" step="1">
+          <div class="hint" data-i18n="matchToleranceHint">Pixels farther than this from every sampled colormap color are kept unchanged. Raise it to include anti-aliased or compressed colors.</div>
         </div>
         <div class="row">
           <div class="field">
@@ -551,9 +569,19 @@ const I18N = {
   typeSingle: { en: 'Single Color', zh: '单一颜色' },
   targetColormap: { en: 'Target Colormap', zh: '目标颜色映射' },
   singleColor: { en: 'Single color', zh: '单一颜色' },
+  paletteLabel: { en: 'Palette', zh: '预设颜色' },
   singleColorHint: {
-    en: 'Colors become shades between black and the selected color as their position in the original colormap increases.',
-    zh: '随着在原始颜色映射中的位置增大，颜色从黑色渐变到所选颜色。'
+    en: 'Every color that matches the original colormap becomes this flat color. Colors outside the sampled colormap (background, text, axes) are kept.',
+    zh: '所有匹配原始颜色映射的颜色都会替换为该纯色。采样颜色映射之外的颜色（背景、文字、坐标轴）保持不变。'
+  },
+  matchTolerance: { en: 'Color match tolerance', zh: '颜色匹配容差' },
+  matchToleranceHint: {
+    en: 'Pixels farther than this from every sampled colormap color are kept unchanged. Raise it to include anti-aliased or compressed colors.',
+    zh: '与所有采样颜色映射颜色都相差超过该值的像素保持不变。调大它可以包含抗锯齿或压缩产生的颜色。'
+  },
+  keptOutside: {
+    en: '{n} pixels outside the colormap were kept.',
+    zh: '已保留 {n} 个颜色映射之外的像素。'
   },
   targetMin: { en: 'Target min', zh: '目标最小值' },
   targetMax: { en: 'Target max', zh: '目标最大值' },
@@ -808,7 +836,10 @@ function applyLang(lang) {
   fillTargetSources();
   fillPresetColormaps();
   fillTargetColormaps();
-  if (state.processed && state.resultImageData) displayResult(state.resultImageData);
+  if (state.processed && state.resultImageData) {
+    if ($('resultCanvas').hidden) renderChecks();
+    else displayResult(state.resultImageData);
+  }
   if (!$('canvasContainer').hidden) redrawOverlay();
 }
 
@@ -885,6 +916,7 @@ const state = {
 /* ---------- image handling ------------------------------------------ */
 const imageCanvas = $('imageCanvas');
 const overlayCanvas = $('overlayCanvas');
+const resultCanvas = $('resultCanvas');
 const imageCtx = imageCanvas.getContext('2d', { willReadFrequently: true });
 const overlayCtx = overlayCanvas.getContext('2d');
 let scale = 1;
@@ -1143,12 +1175,25 @@ function updateRegionUI() {
   $('undoRegionBtn').disabled = count === 0;
   $('clearRegionsBtn').disabled = count === 0;
 }
+/* The preview shows either the editable image (canvasContainer) or the
+   processed result (resultCanvas). Region drawing needs the editor, so every
+   action that leads into a region drag switches back to it. */
+function showEditor() {
+  if ($('resultCanvas').hidden) return;
+  $('resultCanvas').hidden = true;
+  $('canvasContainer').hidden = false;
+  redrawOverlay();
+  updateStageHint();
+}
+
 function setPointerMode(mode) {
   state.pointerMode = mode;
   for (const button of $('pointerMode').querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.value === mode));
   }
-  if (mode === 'region') $('regionEnabled').checked = true;
+  // Only the first drawn rectangle turns region-only mapping on (see
+  // beginDrag); choosing a mode alone must not exclude unselected pixels.
+  if (mode === 'region') showEditor();
   updateStageHint();
   updateRegionUI();
 }
@@ -1169,23 +1214,18 @@ function getImagePoint(event) {
   };
 }
 
-imageCanvas.addEventListener('pointerdown', event => {
-  if (event.button !== 0 || !state.imageData) return;
-  if (state.pointerMode === 'extract' && state.extractMode !== 'line') return;
+function beginDrag(point) {
   drawing = true;
-  drawStart = getImagePoint(event);
+  drawStart = point;
   if (state.pointerMode === 'region') {
     $('regionEnabled').checked = true;
-    regionDraft = { x0: drawStart.x, y0: drawStart.y, x1: drawStart.x, y1: drawStart.y };
+    regionDraft = { x0: point.x, y0: point.y, x1: point.x, y1: point.y };
   }
-  imageCanvas.setPointerCapture(event.pointerId);
-  event.preventDefault();
-});
-
-imageCanvas.addEventListener('pointermove', event => {
+}
+function moveDrag(point) {
   if (!drawing || !drawStart) return;
-  const point = getImagePoint(event);
   if (state.pointerMode === 'region') {
+    if (!regionDraft) return;
     regionDraft.x1 = point.x;
     regionDraft.y1 = point.y;
   } else {
@@ -1193,12 +1233,10 @@ imageCanvas.addEventListener('pointermove', event => {
     state.lineEnd = point;
   }
   redrawOverlay();
-});
-
-imageCanvas.addEventListener('pointerup', event => {
+}
+function endDrag(point) {
   if (!drawing) return;
   drawing = false;
-  const point = getImagePoint(event);
   if (state.pointerMode === 'region') {
     const x0 = Math.min(drawStart.x, point.x), x1 = Math.max(drawStart.x, point.x);
     const y0 = Math.min(drawStart.y, point.y), y1 = Math.max(drawStart.y, point.y);
@@ -1222,8 +1260,26 @@ imageCanvas.addEventListener('pointerup', event => {
     extractColormapFromLine();
   }
   drawStart = null;
-  imageCanvas.releasePointerCapture(event.pointerId);
   redrawOverlay();
+}
+
+imageCanvas.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || !state.imageData) return;
+  if (state.pointerMode === 'extract' && state.extractMode !== 'line') return;
+  beginDrag(getImagePoint(event));
+  imageCanvas.setPointerCapture(event.pointerId);
+  event.preventDefault();
+});
+
+imageCanvas.addEventListener('pointermove', event => {
+  if (!drawing || !drawStart) return;
+  moveDrag(getImagePoint(event));
+});
+
+imageCanvas.addEventListener('pointerup', event => {
+  if (!drawing) return;
+  endDrag(getImagePoint(event));
+  if (imageCanvas.hasPointerCapture(event.pointerId)) imageCanvas.releasePointerCapture(event.pointerId);
 });
 
 imageCanvas.addEventListener('pointercancel', () => {
@@ -1231,6 +1287,44 @@ imageCanvas.addEventListener('pointercancel', () => {
   drawStart = null;
   regionDraft = null;
   redrawOverlay();
+});
+
+/* Dragging on the processed result while "Add Region" is active switches back
+   to the editor and keeps the gesture, so region selection works even though
+   the result view is showing. The gesture is tracked on window because the
+   result canvas is hidden the moment the editor appears. */
+function resultToImagePoint(event) {
+  const rect = resultCanvas.getBoundingClientRect();
+  const cx = (event.clientX - rect.left) / rect.width * resultCanvas.width;
+  const cy = (event.clientY - rect.top) / rect.height * resultCanvas.height;
+  const w = imageCanvas.width, h = imageCanvas.height;
+  // In comparison mode the right half shows the same picture, offset by
+  // (w + gap). Pull points from it back onto the left half.
+  const rightStart = resultCanvas.width - w;
+  const px = resultCanvas.width > w && cx >= rightStart ? cx - rightStart : cx;
+  return {
+    x: Math.max(0, Math.min(w - 1, Math.round(px))),
+    y: Math.max(0, Math.min(h - 1, Math.round(cy)))
+  };
+}
+
+resultCanvas.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || !state.imageData || state.pointerMode !== 'region') return;
+  const start = resultToImagePoint(event);
+  showEditor();
+  beginDrag(start);
+  redrawOverlay();
+  const move = moveEvent => moveDrag(getImagePoint(moveEvent));
+  const up = upEvent => {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', up);
+    endDrag(getImagePoint(upEvent));
+  };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
+  event.preventDefault();
 });
 
 function redrawOverlay() {
@@ -1628,6 +1722,13 @@ function processImage() {
   const targetRange = state.targetVmax - state.targetVmin;
   const syncRanges = $('syncRanges').checked;
   const identity = state.targetType === 'colormap' && state.targetColormap === state.originalCmapName && syncRanges;
+  // A pixel only counts as "from the colormap" when it is within this
+  // per-channel distance of a sampled color. Everything else (background,
+  // text, axes, annotations) is left untouched in both target modes.
+  const tolerance = Math.max(0, Math.min(255, parseInt($('matchTolerance').value, 10) || 0));
+  const tolerance2 = 3 * tolerance * tolerance;
+  const origRGB = state.originalColormap;
+  let keptOutside = 0;
 
   // Parse single color
   let singleR = 0, singleG = 0, singleB = 0;
@@ -1672,17 +1773,24 @@ function processImage() {
         continue;
       }
 
-      // Find position in original colormap
+      // Find position in original colormap, and keep pixels that are not
+      // colormap colors at all.
       const origIdx = nearestIndex(r, g, b);
+      const sample = origIdx * 3;
+      const dr = r - origRGB[sample];
+      const dg = g - origRGB[sample + 1];
+      const db = b - origRGB[sample + 2];
+      if (dr*dr + dg*dg + db*db > tolerance2) {
+        dst[idx] = r; dst[idx+1] = g; dst[idx+2] = b; dst[idx+3] = a;
+        keptOutside++;
+        continue;
+      }
       const position = origIdx / (SAMPLES - 1);  // 0..1 position in original colormap
 
       let outR, outG, outB;
       if (state.targetType === 'single') {
-        // A single-color ramp runs from black to the chosen hue. Use the
-        // colormap position, not luminance, so hues such as blue remain blue.
-        outR = Math.round(singleR * position);
-        outG = Math.round(singleG * position);
-        outB = Math.round(singleB * position);
+        // Flat replacement: every colormap color becomes the chosen color.
+        outR = singleR; outG = singleG; outB = singleB;
       } else {
         // Map to target colormap
         // If ranges are synced, use the same position; otherwise scale it.
@@ -1717,7 +1825,8 @@ function processImage() {
       : { key: 'mappedCmap', vars: { name: state.targetColormap } },
     regionOnly
       ? { key: 'regionsApplied', vars: { n: state.regions.length } }
-      : { key: 'wholeImageMapped' }
+      : { key: 'wholeImageMapped' },
+    keptOutside ? { key: 'keptOutside', vars: { n: keptOutside } } : null
   );
 }
 
@@ -1754,7 +1863,13 @@ function displayResult(imageData) {
   $('stageHint').textContent = showComparison
     ? t('comparisonHint')
     : t('noComparisonHint');
+  renderChecks();
+}
 
+/* Summary line under the preview; also refreshed on a language switch while
+   the editor (rather than the result) is on screen. */
+function renderChecks() {
+  if (!sourceImageData) return;
   $('checks').innerHTML = [
     `${t('checksOriginal')} <b>${sourceImageData.width} × ${sourceImageData.height} px</b>`,
     `${t('checksMode')} <b>${state.extractMode === 'line' ? t('checksModeLine') : t('checksModePreset')}</b>`,
@@ -1876,26 +1991,59 @@ $('targetSearch').addEventListener('input', () => {
   fillTargetColormaps();
 });
 
-$('singleColor').addEventListener('input', () => {
-  state.singleColor = $('singleColor').value;
-  $('singleColorWell').style.background = state.singleColor;
-  $('singleColorHex').value = state.singleColor;
-});
+$('singleColor').addEventListener('input', () => syncSingleColor($('singleColor').value));
 $('singleColorHex').addEventListener('input', () => {
-  let hex = $('singleColorHex').value;
+  let hex = $('singleColorHex').value.trim();
   if (!hex.startsWith('#')) hex = '#' + hex;
-  if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
-    state.singleColor = hex;
-    $('singleColorWell').style.background = hex;
-    $('singleColor').value = hex;
+  if (/^#[0-9a-fA-F]{6}$/.test(hex)) syncSingleColor(hex);
+});
+
+/* ---------- single-color palette ------------------------------------- *
+ * Neutrals plus common scientific-figure accents, so a flat replacement
+ * colour is one click away instead of typing a hex value.                */
+const SINGLE_PALETTE = [
+  '#000000', '#ffffff', '#4a4a4a', '#9e9e9e',
+  '#1f6feb', '#2cdfff', '#00b894', '#2ecc71',
+  '#f9c74f', '#f8961e', '#e63946', '#d63384',
+  '#7b2cbf', '#14213d', '#8b5e34', '#1b4332'
+];
+function syncSingleColor(color) {
+  state.singleColor = color;
+  $('singleColor').value = color;
+  $('singleColorHex').value = color;
+  $('singleColorWell').style.background = color;
+  for (const button of $('singlePalette').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.color.toLowerCase() === color.toLowerCase()));
   }
+}
+function renderPalette() {
+  const host = $('singlePalette');
+  host.innerHTML = '';
+  for (const color of SINGLE_PALETTE) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.color = color;
+    button.style.background = color;
+    button.title = color;
+    button.setAttribute('aria-label', color);
+    host.appendChild(button);
+  }
+  syncSingleColor(state.singleColor);
+}
+$('singlePalette').addEventListener('click', event => {
+  const button = event.target.closest('button[data-color]');
+  if (button) syncSingleColor(button.dataset.color);
 });
 
 $('pointerMode').addEventListener('click', event => {
   const button = event.target.closest('button');
   if (button) setPointerMode(button.dataset.value);
 });
-$('regionEnabled').addEventListener('change', updateRegionUI);
+$('regionEnabled').addEventListener('change', () => {
+  updateRegionUI();
+  // Selecting regions requires the editable image, so leave the result view.
+  if ($('regionEnabled').checked) showEditor();
+});
 $('selectAllBtn').addEventListener('click', () => {
   if (!state.imageData) {
     setStatus({ key: 'loadBeforeRegions' });
@@ -1922,8 +2070,6 @@ $('clearRegionsBtn').addEventListener('click', () => {
 });
 $('editImageBtn').addEventListener('click', () => {
   if (!state.imageData) return;
-  $('resultCanvas').hidden = true;
-  $('canvasContainer').hidden = false;
   setPointerMode('region');
   redrawOverlay();
   setStatus({ key: 'editing' });
@@ -2022,6 +2168,7 @@ function init() {
   applyLang(currentLang);
   updatePresetSwatch();
   updateTargetSwatch();
+  renderPalette();
 }
 fetch('colormaps.json')
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })

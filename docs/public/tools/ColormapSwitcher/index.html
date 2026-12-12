@@ -107,7 +107,9 @@
     min-height: 420px; display: flex; align-items: center; justify-content: center;
     overflow: auto; padding: 16px; position: relative;
   }
-  .preview canvas { display: block; position: relative; }
+  .preview canvas { display: block; position: relative; max-width: 100%; height: auto; }
+  #imageCanvas { cursor: crosshair; touch-action: none; }
+  #overlayCanvas { position: absolute; top: 0; left: 0; pointer-events: none; }
   .preview .hint-overlay {
     position: absolute; top: 8px; left: 8px; right: 8px;
     font-size: 11.5px; color: var(--muted); pointer-events: none;
@@ -164,7 +166,7 @@
   .image-canvas-container {
     position: relative; display: inline-block; margin-top: 8px;
   }
-  #imageCanvas { cursor: crosshair; }
+  #imageCanvas { cursor: crosshair; touch-action: none; }
   #overlayCanvas { position: absolute; top: 0; left: 0; pointer-events: none; }
   .extracted-preview {
     display: flex; align-items: center; gap: 10px; margin-top: 8px;
@@ -269,6 +271,33 @@
       </div>
     </details>
 
+    <details class="panel" id="panelRegions">
+      <summary>Selection Regions</summary>
+      <div class="panel-body">
+        <div class="field">
+          <label class="inline">
+            <input type="checkbox" id="regionEnabled">
+            Map only selected regions
+          </label>
+          <div class="hint">Drag on the image to add a rectangle. Repeat to add more; overlapping rectangles count once. Unselected pixels keep their original colors.</div>
+        </div>
+        <div class="field">
+          <label>Image drag action</label>
+          <div class="seg" id="pointerMode">
+            <button type="button" data-value="extract" aria-pressed="true">Extract Line</button>
+            <button type="button" data-value="region" aria-pressed="false">Add Region</button>
+          </div>
+          <div class="hint" id="pointerModeHint">Line mode extracts the original colormap. Switch to Add Region to select where the mapping applies.</div>
+        </div>
+        <div class="buttons">
+          <button class="act" id="selectAllBtn" type="button">Select All</button>
+          <button class="act" id="undoRegionBtn" type="button" disabled>Undo Region</button>
+          <button class="act" id="clearRegionsBtn" type="button" disabled>Clear Regions</button>
+        </div>
+        <div class="hint" id="regionInfo">No rectangles. Whole-image mapping is used unless region-only mapping is enabled.</div>
+      </div>
+    </details>
+
     <details class="panel" id="panelTarget">
       <summary>Target Mapping</summary>
       <div class="panel-body">
@@ -310,7 +339,7 @@
               </div>
               <input type="text" id="singleColorHex" value="#1f6feb" style="width:100px;">
             </div>
-            <div class="hint">All pixels will be mapped to this color, preserving luminance.</div>
+            <div class="hint">Colors become shades between black and the selected color as their position in the original colormap increases.</div>
           </div>
         </div>
         <div class="row">
@@ -339,13 +368,14 @@
       <summary>Output</summary>
       <div class="panel-body">
         <div class="field">
-          <label for="outputDPI">Export DPI</label>
-          <select id="outputDPI">
-            <option value="72">72</option>
-            <option value="150">150</option>
-            <option value="300" selected>300</option>
-            <option value="600">600</option>
+          <label for="outputScale">Export scale</label>
+          <select id="outputScale">
+            <option value="1" selected>Original resolution (1×)</option>
+            <option value="2">2×</option>
+            <option value="3">3×</option>
+            <option value="4">4×</option>
           </select>
+          <div class="hint">Exports processed pixels at the source image's original size, even when the preview is scaled down. Larger scales interpolate the result.</div>
         </div>
         <div class="field">
           <label for="outputFormat">Format</label>
@@ -367,6 +397,7 @@
     <div class="export">
       <div class="buttons">
         <button class="act primary" id="processBtn">Process Image</button>
+        <button class="act" id="editImageBtn" disabled>Edit Image / Regions</button>
         <button class="act" id="downloadBtn" disabled>Download Result</button>
         <button class="act" id="resetBtn">Reset</button>
       </div>
@@ -390,8 +421,6 @@
 
 <script>
 "use strict";
-<script>
-"use strict";
 
 /* ------------------------------------------------------------------ *
  * Colormap Switcher
@@ -401,6 +430,7 @@
  * ------------------------------------------------------------------ */
 
 const SAMPLES = 256;
+const COMPARE_GAP = 8;   // px between the two halves of the comparison view
 const $ = id => document.getElementById(id);
 
 /* ---------- theme --------------------------------------------------- */
@@ -471,6 +501,8 @@ const state = {
   imageData: null,               // ImageData from canvas
   lineStart: null,               // {x, y} in image pixels
   lineEnd: null,
+  pointerMode: 'extract',        // image drag: 'extract' | 'region'
+  regions: [],                   // Rectangles in normalized full-image coordinates
   originalColormap: null,        // Uint8Array of RGB samples
   originalCmapName: null,        // name when extraction is 'preset'
   originalVmin: 0,
@@ -497,19 +529,30 @@ const imageCtx = imageCanvas.getContext('2d', { willReadFrequently: true });
 const overlayCtx = overlayCanvas.getContext('2d');
 let scale = 1;
 
+let sourceImageData = null;  // Full-resolution source for processing/export.
+
 function loadImageFromSource(source) {
   const img = new Image();
   img.onload = () => {
     state.image = img;
     state.lineStart = null;
     state.lineEnd = null;
+    state.regions = [];
+    regionDraft = null;
+    $('regionEnabled').checked = false;
+    updateRegionUI();
     state.originalColormap = null;
+    state.originalCmapName = null;
     state.processed = false;
     state.resultImageData = null;
+    state.targetOverridden = false;
+    sourceImageData = null;
     displayImage();
     $('downloadBtn').disabled = true;
+  $('editImageBtn').disabled = true;
     $('status').textContent = `Loaded ${img.width} × ${img.height} px. Draw a line to extract the colormap.`;
   };
+  img.onerror = () => { $('status').textContent = 'The image could not be loaded.'; };
   img.src = source;
 }
 
@@ -527,14 +570,17 @@ function exampleColormapStrip(name, width, height) {
   const canvas = document.createElement('canvas');
   canvas.width = width; canvas.height = height;
   const ctx = canvas.getContext('2d');
-  const grad = ctx.createLinearGradient(0, 0, width, 0);
-  for (let i = 0; i < 64; i++) {
-    const t = i / 63;
-    const idx = Math.round(t * (rgb.length / 3 - 1)) * 3;
-    grad.addColorStop(t, `rgb(${rgb[idx]},${rgb[idx+1]},${rgb[idx+2]})`);
+  // Pixel-exact strips are better test fixtures than a CanvasGradient:
+  // antialiasing at stop boundaries would make an identity remap change RGB.
+  const img = ctx.createImageData(width, height);
+  for (let x = 0; x < width; x++) {
+    const idx = Math.round(x / (width - 1) * (rgb.length / 3 - 1)) * 3;
+    for (let y = 0; y < height; y++) {
+      const p = (y * width + x) * 4;
+      img.data[p] = rgb[idx]; img.data[p+1] = rgb[idx+1]; img.data[p+2] = rgb[idx+2]; img.data[p+3] = 255;
+    }
   }
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, width, height);
+  ctx.putImageData(img, 0, 0);
   return canvas.toDataURL('image/png');
 }
 function exampleGradient2D(name, width, height) {
@@ -576,6 +622,18 @@ function displayImage() {
   const w = Math.round(state.image.width * scale);
   const h = Math.round(state.image.height * scale);
 
+  // Line points live in preview pixels, so rescale them when the preview size
+  // changes (window resize) to keep the overlay and any re-extraction on the
+  // same image positions.
+  if (state.imageData && (state.imageData.width !== w || state.imageData.height !== h)) {
+    const sx = w / state.imageData.width, sy = h / state.imageData.height;
+    for (const point of [state.lineStart, state.lineEnd]) {
+      if (!point) continue;
+      point.x = Math.round(point.x * sx);
+      point.y = Math.round(point.y * sy);
+    }
+  }
+
   imageCanvas.width = w; imageCanvas.height = h;
   overlayCanvas.width = w; overlayCanvas.height = h;
   overlayCanvas.style.width = w + 'px';
@@ -583,51 +641,152 @@ function displayImage() {
 
   imageCtx.drawImage(state.image, 0, 0, w, h);
   state.imageData = imageCtx.getImageData(0, 0, w, h);
+  // Decode the source once at its natural resolution. The smaller image is
+  // only used for preview and drawing; remapping and export never lose pixels.
+  if (!sourceImageData || sourceImageData.width !== state.image.naturalWidth ||
+      sourceImageData.height !== state.image.naturalHeight) {
+    const sourceCanvas = document.createElement('canvas');
+    sourceCanvas.width = state.image.naturalWidth;
+    sourceCanvas.height = state.image.naturalHeight;
+    const sourceCtx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+    sourceCtx.drawImage(state.image, 0, 0);
+    sourceImageData = sourceCtx.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height);
+  }
 
   container.hidden = false;
   $('resultCanvas').hidden = true;
   $('hintOverlay').hidden = true;
-  $('stageHint').textContent = 'Draw a straight line on the image to extract the colormap.';
+  updateStageHint();
   redrawOverlay();
 }
 
-/* ---------- line drawing -------------------------------------------- */
+/* ---------- line drawing and region selection ----------------------- */
 let drawing = false;
 let drawStart = null;
+let regionDraft = null;
+
+function updateRegionUI() {
+  const count = state.regions.length;
+  $('regionInfo').textContent = count
+    ? `${count} rectangle${count === 1 ? '' : 's'} selected. ${$('regionEnabled').checked ? 'Only these regions will change.' : 'Enable region-only mapping to exclude the rest.'}`
+    : 'No rectangles. Whole-image mapping is used unless region-only mapping is enabled.';
+  $('undoRegionBtn').disabled = count === 0;
+  $('clearRegionsBtn').disabled = count === 0;
+}
+function setPointerMode(mode) {
+  state.pointerMode = mode;
+  for (const button of $('pointerMode').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.value === mode));
+  }
+  if (mode === 'region') $('regionEnabled').checked = true;
+  updateStageHint();
+  updateRegionUI();
+}
+function updateStageHint() {
+  if (!state.imageData) return;
+  $('stageHint').textContent = state.pointerMode === 'region'
+    ? 'Drag to add a rectangle. Add as many as you need; unselected pixels remain unchanged.'
+    : 'Drag a line across the colorbar to extract its original colormap. To map only part of the image, switch to Add Region in Selection Regions.';
+}
 
 function getImagePoint(event) {
   const rect = imageCanvas.getBoundingClientRect();
   const x = (event.clientX - rect.left) / rect.width * imageCanvas.width;
   const y = (event.clientY - rect.top) / rect.height * imageCanvas.height;
-  return { x: Math.round(x), y: Math.round(y) };
+  return {
+    x: Math.max(0, Math.min(imageCanvas.width - 1, Math.round(x))),
+    y: Math.max(0, Math.min(imageCanvas.height - 1, Math.round(y)))
+  };
 }
 
 imageCanvas.addEventListener('pointerdown', event => {
-  if (event.button !== 0 || state.extractMode !== 'line' || !state.imageData) return;
+  if (event.button !== 0 || !state.imageData) return;
+  if (state.pointerMode === 'extract' && state.extractMode !== 'line') return;
   drawing = true;
   drawStart = getImagePoint(event);
+  if (state.pointerMode === 'region') {
+    $('regionEnabled').checked = true;
+    regionDraft = { x0: drawStart.x, y0: drawStart.y, x1: drawStart.x, y1: drawStart.y };
+  }
   imageCanvas.setPointerCapture(event.pointerId);
+  event.preventDefault();
 });
 
 imageCanvas.addEventListener('pointermove', event => {
   if (!drawing || !drawStart) return;
-  state.lineStart = drawStart;
-  state.lineEnd = getImagePoint(event);
+  const point = getImagePoint(event);
+  if (state.pointerMode === 'region') {
+    regionDraft.x1 = point.x;
+    regionDraft.y1 = point.y;
+  } else {
+    state.lineStart = drawStart;
+    state.lineEnd = point;
+  }
   redrawOverlay();
 });
 
 imageCanvas.addEventListener('pointerup', event => {
   if (!drawing) return;
   drawing = false;
-  state.lineStart = drawStart;
-  state.lineEnd = getImagePoint(event);
+  const point = getImagePoint(event);
+  if (state.pointerMode === 'region') {
+    const x0 = Math.min(drawStart.x, point.x), x1 = Math.max(drawStart.x, point.x);
+    const y0 = Math.min(drawStart.y, point.y), y1 = Math.max(drawStart.y, point.y);
+    if (x1 - x0 >= 2 && y1 - y0 >= 2) {
+      // Normalized bounds survive preview resizing and map exactly back to
+      // source pixels. Use half-open ends to avoid processing edge pixels twice.
+      state.regions.push({
+        x0: x0 / state.imageData.width, y0: y0 / state.imageData.height,
+        x1: (x1 + 1) / state.imageData.width, y1: (y1 + 1) / state.imageData.height
+      });
+      $('regionEnabled').checked = true;
+      $('status').textContent = `Added region ${state.regions.length}. Unselected pixels will remain unchanged.`;
+    } else {
+      $('status').textContent = 'Drag a larger rectangle to add a region.';
+    }
+    regionDraft = null;
+    updateRegionUI();
+  } else {
+    state.lineStart = drawStart;
+    state.lineEnd = point;
+    extractColormapFromLine();
+  }
+  drawStart = null;
   imageCanvas.releasePointerCapture(event.pointerId);
-  extractColormapFromLine();
+  redrawOverlay();
+});
+
+imageCanvas.addEventListener('pointercancel', () => {
+  drawing = false;
+  drawStart = null;
+  regionDraft = null;
   redrawOverlay();
 });
 
 function redrawOverlay() {
   overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+  // Draw saved selections and the active drag in preview coordinates. The
+  // source itself is never altered, so outside pixels remain untouched.
+  const rectangles = state.regions.map(region => ({
+    x0: region.x0 * overlayCanvas.width, y0: region.y0 * overlayCanvas.height,
+    x1: region.x1 * overlayCanvas.width, y1: region.y1 * overlayCanvas.height
+  }));
+  if (regionDraft) rectangles.push({
+    x0: Math.min(regionDraft.x0, regionDraft.x1), y0: Math.min(regionDraft.y0, regionDraft.y1),
+    x1: Math.max(regionDraft.x0, regionDraft.x1) + 1, y1: Math.max(regionDraft.y0, regionDraft.y1) + 1
+  });
+  rectangles.forEach((rect, index) => {
+    overlayCtx.fillStyle = 'rgba(31,111,235,.12)';
+    overlayCtx.strokeStyle = '#1f6feb';
+    overlayCtx.lineWidth = 2;
+    overlayCtx.fillRect(rect.x0, rect.y0, rect.x1 - rect.x0, rect.y1 - rect.y0);
+    overlayCtx.strokeRect(rect.x0 + 1, rect.y0 + 1, rect.x1 - rect.x0 - 2, rect.y1 - rect.y0 - 2);
+    if (index < state.regions.length) {
+      overlayCtx.fillStyle = '#1f6feb';
+      overlayCtx.font = 'bold 12px sans-serif';
+      overlayCtx.fillText(String(index + 1), rect.x0 + 5, rect.y0 + 16);
+    }
+  });
   if (!state.lineStart || !state.lineEnd) return;
   const sx = state.lineStart.x, sy = state.lineStart.y;
   const ex = state.lineEnd.x, ey = state.lineEnd.y;
@@ -657,31 +816,40 @@ function redrawOverlay() {
 /* ---------- colormap extraction ------------------------------------- */
 function extractColormapFromLine() {
   if (!state.lineStart || !state.lineEnd || !state.imageData) return;
-  const data = state.imageData.data;
-  const w = state.imageData.width;
-  const h = state.imageData.height;
-  const x0 = state.lineStart.x, y0 = state.lineStart.y;
-  const x1 = state.lineEnd.x, y1 = state.lineEnd.y;
-  const length = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0)));
-  const samples = Math.min(SAMPLES, length);
+  // Sample the line at native resolution. Extracting from a downscaled
+  // preview would bias every color and make identity mapping inaccurate.
+  const data = sourceImageData.data;
+  const w = sourceImageData.width;
+  const h = sourceImageData.height;
+  const x0 = state.lineStart.x / state.imageData.width * w;
+  const y0 = state.lineStart.y / state.imageData.height * h;
+  const x1 = state.lineEnd.x / state.imageData.width * w;
+  const y1 = state.lineEnd.y / state.imageData.height * h;
+  const length = Math.round(Math.hypot(x1 - x0, y1 - y0));
+  if (length < 2) {
+    state.lineStart = null;
+    state.lineEnd = null;
+    $('status').textContent = 'The line is too short. Drag between two distinct points inside the image.';
+    return;
+  }
+  const previewW = state.imageData.width, previewH = state.imageData.height;
+  const inside = p => p.x >= 0 && p.x < previewW && p.y >= 0 && p.y < previewH;
+  if (!inside(state.lineStart) || !inside(state.lineEnd)) {
+    state.lineStart = null;
+    state.lineEnd = null;
+    $('status').textContent = 'Keep both line endpoints inside the image.';
+    return;
+  }
   const rgb = new Uint8Array(SAMPLES * 3);
 
   for (let i = 0; i < SAMPLES; i++) {
     const t = i / (SAMPLES - 1);
-    const x = Math.round(x0 + (x1 - x0) * t);
-    const y = Math.round(y0 + (y1 - y0) * t);
-    if (x >= 0 && x < w && y >= 0 && y < h) {
-      const idx = (y * w + x) * 4;
-      rgb[i*3] = data[idx];
-      rgb[i*3+1] = data[idx+1];
-      rgb[i*3+2] = data[idx+2];
-    } else {
-      // Edge: use nearest valid sample
-      const ci = Math.max(0, Math.min(SAMPLES-1, i));
-      rgb[i*3] = rgb[ci*3] || 128;
-      rgb[i*3+1] = rgb[ci*3+1] || 128;
-      rgb[i*3+2] = rgb[ci*3+2] || 128;
-    }
+    const x = Math.max(0, Math.min(w - 1, Math.round(x0 + (x1 - x0) * t)));
+    const y = Math.max(0, Math.min(h - 1, Math.round(y0 + (y1 - y0) * t)));
+    const idx = (y * w + x) * 4;
+    rgb[i*3] = data[idx];
+    rgb[i*3+1] = data[idx+1];
+    rgb[i*3+2] = data[idx+2];
   }
 
   state.originalColormap = rgb;
@@ -906,30 +1074,54 @@ document.addEventListener('keydown', event => {
 });
 
 /* ---------- mapping engine ------------------------------------------ */
-function getLuminance(r, g, b) {
-  // Relative luminance (Rec. 709)
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
+/* Nearest-colormap-index lookup.
 
-function findClosestIndex(rgb, r, g, b) {
-  let best = 0, bestDist = Infinity;
+   A full 256-sample search per pixel costs billions of comparisons on a
+   large figure, so each 6-bit-per-channel cell is searched once and cached.
+   The exact pixel is then resolved in a small window around the cached
+   index, which is the true nearest for any smooth colormap and costs about
+   seven comparisons instead of 256. */
+function createIndexLookup(rgb) {
   const n = rgb.length / 3;
-  for (let i = 0; i < n; i++) {
-    const dr = r - rgb[i*3];
-    const dg = g - rgb[i*3+1];
-    const db = b - rgb[i*3+2];
-    const dist = dr*dr + dg*dg + db*db;
-    if (dist < bestDist) {
-      bestDist = dist;
-      best = i;
+  const cache = new Int16Array(1 << 18).fill(-1);
+  const distance = (i, r, g, b) => {
+    const dr = r - rgb[i*3], dg = g - rgb[i*3+1], db = b - rgb[i*3+2];
+    return dr*dr + dg*dg + db*db;
+  };
+  const fullSearch = (r, g, b) => {
+    let best = 0, bestDist = Infinity;
+    for (let i = 0; i < n; i++) {
+      const d = distance(i, r, g, b);
+      if (d < bestDist) { bestDist = d; best = i; }
     }
-  }
-  return best;
+    return best;
+  };
+  return (r, g, b) => {
+    const key = ((r >> 2) << 12) | ((g >> 2) << 6) | (b >> 2);
+    let seed = cache[key];
+    if (seed < 0) {
+      // Search at the centre of the cell so the cached index is representative.
+      seed = fullSearch(((r >> 2) << 2) | 2, ((g >> 2) << 2) | 2, ((b >> 2) << 2));
+      cache[key] = seed;
+    }
+    let best = seed, bestDist = distance(seed, r, g, b);
+    for (let i = Math.max(0, seed - 3); i <= Math.min(n - 1, seed + 3); i++) {
+      const d = distance(i, r, g, b);
+      if (d < bestDist) { bestDist = d; best = i; }
+    }
+    return best;
+  };
 }
 
 function processImage() {
-  if (!state.imageData) {
+  if (!sourceImageData) {
     $('status').textContent = 'No image loaded.';
+    return;
+  }
+  const regionOnly = $('regionEnabled').checked;
+  if (regionOnly && !state.regions.length) {
+    $('status').textContent = 'Add at least one rectangle, choose Select All, or turn off region-only mapping.';
+    setPointerMode('region');
     return;
   }
   if (!state.originalColormap) {
@@ -937,15 +1129,16 @@ function processImage() {
     return;
   }
 
-  const w = state.imageData.width;
-  const h = state.imageData.height;
-  const src = state.imageData.data;
+  const w = sourceImageData.width;
+  const h = sourceImageData.height;
+  const src = sourceImageData.data;
   const result = new ImageData(w, h);
   const dst = result.data;
 
   const origRange = state.originalVmax - state.originalVmin;
   const targetRange = state.targetVmax - state.targetVmin;
   const syncRanges = $('syncRanges').checked;
+  const identity = state.targetType === 'colormap' && state.targetColormap === state.originalCmapName && syncRanges;
 
   // Parse single color
   let singleR = 0, singleG = 0, singleB = 0;
@@ -957,7 +1150,20 @@ function processImage() {
   }
 
   const targetRGB = state.targetType === 'colormap' ? colormapRGB(state.targetColormap) : null;
-  const origRGB = state.originalColormap;
+  const nearestIndex = createIndexLookup(state.originalColormap);
+  // Build a union mask in full-resolution pixels, not per-rectangle loops:
+  // overlapping selections never get remapped twice.
+  let regionMask = null;
+  if (regionOnly) {
+    regionMask = new Uint8Array(w * h);
+    for (const region of state.regions) {
+      const x0 = Math.max(0, Math.min(w, Math.round(region.x0 * w)));
+      const x1 = Math.max(x0, Math.min(w, Math.round(region.x1 * w)));
+      const y0 = Math.max(0, Math.min(h, Math.round(region.y0 * h)));
+      const y1 = Math.max(y0, Math.min(h, Math.round(region.y1 * h)));
+      for (let y = y0; y < y1; y++) regionMask.fill(1, y * w + x0, y * w + x1);
+    }
+  }
 
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
@@ -965,22 +1171,29 @@ function processImage() {
       const r = src[idx], g = src[idx+1], b = src[idx+2];
       const a = src[idx+3];
 
-      if (a === 0) {
+      if (a === 0 || (regionMask && !regionMask[y * w + x])) {
+        dst[idx] = r; dst[idx+1] = g; dst[idx+2] = b; dst[idx+3] = a;
+        continue;
+      }
+
+      if (identity) {
+        // Same colormap on both sides with synced ranges: copy every channel,
+        // including alpha, so the result is bit-identical to the source.
         dst[idx] = r; dst[idx+1] = g; dst[idx+2] = b; dst[idx+3] = a;
         continue;
       }
 
       // Find position in original colormap
-      const origIdx = findClosestIndex(origRGB, r, g, b);
+      const origIdx = nearestIndex(r, g, b);
       const t = origIdx / (SAMPLES - 1);  // 0..1 position in original colormap
 
       let outR, outG, outB;
       if (state.targetType === 'single') {
-        // Map luminance to the single color
-        const lum = getLuminance(r, g, b) / 255;
-        outR = Math.round(singleR * lum);
-        outG = Math.round(singleG * lum);
-        outB = Math.round(singleB * lum);
+        // A single-color ramp runs from black to the chosen hue. Use the
+        // colormap position, not luminance, so hues such as blue remain blue.
+        outR = Math.round(singleR * t);
+        outG = Math.round(singleG * t);
+        outB = Math.round(singleB * t);
       } else {
         // Map to target colormap
         // If ranges are synced, use same t; otherwise scale t to target range
@@ -1007,7 +1220,8 @@ function processImage() {
   state.processed = true;
   displayResult(result);
   $('downloadBtn').disabled = false;
-  $('status').textContent = `Processed ${w} × ${h} px. ${state.targetType === 'single' ? 'Mapped to single color.' : `Mapped to ${state.targetColormap}.`}`;
+  $('editImageBtn').disabled = false;
+  $('status').textContent = `Processed ${w} × ${h} px. ${state.targetType === 'single' ? 'Mapped to single color.' : `Mapped to ${state.targetColormap}.`} ${regionOnly ? `${state.regions.length} selected region${state.regions.length === 1 ? '' : 's'}; outside pixels unchanged.` : 'Whole image mapped.'}`;
 }
 
 function displayResult(imageData) {
@@ -1015,23 +1229,26 @@ function displayResult(imageData) {
   const showComparison = $('showComparison').checked;
   const container = $('canvasContainer');
 
+  // The preview is drawn at display size. A comparison at native resolution
+  // would exceed the browser canvas area limit on large figures, and the
+  // export path below keeps the full-resolution pixels anyway.
+  const w = state.imageData.width, h = state.imageData.height;
+  const gap = showComparison ? COMPARE_GAP : 0;
+  canvas.width = showComparison ? w * 2 + gap : w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  const scaled = document.createElement('canvas');
+  scaled.width = imageData.width;
+  scaled.height = imageData.height;
+  scaled.getContext('2d').putImageData(imageData, 0, 0);
   if (showComparison) {
-    canvas.width = imageData.width * 2;
-    canvas.height = imageData.height;
-    const ctx = canvas.getContext('2d');
     ctx.putImageData(state.imageData, 0, 0);
-    ctx.putImageData(imageData, imageData.width, 0);
-    // Draw separator
-    ctx.strokeStyle = '#1f6feb';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(imageData.width, 0);
-    ctx.lineTo(imageData.width, imageData.height);
-    ctx.stroke();
+    ctx.drawImage(scaled, w + gap, 0, w, h);
+    // The separator sits in the gap so neither half loses a column.
+    ctx.fillStyle = '#1f6feb';
+    ctx.fillRect(w + gap / 2 - 1, 0, 2, h);
   } else {
-    canvas.width = imageData.width;
-    canvas.height = imageData.height;
-    canvas.getContext('2d').putImageData(imageData, 0, 0);
+    ctx.drawImage(scaled, 0, 0, w, h);
   }
 
   canvas.hidden = false;
@@ -1042,10 +1259,11 @@ function displayResult(imageData) {
     : 'Processed image. Enable comparison in Output panel to see side-by-side.';
 
   $('checks').innerHTML = [
-    `original <b>${state.imageData.width} × ${state.imageData.height} px</b>`,
+    `original <b>${sourceImageData.width} × ${sourceImageData.height} px</b>`,
     `mode <b>${state.extractMode === 'line' ? 'line extraction' : 'preset'}</b>`,
     `target <b>${state.targetType === 'single' ? state.singleColor : state.targetColormap}</b>`,
     `range <b>${state.originalVmin}–${state.originalVmax}</b> → <b>${state.targetVmin}–${state.targetVmax}</b>`,
+    `selection <b>${$('regionEnabled').checked ? `${state.regions.length} region${state.regions.length === 1 ? '' : 's'}` : 'whole image'}</b>`,
   ].join('');
 }
 
@@ -1056,19 +1274,30 @@ function downloadResult() {
   canvas.width = state.resultImageData.width;
   canvas.height = state.resultImageData.height;
   canvas.getContext('2d').putImageData(state.resultImageData, 0, 0);
+  const exportScale = parseInt($('outputScale').value, 10) || 1;
+  const exportCanvas = document.createElement('canvas');
+  exportCanvas.width = Math.round(canvas.width * exportScale);
+  exportCanvas.height = Math.round(canvas.height * exportScale);
+  const exportCtx = exportCanvas.getContext('2d');
+  exportCtx.imageSmoothingEnabled = exportScale > 1;
+  exportCtx.drawImage(canvas, 0, 0, exportCanvas.width, exportCanvas.height);
 
   const format = $('outputFormat').value;
   const mime = `image/${format}`;
   const quality = format === 'png' ? undefined : 0.92;
 
-  canvas.toBlob(blob => {
+  exportCanvas.toBlob(blob => {
+    if (!blob) {
+      $('status').textContent = 'The browser could not encode the export.';
+      return;
+    }
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
     link.download = `colormap_switched.${format}`;
     document.body.appendChild(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    $('status').textContent = `Downloaded ${format.toUpperCase()}: ${canvas.width} × ${canvas.height} px`;
+    $('status').textContent = `Downloaded ${format.toUpperCase()}: ${exportCanvas.width} × ${exportCanvas.height} px`;
   }, mime, quality);
 }
 
@@ -1079,6 +1308,7 @@ $('extractMode').addEventListener('click', event => {
   for (const other of $('extractMode').querySelectorAll('button')) other.setAttribute('aria-pressed', 'false');
   button.setAttribute('aria-pressed', 'true');
   state.extractMode = button.dataset.value;
+  setPointerMode(state.extractMode === 'line' ? 'extract' : 'region');
   $('presetColormapField').hidden = state.extractMode !== 'preset';
   $('lineInfo').hidden = state.extractMode !== 'line';
   if (state.extractMode === 'preset') {
@@ -1161,6 +1391,44 @@ $('singleColorHex').addEventListener('input', () => {
   }
 });
 
+$('pointerMode').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (button) setPointerMode(button.dataset.value);
+});
+$('regionEnabled').addEventListener('change', updateRegionUI);
+$('selectAllBtn').addEventListener('click', () => {
+  if (!state.imageData) {
+    $('status').textContent = 'Load an image before selecting regions.';
+    return;
+  }
+  state.regions = [{ x0: 0, y0: 0, x1: 1, y1: 1 }];
+  $('regionEnabled').checked = true;
+  updateRegionUI();
+  redrawOverlay();
+  $('status').textContent = 'Selected the entire image.';
+});
+$('undoRegionBtn').addEventListener('click', () => {
+  state.regions.pop();
+  updateRegionUI();
+  redrawOverlay();
+  $('status').textContent = 'Removed the last selection rectangle.';
+});
+$('clearRegionsBtn').addEventListener('click', () => {
+  state.regions = [];
+  regionDraft = null;
+  updateRegionUI();
+  redrawOverlay();
+  $('status').textContent = 'Cleared all selection rectangles.';
+});
+$('editImageBtn').addEventListener('click', () => {
+  if (!state.imageData) return;
+  $('resultCanvas').hidden = true;
+  $('canvasContainer').hidden = false;
+  setPointerMode('region');
+  redrawOverlay();
+  $('status').textContent = 'Editing the original image. Add or remove regions, then process again.';
+});
+
 $('resetTargetBtn').addEventListener('click', () => {
   if (!state.originalCmapName) {
     $('status').textContent = 'No original colormap selected yet.';
@@ -1188,9 +1456,14 @@ $('downloadBtn').addEventListener('click', downloadResult);
 $('resetBtn').addEventListener('click', () => {
   state.image = null;
   state.imageData = null;
+  sourceImageData = null;
   state.lineStart = null;
   state.lineEnd = null;
-  state.originalColormap = null;
+  state.regions = [];
+  regionDraft = null;
+  $('regionEnabled').checked = false;
+  setPointerMode('extract');
+  updateRegionUI();
   state.originalCmapName = null;
   state.resultImageData = null;
   state.processed = false;
@@ -1202,6 +1475,7 @@ $('resetBtn').addEventListener('click', () => {
   $('hintOverlay').hidden = false;
   $('extractedPreview').hidden = true;
   $('downloadBtn').disabled = true;
+  $('editImageBtn').disabled = true;
   $('status').textContent = '';
   $('checks').innerHTML = '';
   $('imageFile').value = '';

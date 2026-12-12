@@ -116,6 +116,19 @@
     background: rgba(0,0,0,0.4); color: #fff; padding: 4px 8px; border-radius: 4px;
     text-align: center;
   }
+  /* Drop-target feedback while a file is dragged over the preview. */
+  .preview.drag-over {
+    border-color: var(--accent);
+    outline: 2px dashed var(--accent);
+    outline-offset: -6px;
+  }
+  .preview .drop-overlay {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, 0.82);
+    color: var(--accent); font-size: 16px; font-weight: 700; pointer-events: none;
+    border-radius: 8px; z-index: 20;
+  }
+  [data-theme="dark"] .preview .drop-overlay { background: rgba(13, 17, 23, 0.82); }
   .swatch { height: 14px; margin-top: 6px; border: 1px solid var(--line); border-radius: 4px; }
   .combo { position: relative; }
   .combo-button {
@@ -191,7 +204,7 @@
 <header>
   <a class="back-link" href="/tools/" aria-label="Return to all tools">← All tools</a>
   <h1>Colormap Switcher</h1>
-  <span class="sub">Extract colormap from image line &middot; Map to new colormap or single color &middot; Export result</span>
+  <span class="sub">Drop or paste an image &middot; Extract colormap along a line &middot; Remap whole image or selected regions</span>
   <div class="seg theme" id="theme" role="group" aria-label="Theme">
     <button type="button" data-value="auto" aria-pressed="true">Auto</button>
     <button type="button" data-value="light" aria-pressed="false">Light</button>
@@ -207,7 +220,7 @@
         <div class="field">
           <label for="imageFile">Upload image</label>
           <input type="file" id="imageFile" accept="image/*">
-          <div class="hint">PNG, JPEG, or WebP. The image will be displayed below.</div>
+          <div class="hint">PNG, JPEG, or WebP. You can also drag an image onto the preview area or paste it from the clipboard.</div>
         </div>
         <div class="field">
           <label for="exampleSelect">Or load an example</label>
@@ -407,7 +420,8 @@
 
   <div class="stage">
     <div class="preview" id="preview">
-      <div class="hint-overlay" id="hintOverlay">Upload an image to begin. Then draw a line to extract its colormap.</div>
+      <div class="hint-overlay" id="hintOverlay">Drop an image here, paste from clipboard (Ctrl+V), or use the upload button. Then draw a line to extract its colormap.</div>
+      <div class="drop-overlay" id="dropOverlay" hidden>Drop image to load it</div>
       <div class="image-canvas-container" id="canvasContainer" hidden>
         <canvas id="imageCanvas"></canvas>
         <canvas id="overlayCanvas"></canvas>
@@ -556,10 +570,101 @@ function loadImageFromSource(source) {
   img.src = source;
 }
 
-$('imageFile').addEventListener('change', event => {
-  const file = event.target.files[0];
+/* Load a File/Blob that should contain an image. Shared by the file input,
+ * drag-and-drop on the preview, and clipboard paste, so all three behave the
+ * same (including error reporting and state resets in loadImageFromSource). */
+function loadImageFile(file, origin) {
   if (!file) return;
-  loadImageFromSource(URL.createObjectURL(file));
+  if (!file.type.startsWith('image/')) {
+    $('status').textContent = `Ignored ${origin}: “${file.name || 'clipboard item'}” is not an image (${file.type || 'unknown type'}).`;
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  loadImageFromSource(url);
+  // The object URL stays alive for the image; revoke it once the next image
+  // replaces this one (loadImageFromSource overwrites state.image).
+  if (lastObjectUrl && lastObjectUrl !== url) URL.revokeObjectURL(lastObjectUrl);
+  lastObjectUrl = url;
+}
+let lastObjectUrl = null;
+
+$('imageFile').addEventListener('change', event => {
+  loadImageFile(event.target.files[0], 'file');
+  // Clear the input so picking the same file twice still fires `change`.
+  event.target.value = '';
+});
+
+/* ---------- drag-and-drop on the preview (center region) ------------- *
+ * The whole preview area accepts image drops. dragenter/dragover must call
+ * preventDefault or the browser navigates to the file instead of dropping. */
+const previewArea = $('preview');
+let dragDepth = 0;
+
+function setDropActive(active) {
+  previewArea.classList.toggle('drag-over', active);
+  $('dropOverlay').hidden = !active;
+}
+
+/* During dragenter/dragover some sources expose no `types` at all, so treat
+ * "unknown" as potentially-a-file and show the feedback; the drop handler is
+ * the real gatekeeper and rejects anything without an image file. */
+function isFileDrag(event) {
+  const types = event.dataTransfer?.types;
+  return !types || types.length === 0 || [...types].includes('Files');
+}
+
+previewArea.addEventListener('dragenter', event => {
+  if (!isFileDrag(event)) return;
+  event.preventDefault();
+  dragDepth++;
+  setDropActive(true);
+});
+previewArea.addEventListener('dragover', event => {
+  if (!isFileDrag(event)) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'copy';
+});
+previewArea.addEventListener('dragleave', event => {
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (dragDepth === 0) setDropActive(false);
+});
+previewArea.addEventListener('drop', event => {
+  event.preventDefault();
+  dragDepth = 0;
+  setDropActive(false);
+  const files = [...event.dataTransfer.files].filter(f => f.type.startsWith('image/'));
+  if (!files.length) {
+    $('status').textContent = 'The dropped content contains no image file.';
+    return;
+  }
+  if (files.length > 1) $('status').textContent = `Dropped ${files.length} images; loading the first one.`;
+  loadImageFile(files[0], 'drop');
+});
+
+/* ---------- paste from clipboard ------------------------------------- *
+ * Screenshots and copied image files land in clipboardData.items as files;
+ * copied image URLs arrive as text. Both are accepted anywhere on the page,
+ * except while typing in a text field (so pasting text there still works). */
+document.addEventListener('paste', event => {
+  const tag = (event.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || event.target.isContentEditable) return;
+  const items = [...(event.clipboardData?.items || [])];
+  const imageItem = items.find(item => item.kind === 'file' && item.type.startsWith('image/'));
+  if (imageItem) {
+    event.preventDefault();
+    loadImageFile(imageItem.getAsFile(), 'paste');
+    return;
+  }
+  const textItem = items.find(item => item.kind === 'string' && item.type === 'text/plain');
+  if (textItem) {
+    textItem.getAsString(text => {
+      const url = text.trim();
+      if (/^https?:\/\/\S+\.(png|jpe?g|webp|gif|bmp|avif)(\?\S*)?$/i.test(url)) {
+        loadImageFromSource(url);
+        $('status').textContent = 'Loading image from pasted URL…';
+      }
+    });
+  }
 });
 
 /* ---------- built-in example images --------------------------------- *
@@ -650,7 +755,18 @@ function displayImage() {
     sourceCanvas.height = state.image.naturalHeight;
     const sourceCtx = sourceCanvas.getContext('2d', { willReadFrequently: true });
     sourceCtx.drawImage(state.image, 0, 0);
-    sourceImageData = sourceCtx.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height);
+    try {
+      sourceImageData = sourceCtx.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height);
+    } catch (error) {
+      // Cross-origin images loaded from a pasted URL taint the canvas.
+      container.hidden = true;
+      $('hintOverlay').hidden = false;
+      $('hintOverlay').textContent = 'That image URL blocks pixel access (CORS). Save the image and drop or paste the file instead.';
+      $('status').textContent = 'Cannot read pixels from a cross-origin image. Drop or paste the image file itself.';
+      state.image = null;
+      state.imageData = null;
+      return;
+    }
   }
 
   container.hidden = false;

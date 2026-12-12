@@ -343,13 +343,25 @@
           </div>
         </div>
         <div class="field">
-          <label data-i18n="titlePosition">Title position</label>
-          <div class="seg" id="titlePos">
-            <button type="button" data-value="auto" aria-pressed="true" data-i18n="auto">Auto</button>
-            <button type="button" data-value="outer" aria-pressed="false" data-i18n="outer">Outer</button>
-            <button type="button" data-value="inner" aria-pressed="false" data-i18n="inner">Inner</button>
-          </div>
+          <label for="titlePos" data-i18n="titlePosition">Title position</label>
+          <select id="titlePos">
+            <option value="auto" data-i18n="posAuto">Auto (follow ticks)</option>
+            <option value="left" data-i18n="posLeft">Left of bar</option>
+            <option value="right" data-i18n="posRight">Right of bar</option>
+            <option value="top" data-i18n="posTop">Above bar</option>
+            <option value="bottom" data-i18n="posBottom">Below bar</option>
+            <option value="inner" data-i18n="posInner">Inside bar</option>
+          </select>
           <div class="hint" id="titleOffset" hidden></div>
+        </div>
+        <div class="field">
+          <label for="titleDir" data-i18n="titleDirection">Text direction</label>
+          <select id="titleDir">
+            <option value="auto" data-i18n="dirAuto">Auto (along bar)</option>
+            <option value="h" data-i18n="dirHorizontal">Horizontal</option>
+            <option value="vup" data-i18n="dirVerticalUp">Vertical, upward</option>
+            <option value="vdown" data-i18n="dirVerticalDown">Vertical, downward</option>
+          </select>
         </div>
         <div class="row">
           <div class="field">
@@ -380,7 +392,6 @@
       <div class="buttons">
         <button class="act primary" id="png" data-i18n="downloadPng">Download PNG</button>
         <button class="act" id="svg" data-i18n="downloadSvg">Download SVG</button>
-        <button class="act" id="copyCmd" data-i18n="copyPython">Copy Python command</button>
       </div>
       <div id="status"></div>
     </div>
@@ -475,15 +486,22 @@ const I18N = {
   markdownNoteB: { en: 'with', zh: '支持' },
   markdownNoteC: { en: 'and', zh: '和' },
   titlePosition: { en: 'Title position', zh: '标题位置' },
-  auto:          { en: 'Auto', zh: '自动' },
-  outer:         { en: 'Outer', zh: '外侧' },
-  inner:         { en: 'Inner', zh: '内侧' },
+  posAuto:       { en: 'Auto (follow ticks)', zh: '自动（跟随刻度）' },
+  posLeft:       { en: 'Left of bar', zh: '颜色条左侧' },
+  posRight:      { en: 'Right of bar', zh: '颜色条右侧' },
+  posTop:        { en: 'Above bar', zh: '颜色条上方' },
+  posBottom:     { en: 'Below bar', zh: '颜色条下方' },
+  posInner:      { en: 'Inside bar', zh: '颜色条内部' },
+  titleDirection: { en: 'Text direction', zh: '文字方向' },
+  dirAuto:       { en: 'Auto (along bar)', zh: '自动（沿颜色条）' },
+  dirHorizontal: { en: 'Horizontal', zh: '水平' },
+  dirVerticalUp: { en: 'Vertical, upward', zh: '竖排（向上）' },
+  dirVerticalDown: { en: 'Vertical, downward', zh: '竖排（向下）' },
   marginToBar:   { en: 'Margin to bar (mm)', zh: '与颜色条间距 (mm)' },
   titleFont:     { en: 'Title font (pt)', zh: '标题字号 (pt)' },
   fontFamily:    { en: 'Font family', zh: '字体' },
   downloadPng:   { en: 'Download PNG', zh: '下载 PNG' },
   downloadSvg:   { en: 'Download SVG', zh: '下载 SVG' },
-  copyPython:    { en: 'Copy Python command', zh: '复制 Python 命令' },
   stageHint:     { en: 'Drag the square handles to resize the bar. Drag the title to set its margin from the bar (and slide it along the bar); drag its corner handle to resize the text.',
                    zh: '拖动方形手柄调整颜色条尺寸。拖动标题可设置它与颜色条的间距（并沿颜色条滑动）；拖动其角部手柄可调整文字大小。' },
   /* dynamic strings */
@@ -511,8 +529,6 @@ const I18N = {
   pngSaved:      { en: 'PNG saved: {size} at {dpi} dpi (canvas {w} x {h} mm)',
                    zh: 'PNG 已保存：{size}，{dpi} dpi（画布 {w} x {h} mm）' },
   svgSaved:      { en: 'SVG saved (vector, millimetre units).', zh: 'SVG 已保存（矢量，毫米单位）。' },
-  cmdCopied:     { en: 'Python command copied to clipboard.', zh: 'Python 命令已复制到剪贴板。' },
-  cmdCopyFailed: { en: 'Copy failed; the command is in the console.', zh: '复制失败；命令已输出到控制台。' },
   checksBar:     { en: 'bar', zh: '颜色条' },
   checksCanvas:  { en: 'canvas', zh: '画布' },
   checksTicks:   { en: 'ticks', zh: '刻度' },
@@ -695,7 +711,7 @@ const state = {
   tickList: [0.04, 0.06, 0.08, 0.10, 0.12, 0.14, 0.16, 0.18],
   tickSize: 2, tickFont: 6,
   showTitle: true, titleText: 'Write Title by Markdown here',
-  titlePos: 'auto', titleMargin: 4, titleFont: 8,
+  titlePos: 'auto', titleDir: 'auto', titleMargin: 4, titleFont: 8,
   titleSlide: 0,
   fontFamily: 'Times New Roman, Times, serif',
   theme: storedTheme(),
@@ -756,35 +772,50 @@ function layout() {
   const tickRoom = (state.tickDir === 'out' ? tickLen : 0) + labelGap
                  + (ticksAside ? labelWidth : labelHeight);
 
-  // The title sits outside the ticks, separated by its margin. Dragging it
-  // perpendicular to the bar edits that margin (so the page grows away from the
-  // bar and the ticks stay put); dragging it parallel slides it along the bar.
-  let titleAcross, titleAlong;
-  const titleVertical = vertical;
+  // The title can sit on any side of the bar or inside it, and its text runs
+  // horizontally or vertically regardless of the bar orientation. "auto"
+  // keeps the historical behaviour: outside on the tick side, text along the
+  // bar (vertical for a vertical bar, horizontal for a horizontal one).
+  const titleSide = state.titlePos === 'auto' ? side : state.titlePos;
+  const titleDir = state.titleDir === 'auto'
+    ? (vertical ? 'vup' : 'h')
+    : state.titleDir;
+  const titleVertical = titleDir !== 'h';
   const margin = state.titleMargin;
-  const barAlong = vertical ? barL : barW;
   const halfLen = titleHalfLength();
-  const maxSlide = Math.max(0, barAlong / 2 - halfLen);
-  const slide = clamp(state.titleSlide, -maxSlide, maxSlide);
-  if (state.titlePos === 'inner') {
-    titleAcross = barW / 2;
-    titleAlong = barL / 2;
-  } else if (state.titlePos === 'outer') {
-    if (vertical) {
-      titleAlong = barL / 2 + slide;
-      titleAcross = side === 'left' ? -(tickRoom + margin) : barW + tickRoom + margin;
-    } else {
-      titleAcross = barW / 2 + slide;
-      titleAlong = side === 'top' ? -(tickRoom + margin) : barL + tickRoom + margin;
-    }
-  } else if (vertical) {
+  const halfThick = titleHalfThickness();
+  const extX = titleVertical ? halfThick : halfLen;
+  const extY = titleVertical ? halfLen : halfThick;
+  // Free room already taken on each side by ticks and their labels.
+  const sideRoom = {
+    left: side === 'left' ? tickRoom : 0,
+    right: side === 'right' ? tickRoom : 0,
+    top: side === 'top' ? tickRoom : 0,
+    bottom: side === 'bottom' ? tickRoom : 0,
+  };
+
+  let titleAcross, titleAlong, maxSlide;
+  if (titleSide === 'inner') {
+    maxSlide = Math.max(0, (vertical ? barL : barW) / 2 - (vertical ? extY : extX));
+    const slide = clamp(state.titleSlide, -maxSlide, maxSlide);
+    titleAcross = barW / 2 + (vertical ? 0 : slide);
+    titleAlong = barL / 2 + (vertical ? slide : 0);
+  } else if (titleSide === 'left' || titleSide === 'right') {
+    // Title beside the bar: slide along the bar's length.
+    maxSlide = Math.max(0, barL / 2 - extY);
+    const slide = clamp(state.titleSlide, -maxSlide, maxSlide);
     titleAlong = barL / 2 + slide;
-    if (side === 'left') titleAcross = -(tickRoom + margin);
-    else if (side === 'right') titleAcross = barW + tickRoom + margin;
-    else titleAcross = barW + margin;
+    titleAcross = titleSide === 'left'
+      ? -(sideRoom.left + margin + extX)
+      : barW + sideRoom.right + margin + extX;
   } else {
+    // Title above or below the bar: slide across the bar's width.
+    maxSlide = Math.max(0, barW / 2 - extX);
+    const slide = clamp(state.titleSlide, -maxSlide, maxSlide);
     titleAcross = barW / 2 + slide;
-    titleAlong = side === 'top' ? -(tickRoom + margin) : barL + tickRoom + margin;
+    titleAlong = titleSide === 'top'
+      ? -(sideRoom.top + margin + extY)
+      : barL + sideRoom.bottom + margin + extY;
   }
 
   let minX = 0, maxX = barW, minY = 0, maxY = barL;
@@ -803,11 +834,9 @@ function layout() {
     grow(tick.label.x0, tick.label.y0, tick.label.x1, tick.label.y1);
   }
   if (state.showTitle) {
-    const halfThick = titleHalfThickness();
     // Only the title's real extent is added: the bar and its ticks already
     // define the page, so sliding the title never resizes it.
-    if (titleVertical) grow(titleAcross - halfThick, titleAlong - halfLen, titleAcross + halfThick, titleAlong + halfLen);
-    else grow(titleAcross - halfLen, titleAlong - halfThick, titleAcross + halfLen, titleAlong + halfThick);
+    grow(titleAcross - extX, titleAlong - extY, titleAcross + extX, titleAlong + extY);
   }
 
   const pad = PAGE_PAD_MM;
@@ -817,7 +846,8 @@ function layout() {
 
   return {
     barW, barL, tickLen, tickGap, labelGap, fontMm, side, vertical,
-    titleAcross, titleAlong, titleVertical, titleSlide: slide,
+    titleAcross, titleAlong, titleVertical, titleDir, titleSide,
+    titleSlide: clamp(state.titleSlide, -maxSlide, maxSlide),
     originX: -minX + pad + strokeHalf, originY: -minY + pad + strokeHalf,
     width, height, labelWidth, tickRoom, alongStart: 0,
   };
@@ -1026,20 +1056,7 @@ function drawTitle(ctx, L, px) {
   const total = richWidth(spans, ctx, base);
   const baselineShift = titleTextMetrics().middle * px;
   let cursor;
-  if (L.titleVertical) {
-    cursor = y + total/2;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    for (const span of spans) {
-      ctx.font = spanStyle(span, base);
-      ctx.save();
-      ctx.translate(x, cursor);
-      ctx.rotate(-Math.PI/2);
-      ctx.fillText(span.text, 0, baselineShift);
-      ctx.restore();
-      cursor -= measureSpan(span, ctx, base);
-    }
-  } else {
+  if (L.titleDir === 'h') {
     cursor = x - total/2;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
@@ -1048,13 +1065,28 @@ function drawTitle(ctx, L, px) {
       ctx.fillText(span.text, cursor, y + baselineShift);
       cursor += measureSpan(span, ctx, base);
     }
+  } else {
+    // vup reads bottom-to-top (rotate -90), vdown reads top-to-bottom (+90).
+    const dir = L.titleDir === 'vup' ? -1 : 1;
+    cursor = y - dir * total/2;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    for (const span of spans) {
+      ctx.font = spanStyle(span, base);
+      ctx.save();
+      ctx.translate(x, cursor);
+      ctx.rotate(dir * Math.PI/2);
+      ctx.fillText(span.text, 0, baselineShift);
+      ctx.restore();
+      cursor += dir * measureSpan(span, ctx, base);
+    }
   }
   const cx = L.originX + L.titleAcross, cy = L.originY + L.titleAlong;
-  const half = state.titleFont * PT_MM * 0.62;
+  const halfThick = titleHalfThickness();
   const halfLen = total / px / 2;
   return L.titleVertical
-    ? { x0: cx - half, y0: cy - halfLen, x1: cx + half, y1: cy + halfLen }
-    : { x0: cx - halfLen, y0: cy - half, x1: cx + halfLen, y1: cy + half };
+    ? { x0: cx - halfThick, y0: cy - halfLen, x1: cx + halfThick, y1: cy + halfLen }
+    : { x0: cx - halfLen, y0: cy - halfThick, x1: cx + halfLen, y1: cy + halfThick };
 }
 
 /* ---------- drag handles (preview only, never exported) ------------- */
@@ -1162,8 +1194,9 @@ function svgBarParts(L) {
     const x = L.originX + L.titleAcross;
     const y = L.originY + L.titleAlong;
     const titleY = L.titleVertical ? y : y + titleTextMetrics().middle;
-    const transform = L.titleVertical
-      ? `transform="translate(${x} ${titleY}) rotate(-90)"`
+    const rotate = L.titleDir === 'vup' ? -90 : L.titleDir === 'vdown' ? 90 : 0;
+    const transform = rotate
+      ? `transform="translate(${x} ${titleY}) rotate(${rotate})"`
       : `transform="translate(${x} ${titleY})"`;
     // Centre the title using its explicit alphabetic baseline in both exports.
     parts.push(`<text ${transform} font-size="${state.titleFont*PT_MM}" font-family="${state.fontFamily}" fill="#000" text-anchor="middle">${tspans}</text>`);
@@ -1398,6 +1431,8 @@ function readInputs() {
   state.tickFont = Math.max(1, parseFloat($('tickFont').value) || 6);
   state.showTitle = $('showTitle').checked;
   state.titleText = $('titleText').value;
+  state.titlePos = $('titlePos').value;
+  state.titleDir = $('titleDir').value;
   state.titleMargin = Math.max(0, parseFloat($('titleMargin').value) || 0);
   state.titleFont = Math.max(1, parseFloat($('titleFont').value) || 8);
   state.fontFamily = $('fontFamily').value;
@@ -1511,6 +1546,7 @@ canvas.addEventListener('pointerdown', event => {
     mmPerClient: 1 / (px * css),
     length: state.length, width: state.width,
     margin: state.titleMargin, slide: state.titleSlide, titleFont: state.titleFont,
+    titleSide: lastRender.L.titleSide, vertical: lastRender.L.vertical,
     centre,
     startDistance: centre ? Math.max(1, Math.hypot(event.clientX - centre.x, event.clientY - centre.y)) : 1,
     // Screen position of the bar's origin corner; it stays put during the drag.
@@ -1540,13 +1576,20 @@ canvas.addEventListener('pointermove', event => {
     state.length = clamp(round1(drag.length + (vertical ? dy : dx)), 1, 2000);
     $('length').value = state.length;
   } else if (drag.kind === 'title-move') {
-    // Across the bar the drag edits the margin, so the title and its margin
-    // field stay in sync; along the bar it slides the title.
-    const perp = vertical ? dx : dy;
-    const par = vertical ? dy : dx;
-    const outward = (state.tickSide === 'right' || state.tickSide === 'bottom') ? 1 : -1;
-    state.titleMargin = clamp(round1(drag.margin + outward * perp), 0, 300);
-    $('titleMargin').value = state.titleMargin;
+    // Dragging away from the bar edits the margin; dragging along it slides
+    // the title. The axis depends on which side the title sits on.
+    let perp = 0, par = 0, outSign = 0;
+    if (drag.titleSide === 'left') { perp = dx; outSign = -1; }
+    else if (drag.titleSide === 'right') { perp = dx; outSign = 1; }
+    else if (drag.titleSide === 'top') { perp = dy; outSign = -1; }
+    else if (drag.titleSide === 'bottom') { perp = dy; outSign = 1; }
+    if (drag.titleSide === 'left' || drag.titleSide === 'right') par = dy;
+    else if (drag.titleSide === 'top' || drag.titleSide === 'bottom') par = dx;
+    else par = drag.vertical ? dy : dx;   // inside the bar: slide along it
+    if (outSign) {
+      state.titleMargin = clamp(round1(drag.margin + outSign * perp), 0, 300);
+      $('titleMargin').value = state.titleMargin;
+    }
     state.titleSlide = round1(drag.slide + par);
   } else if (drag.kind === 'title-resize') {
     const distance = Math.hypot(event.clientX - drag.centre.x, event.clientY - drag.centre.y);
@@ -1590,27 +1633,6 @@ function download(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function quoteArg(value) {
-  return /[\s"']/.test(value) ? '"' + value.replace(/(["\\])/g, '\\$1') + '"' : value;
-}
-function pythonCommand() {
-  const parts = ['python scripts/color-map-generation/colormap_gen.py'];
-  const entry = byName.get(state.cmap);
-  if (entry && entry.source === 'custom') parts.push('--colors ' + quoteArg($('customColors').value.trim()));
-  else parts.push(quoteArg(state.cmap));
-  parts.push(
-    `--vmin ${state.vmin}`, `--vmax ${state.vmax}`,
-    `-L ${state.length}`, `-W ${state.width}`,
-  );
-  if (state.tickMode === 'manual') parts.push('-t ' + state.tickList.join(' '));
-  else parts.push(`--tick-count ${resolveTicks().length}`);
-  parts.push(`--fontsize ${state.tickFont}`, `--tick-size ${state.tickSize}`);
-  parts.push(`--dpi ${state.dpi}`);
-  if (state.showTitle && state.titleText) parts.push(`-u "${state.titleText}"`);
-  parts.push('-o colorbar.png');
-  return parts.join(' ');
-}
-
 $('png').addEventListener('click', () => {
   const { L } = renderCanvas(canvas, state.dpi/25.4, false);
   const size = `${canvas.width} x ${canvas.height} px`;
@@ -1624,16 +1646,6 @@ $('svg').addEventListener('click', () => {
   const svg = buildSVG();
   download(new Blob([svg], { type: 'image/svg+xml' }), `colorbar_${state.cmap}_${state.length}x${state.width}mm.svg`);
   $('status').textContent = t('svgSaved');
-});
-$('copyCmd').addEventListener('click', () => {
-  const command = pythonCommand();
-  const done = ok => { $('status').textContent = t(ok ? 'cmdCopied' : 'cmdCopyFailed'); };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(command).then(() => done(true), () => done(false));
-  } else {
-    console.log(command);
-    done(false);
-  }
 });
 /* ---------- colormap pickers ---------------------------------------- */
 $('cmapSource').addEventListener('change', () => {
@@ -1748,7 +1760,10 @@ bindSegment('orientation', 'orientation', () => {
 });
 bindSegment('tickSide', 'tickSide', () => { state.titleSlide = 0; });
 bindSegment('tickDir', 'tickDir');
-bindSegment('titlePos', 'titlePos', () => { state.titleSlide = 0; });
+// Moving the title to another side or direction invalidates the old offset.
+for (const id of ['titlePos', 'titleDir']) {
+  $(id).addEventListener('change', () => { state.titleSlide = 0; update(); });
+}
 $('theme').addEventListener('click', event => {
   const button = event.target.closest('button');
   if (button) setTheme(button.dataset.value);

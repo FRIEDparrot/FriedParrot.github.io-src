@@ -1634,7 +1634,14 @@ function setupCombo(buttonId, menuId, onOpen) {
       $(buttonId).setAttribute('aria-expanded', 'true');
       const rows = menu.querySelectorAll('.combo-option');
       const selected = menu.querySelector('.combo-option[aria-selected="true"]');
-      (selected || rows[0])?.focus();
+      // Keep the current colormap visible instead of snapping the list back
+      // to the top (e.g. the 'extracted' entry) on every open.
+      if (selected) {
+        menu.scrollTop = 0;
+        selected.scrollIntoView({ block: 'nearest' });
+      } else {
+        rows[0]?.focus();
+      }
     }
   });
 }

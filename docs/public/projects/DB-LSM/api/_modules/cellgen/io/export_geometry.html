@@ -1,0 +1,855 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>cellgen.io.export_geometry &#8212; TopoCellGeneration 1.0.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/private_toggle.css?v=afdbf182" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../../_static/documentation_options.js?v=4ebf8126"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/cellgen/io/export_geometry';</script>
+    <script src="../../../_static/private_toggle.js?v=63b86f56"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">TopoCellGeneration 1.0.0 documentation</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../modules.html">
+    cellgen
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../cellgen.html">
+    cellgen package
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../cellgen.examples.html">
+    cellgen.examples package
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../cellgen.protocols.html">
+    cellgen.protocols package
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../modules.html">
+    cellgen
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../cellgen.html">
+    cellgen package
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../cellgen.examples.html">
+    cellgen.examples package
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../cellgen.protocols.html">
+    cellgen.protocols package
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../index.html" class="nav-link">Module code</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">cellgen.io.export_geometry</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for cellgen.io.export_geometry</h1><div class="highlight"><pre>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">meshio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pyvista</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pv</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dolfinx</span><span class="w"> </span><span class="kn">import</span> <span class="n">fem</span><span class="p">,</span> <span class="n">plot</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mpi4py</span><span class="w"> </span><span class="kn">import</span> <span class="n">MPI</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">skimage.measure</span><span class="w"> </span><span class="kn">import</span> <span class="n">marching_cubes</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cellgen.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_cg1_space</span><span class="p">,</span> <span class="n">is_dg0_space</span>
+
+
+<div class="viewcode-block" id="extract_level_set_surface">
+<a class="viewcode-back" href="../../../cellgen.io.html#cellgen.io.export_geometry.extract_level_set_surface">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">extract_level_set_surface</span><span class="p">(</span>
+    <span class="n">phi</span><span class="p">:</span> <span class="n">fem</span><span class="o">.</span><span class="n">Function</span><span class="p">,</span>
+    <span class="n">level_set_value</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+    <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;auto&quot;</span><span class="p">,</span>
+    <span class="n">grid_resolution</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">80</span><span class="p">,</span>
+    <span class="n">pad_boundary</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">pad_value</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">padding_cells</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pv</span><span class="o">.</span><span class="n">PolyData</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Extract the iso-surface :math:`\phi = c` from a level-set field.</span>
+
+<span class="sd">    The preferred path without padding is to contour directly on the original</span>
+<span class="sd">    finite-element mesh. This preserves the native geometry and works for both</span>
+<span class="sd">    structured and unstructured meshes when ``phi`` is represented by nodal</span>
+<span class="sd">    values such as ``CG1``. When boundary padding is enabled, extraction uses a</span>
+<span class="sd">    sampled marching-cubes volume with an artificial exterior layer so that the</span>
+<span class="sd">    zero iso-surface can close cleanly near the domain boundary.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    phi : dolfinx.fem.Function</span>
+<span class="sd">        Scalar level-set field.</span>
+<span class="sd">    level_set_value : float, optional</span>
+<span class="sd">        Iso-value to extract.</span>
+<span class="sd">    method : {&quot;auto&quot;, &quot;native&quot;, &quot;marching_cubes&quot;}, optional</span>
+<span class="sd">        Extraction method. ``&quot;auto&quot;`` uses the native-mesh contour when</span>
+<span class="sd">        possible and falls back to marching cubes otherwise.</span>
+<span class="sd">    grid_resolution : int, optional</span>
+<span class="sd">        Background-grid resolution per axis for the marching-cubes fallback.</span>
+<span class="sd">    pad_boundary : bool, optional</span>
+<span class="sd">        Add an exterior padding layer around the sampled mesh domain.</span>
+<span class="sd">    pad_value : float, optional</span>
+<span class="sd">        Field value assigned to padded samples outside the mesh.</span>
+<span class="sd">    padding_cells : int, optional</span>
+<span class="sd">        Number of exterior sampling layers added on each side when</span>
+<span class="sd">        ``pad_boundary`` is enabled.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    pyvista.PolyData</span>
+<span class="sd">        Extracted surface or contour geometry.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">normalized_method</span> <span class="o">=</span> <span class="n">method</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">normalized_method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">&quot;auto&quot;</span><span class="p">,</span> <span class="s2">&quot;native&quot;</span><span class="p">,</span> <span class="s2">&quot;marching_cubes&quot;</span><span class="p">}:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">&quot;method must be one of {&#39;auto&#39;, &#39;native&#39;, &#39;marching_cubes&#39;}&quot;</span>
+        <span class="p">)</span>
+
+    <span class="n">V</span> <span class="o">=</span> <span class="n">phi</span><span class="o">.</span><span class="n">function_space</span>
+    <span class="k">if</span> <span class="n">normalized_method</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">&quot;auto&quot;</span><span class="p">,</span> <span class="s2">&quot;native&quot;</span><span class="p">}</span> <span class="ow">and</span> <span class="n">is_cg1_space</span><span class="p">(</span><span class="n">V</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">pad_boundary</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_extract_surface_native</span><span class="p">(</span><span class="n">phi</span><span class="p">,</span> <span class="n">level_set_value</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">normalized_method</span> <span class="o">==</span> <span class="s2">&quot;native&quot;</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">pad_boundary</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">&quot;Boundary padding requires the marching-cubes extraction path. &quot;</span>
+                <span class="s2">&quot;Use method=&#39;auto&#39; or method=&#39;marching_cubes&#39; when pad_boundary=True.&quot;</span>
+            <span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">&quot;Native contour extraction requires a nodal scalar field such as CG1. &quot;</span>
+            <span class="s2">&quot;Use method=&#39;marching_cubes&#39; for DG0 or other non-nodal spaces.&quot;</span>
+        <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">_extract_surface_marching_cubes</span><span class="p">(</span>
+        <span class="n">phi</span><span class="o">=</span><span class="n">phi</span><span class="p">,</span>
+        <span class="n">level_set_value</span><span class="o">=</span><span class="n">level_set_value</span><span class="p">,</span>
+        <span class="n">grid_resolution</span><span class="o">=</span><span class="n">grid_resolution</span><span class="p">,</span>
+        <span class="n">pad_boundary</span><span class="o">=</span><span class="n">pad_boundary</span><span class="p">,</span>
+        <span class="n">pad_value</span><span class="o">=</span><span class="n">pad_value</span><span class="p">,</span>
+        <span class="n">padding_cells</span><span class="o">=</span><span class="n">padding_cells</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="export_level_set_surface">
+<a class="viewcode-back" href="../../../cellgen.io.html#cellgen.io.export_geometry.export_level_set_surface">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">export_level_set_surface</span><span class="p">(</span>
+    <span class="n">phi</span><span class="p">:</span> <span class="n">fem</span><span class="o">.</span><span class="n">Function</span><span class="p">,</span>
+    <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;level_set_surface.stl&quot;</span><span class="p">,</span>
+    <span class="n">level_set_value</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+    <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;auto&quot;</span><span class="p">,</span>
+    <span class="n">grid_resolution</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">80</span><span class="p">,</span>
+    <span class="n">pad_boundary</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">pad_value</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">padding_cells</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Export the level-set interface to a surface mesh file.</span>
+
+<span class="sd">    The output format is inferred from ``filename``. Common choices are</span>
+<span class="sd">    ``.stl``, ``.vtp``, ``.ply`` and ``.obj``. When possible, extraction is</span>
+<span class="sd">    performed on the original finite-element mesh instead of on a resampled</span>
+<span class="sd">    Cartesian grid.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">surface</span> <span class="o">=</span> <span class="n">extract_level_set_surface</span><span class="p">(</span>
+        <span class="n">phi</span><span class="o">=</span><span class="n">phi</span><span class="p">,</span>
+        <span class="n">level_set_value</span><span class="o">=</span><span class="n">level_set_value</span><span class="p">,</span>
+        <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span>
+        <span class="n">grid_resolution</span><span class="o">=</span><span class="n">grid_resolution</span><span class="p">,</span>
+        <span class="n">pad_boundary</span><span class="o">=</span><span class="n">pad_boundary</span><span class="p">,</span>
+        <span class="n">pad_value</span><span class="o">=</span><span class="n">pad_value</span><span class="p">,</span>
+        <span class="n">padding_cells</span><span class="o">=</span><span class="n">padding_cells</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">_save_polydata</span><span class="p">(</span><span class="n">surface</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="n">phi</span><span class="o">.</span><span class="n">function_space</span><span class="o">.</span><span class="n">mesh</span><span class="o">.</span><span class="n">comm</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="export_stl">
+<a class="viewcode-back" href="../../../cellgen.io.html#cellgen.io.export_geometry.export_stl">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">export_stl</span><span class="p">(</span>
+    <span class="n">phi</span><span class="p">:</span> <span class="n">fem</span><span class="o">.</span><span class="n">Function</span><span class="p">,</span>
+    <span class="n">level_set_value</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+    <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;level_set_surface.stl&quot;</span><span class="p">,</span>
+    <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;auto&quot;</span><span class="p">,</span>
+    <span class="n">grid_resolution</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">80</span><span class="p">,</span>
+    <span class="n">pad_boundary</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="n">pad_value</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span>
+    <span class="n">padding_cells</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Export the level-set interface as STL.</span>
+
+<span class="sd">    This compatibility wrapper now delegates to</span>
+<span class="sd">    :func:`export_level_set_surface`, which uses third-party mesh writers</span>
+<span class="sd">    instead of a hand-written binary STL encoder.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">export_level_set_surface</span><span class="p">(</span>
+        <span class="n">phi</span><span class="o">=</span><span class="n">phi</span><span class="p">,</span>
+        <span class="n">filename</span><span class="o">=</span><span class="n">filename</span><span class="p">,</span>
+        <span class="n">level_set_value</span><span class="o">=</span><span class="n">level_set_value</span><span class="p">,</span>
+        <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span>
+        <span class="n">grid_resolution</span><span class="o">=</span><span class="n">grid_resolution</span><span class="p">,</span>
+        <span class="n">pad_boundary</span><span class="o">=</span><span class="n">pad_boundary</span><span class="p">,</span>
+        <span class="n">pad_value</span><span class="o">=</span><span class="n">pad_value</span><span class="p">,</span>
+        <span class="n">padding_cells</span><span class="o">=</span><span class="n">padding_cells</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="export_function_mesh">
+<a class="viewcode-back" href="../../../cellgen.io.html#cellgen.io.export_geometry.export_function_mesh">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">export_function_mesh</span><span class="p">(</span>
+    <span class="n">func</span><span class="p">:</span> <span class="n">fem</span><span class="o">.</span><span class="n">Function</span><span class="p">,</span>
+    <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;function_mesh.vtu&quot;</span><span class="p">,</span>
+    <span class="n">field_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Export the original mesh coordinates together with scalar field values.</span>
+
+<span class="sd">    This is the right export path when you want the native mesh geometry plus</span>
+<span class="sd">    the sampled field values, rather than an extracted zero level-set surface.</span>
+<span class="sd">    For ``CG1`` functions the values are written as point data; for ``DG0``</span>
+<span class="sd">    functions they are written as cell data.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">msh</span> <span class="o">=</span> <span class="n">func</span><span class="o">.</span><span class="n">function_space</span><span class="o">.</span><span class="n">mesh</span>
+    <span class="n">comm</span> <span class="o">=</span> <span class="n">msh</span><span class="o">.</span><span class="n">comm</span>
+
+    <span class="k">if</span> <span class="n">comm</span><span class="o">.</span><span class="n">rank</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span>
+
+    <span class="n">name</span> <span class="o">=</span> <span class="n">field_name</span> <span class="ow">or</span> <span class="n">func</span><span class="o">.</span><span class="n">name</span> <span class="ow">or</span> <span class="s2">&quot;field&quot;</span>
+    <span class="n">mesh_data</span> <span class="o">=</span> <span class="n">_build_meshio_mesh</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+    <span class="n">mesh_data</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="_extract_surface_native">
+<a class="viewcode-back" href="../../../cellgen.io.html#cellgen.io.export_geometry._extract_surface_native">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_extract_surface_native</span><span class="p">(</span>
+    <span class="n">phi</span><span class="p">:</span> <span class="n">fem</span><span class="o">.</span><span class="n">Function</span><span class="p">,</span>
+    <span class="n">level_set_value</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pv</span><span class="o">.</span><span class="n">PolyData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Contour the level-set field on the original finite-element mesh.&quot;&quot;&quot;</span>
+    <span class="n">msh</span> <span class="o">=</span> <span class="n">phi</span><span class="o">.</span><span class="n">function_space</span><span class="o">.</span><span class="n">mesh</span>
+    <span class="n">comm</span> <span class="o">=</span> <span class="n">msh</span><span class="o">.</span><span class="n">comm</span>
+
+    <span class="k">if</span> <span class="n">comm</span><span class="o">.</span><span class="n">size</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+            <span class="s2">&quot;Native contour export currently supports serial meshes only.&quot;</span>
+        <span class="p">)</span>
+
+    <span class="n">grid</span> <span class="o">=</span> <span class="n">pv</span><span class="o">.</span><span class="n">UnstructuredGrid</span><span class="p">(</span><span class="o">*</span><span class="n">plot</span><span class="o">.</span><span class="n">vtk_mesh</span><span class="p">(</span><span class="n">msh</span><span class="p">))</span>
+    <span class="n">grid</span><span class="o">.</span><span class="n">point_data</span><span class="p">[</span><span class="s2">&quot;phi&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">phi</span><span class="o">.</span><span class="n">x</span><span class="o">.</span><span class="n">array</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">contour</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">contour</span><span class="p">(</span><span class="n">isosurfaces</span><span class="o">=</span><span class="p">[</span><span class="n">level_set_value</span><span class="p">],</span> <span class="n">scalars</span><span class="o">=</span><span class="s2">&quot;phi&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">contour</span><span class="o">.</span><span class="n">extract_surface</span><span class="p">()</span><span class="o">.</span><span class="n">triangulate</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="_extract_surface_marching_cubes">
+<a class="viewcode-back" href="../../../cellgen.io.html#cellgen.io.export_geometry._extract_surface_marching_cubes">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_extract_surface_marching_cubes</span><span class="p">(</span>
+    <span class="n">phi</span><span class="p">:</span> <span class="n">fem</span><span class="o">.</span><span class="n">Function</span><span class="p">,</span>
+    <span class="n">level_set_value</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">grid_resolution</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">pad_boundary</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+    <span class="n">pad_value</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">padding_cells</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pv</span><span class="o">.</span><span class="n">PolyData</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Extract the interface from a background grid using marching cubes.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">grid_resolution</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;grid_resolution must be at least 2.&quot;</span><span class="p">)</span>
+
+    <span class="n">msh</span> <span class="o">=</span> <span class="n">phi</span><span class="o">.</span><span class="n">function_space</span><span class="o">.</span><span class="n">mesh</span>
+    <span class="n">gdim</span> <span class="o">=</span> <span class="n">msh</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">dim</span>
+    <span class="k">if</span> <span class="n">gdim</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Mesh geometric dimension must be 2 or 3, got </span><span class="si">{</span><span class="n">gdim</span><span class="si">}</span><span class="s2">.&quot;</span><span class="p">)</span>
+
+    <span class="n">grid_points</span><span class="p">,</span> <span class="n">origin</span><span class="p">,</span> <span class="n">spacing</span><span class="p">,</span> <span class="n">shape</span> <span class="o">=</span> <span class="n">_build_sampling_grid</span><span class="p">(</span>
+        <span class="n">msh</span><span class="o">=</span><span class="n">msh</span><span class="p">,</span>
+        <span class="n">grid_resolution</span><span class="o">=</span><span class="n">grid_resolution</span><span class="p">,</span>
+        <span class="n">pad_boundary</span><span class="o">=</span><span class="n">pad_boundary</span><span class="p">,</span>
+        <span class="n">padding_cells</span><span class="o">=</span><span class="n">padding_cells</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">sampled</span> <span class="o">=</span> <span class="n">_sample_function_on_grid</span><span class="p">(</span>
+        <span class="n">phi</span><span class="o">=</span><span class="n">phi</span><span class="p">,</span>
+        <span class="n">points</span><span class="o">=</span><span class="n">grid_points</span><span class="p">,</span>
+        <span class="n">outside_value</span><span class="o">=</span><span class="n">pad_value</span> <span class="k">if</span> <span class="n">pad_boundary</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">gdim</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="n">volume</span> <span class="o">=</span> <span class="n">sampled</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">shape</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">volume_xy</span> <span class="o">=</span> <span class="n">sampled</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">shape</span><span class="p">)</span>
+        <span class="n">volume</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">volume_xy</span><span class="p">,</span> <span class="n">volume_xy</span><span class="p">],</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="n">verts</span><span class="p">,</span> <span class="n">faces</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">marching_cubes</span><span class="p">(</span>
+        <span class="n">volume</span><span class="o">=</span><span class="n">volume</span><span class="p">,</span>
+        <span class="n">level</span><span class="o">=</span><span class="n">level_set_value</span><span class="p">,</span>
+        <span class="n">spacing</span><span class="o">=</span><span class="n">spacing</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">verts</span> <span class="o">+=</span> <span class="n">origin</span>
+    <span class="k">if</span> <span class="n">gdim</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="n">verts</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+    <span class="n">face_stream</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">hstack</span><span class="p">(</span>
+        <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="n">faces</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">),</span> <span class="mi">3</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span> <span class="n">faces</span><span class="p">]</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">pv</span><span class="o">.</span><span class="n">PolyData</span><span class="p">(</span><span class="n">verts</span><span class="p">,</span> <span class="n">face_stream</span><span class="p">)</span><span class="o">.</span><span class="n">triangulate</span><span class="p">()</span></div>
+
+
+
+<div class="viewcode-block" id="_build_sampling_grid">
+<a class="viewcode-back" href="../../../cellgen.io.html#cellgen.io.export_geometry._build_sampling_grid">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_build_sampling_grid</span><span class="p">(</span>
+    <span class="n">msh</span><span class="p">,</span>
+    <span class="n">grid_resolution</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">pad_boundary</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
+    <span class="n">padding_cells</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Create a regular bounding-box grid for fallback sampling.&quot;&quot;&quot;</span>
+    <span class="n">coords</span> <span class="o">=</span> <span class="n">msh</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">x</span>
+    <span class="n">local_min</span> <span class="o">=</span> <span class="n">coords</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">local_max</span> <span class="o">=</span> <span class="n">coords</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+    <span class="n">comm</span> <span class="o">=</span> <span class="n">msh</span><span class="o">.</span><span class="n">comm</span>
+    <span class="n">global_min</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">global_max</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">comm</span><span class="o">.</span><span class="n">Allreduce</span><span class="p">(</span><span class="n">local_min</span><span class="p">,</span> <span class="n">global_min</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="n">MPI</span><span class="o">.</span><span class="n">MIN</span><span class="p">)</span>
+    <span class="n">comm</span><span class="o">.</span><span class="n">Allreduce</span><span class="p">(</span><span class="n">local_max</span><span class="p">,</span> <span class="n">global_max</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="n">MPI</span><span class="o">.</span><span class="n">MAX</span><span class="p">)</span>
+
+    <span class="n">gdim</span> <span class="o">=</span> <span class="n">msh</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">dim</span>
+    <span class="k">if</span> <span class="n">pad_boundary</span> <span class="ow">and</span> <span class="n">padding_cells</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;padding_cells must be at least 1 when pad_boundary=True.&quot;</span><span class="p">)</span>
+
+    <span class="n">nx</span> <span class="o">=</span> <span class="n">grid_resolution</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="n">ny</span> <span class="o">=</span> <span class="n">grid_resolution</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="n">nz</span> <span class="o">=</span> <span class="n">grid_resolution</span> <span class="o">+</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">gdim</span> <span class="o">==</span> <span class="mi">3</span> <span class="k">else</span> <span class="mi">1</span>
+    <span class="n">dx</span> <span class="o">=</span> <span class="p">(</span><span class="n">global_max</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">global_min</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="n">grid_resolution</span>
+    <span class="n">dy</span> <span class="o">=</span> <span class="p">(</span><span class="n">global_max</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">global_min</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="n">grid_resolution</span>
+    <span class="n">dz</span> <span class="o">=</span> <span class="p">(</span><span class="n">global_max</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">global_min</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span> <span class="o">/</span> <span class="n">grid_resolution</span> <span class="k">if</span> <span class="n">gdim</span> <span class="o">==</span> <span class="mi">3</span> <span class="k">else</span> <span class="mf">0.0</span>
+
+    <span class="k">if</span> <span class="n">pad_boundary</span><span class="p">:</span>
+        <span class="n">global_min</span> <span class="o">=</span> <span class="n">global_min</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">global_max</span> <span class="o">=</span> <span class="n">global_max</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">global_min</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-=</span> <span class="n">padding_cells</span> <span class="o">*</span> <span class="n">dx</span>
+        <span class="n">global_max</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="n">padding_cells</span> <span class="o">*</span> <span class="n">dx</span>
+        <span class="n">global_min</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-=</span> <span class="n">padding_cells</span> <span class="o">*</span> <span class="n">dy</span>
+        <span class="n">global_max</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+=</span> <span class="n">padding_cells</span> <span class="o">*</span> <span class="n">dy</span>
+        <span class="n">nx</span> <span class="o">+=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">padding_cells</span>
+        <span class="n">ny</span> <span class="o">+=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">padding_cells</span>
+        <span class="k">if</span> <span class="n">gdim</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+            <span class="n">global_min</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">-=</span> <span class="n">padding_cells</span> <span class="o">*</span> <span class="n">dz</span>
+            <span class="n">global_max</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">+=</span> <span class="n">padding_cells</span> <span class="o">*</span> <span class="n">dz</span>
+            <span class="n">nz</span> <span class="o">+=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">padding_cells</span>
+
+    <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">global_min</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">global_max</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">nx</span><span class="p">)</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">global_min</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">global_max</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">ny</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">gdim</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="n">z</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">global_min</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">global_max</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">nz</span><span class="p">)</span>
+        <span class="n">XX</span><span class="p">,</span> <span class="n">YY</span><span class="p">,</span> <span class="n">ZZ</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">indexing</span><span class="o">=</span><span class="s2">&quot;ij&quot;</span><span class="p">)</span>
+        <span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">XX</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">YY</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">ZZ</span><span class="o">.</span><span class="n">ravel</span><span class="p">()])</span>
+        <span class="n">spacing</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+            <span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+            <span class="n">z</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">z</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+        <span class="p">)</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="p">(</span><span class="n">nx</span><span class="p">,</span> <span class="n">ny</span><span class="p">,</span> <span class="n">nz</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">XX</span><span class="p">,</span> <span class="n">YY</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">indexing</span><span class="o">=</span><span class="s2">&quot;ij&quot;</span><span class="p">)</span>
+        <span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">XX</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">YY</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">XX</span><span class="o">.</span><span class="n">size</span><span class="p">)])</span>
+        <span class="n">spacing</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">x</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+            <span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+            <span class="mf">1.0</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="p">(</span><span class="n">nx</span><span class="p">,</span> <span class="n">ny</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">points</span><span class="p">,</span> <span class="n">global_min</span><span class="p">,</span> <span class="n">spacing</span><span class="p">,</span> <span class="n">shape</span></div>
+
+
+
+<div class="viewcode-block" id="_sample_function_on_grid">
+<a class="viewcode-back" href="../../../cellgen.io.html#cellgen.io.export_geometry._sample_function_on_grid">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_sample_function_on_grid</span><span class="p">(</span>
+    <span class="n">phi</span><span class="p">:</span> <span class="n">fem</span><span class="o">.</span><span class="n">Function</span><span class="p">,</span>
+    <span class="n">points</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">outside_value</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Sample a FEniCSx function on a list of physical coordinates.&quot;&quot;&quot;</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">dolfinx.geometry</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+        <span class="n">bb_tree</span><span class="p">,</span>
+        <span class="n">compute_colliding_cells</span><span class="p">,</span>
+        <span class="n">compute_collisions_points</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="n">msh</span> <span class="o">=</span> <span class="n">phi</span><span class="o">.</span><span class="n">function_space</span><span class="o">.</span><span class="n">mesh</span>
+    <span class="n">tree</span> <span class="o">=</span> <span class="n">bb_tree</span><span class="p">(</span><span class="n">msh</span><span class="p">,</span> <span class="n">msh</span><span class="o">.</span><span class="n">topology</span><span class="o">.</span><span class="n">dim</span><span class="p">)</span>
+    <span class="n">cell_candidates</span> <span class="o">=</span> <span class="n">compute_collisions_points</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span> <span class="n">points</span><span class="p">)</span>
+    <span class="n">colliding</span> <span class="o">=</span> <span class="n">compute_colliding_cells</span><span class="p">(</span><span class="n">msh</span><span class="p">,</span> <span class="n">cell_candidates</span><span class="p">,</span> <span class="n">points</span><span class="p">)</span>
+
+    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">points</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">points</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+        <span class="n">cells_i</span> <span class="o">=</span> <span class="n">colliding</span><span class="o">.</span><span class="n">links</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">cells_i</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">phi</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">points</span><span class="p">[</span><span class="n">i</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span> <span class="n">cells_i</span><span class="p">[:</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">values</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+
+    <span class="n">nan_mask</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">nan_mask</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">outside_value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">values</span><span class="p">[</span><span class="n">nan_mask</span><span class="p">]</span> <span class="o">=</span> <span class="n">outside_value</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">finite_values</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="o">~</span><span class="n">nan_mask</span><span class="p">]</span>
+            <span class="n">fill_value</span> <span class="o">=</span> <span class="n">finite_values</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="k">if</span> <span class="n">finite_values</span><span class="o">.</span><span class="n">size</span> <span class="k">else</span> <span class="mf">1.0</span>
+            <span class="n">values</span><span class="p">[</span><span class="n">nan_mask</span><span class="p">]</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">fill_value</span><span class="p">)</span> <span class="o">+</span> <span class="mf">1.0</span>
+    <span class="k">return</span> <span class="n">values</span></div>
+
+
+
+<div class="viewcode-block" id="_build_meshio_mesh">
+<a class="viewcode-back" href="../../../cellgen.io.html#cellgen.io.export_geometry._build_meshio_mesh">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_build_meshio_mesh</span><span class="p">(</span><span class="n">func</span><span class="p">:</span> <span class="n">fem</span><span class="o">.</span><span class="n">Function</span><span class="p">,</span> <span class="n">field_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">meshio</span><span class="o">.</span><span class="n">Mesh</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Build a meshio mesh that carries the scalar field on the native mesh.&quot;&quot;&quot;</span>
+    <span class="n">msh</span> <span class="o">=</span> <span class="n">func</span><span class="o">.</span><span class="n">function_space</span><span class="o">.</span><span class="n">mesh</span>
+    <span class="n">topology</span><span class="p">,</span> <span class="n">cell_types</span><span class="p">,</span> <span class="n">geometry</span> <span class="o">=</span> <span class="n">plot</span><span class="o">.</span><span class="n">vtk_mesh</span><span class="p">(</span><span class="n">msh</span><span class="p">)</span>
+    <span class="n">grid</span> <span class="o">=</span> <span class="n">pv</span><span class="o">.</span><span class="n">UnstructuredGrid</span><span class="p">(</span><span class="n">topology</span><span class="p">,</span> <span class="n">cell_types</span><span class="p">,</span> <span class="n">geometry</span><span class="p">)</span>
+
+    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">func</span><span class="o">.</span><span class="n">x</span><span class="o">.</span><span class="n">array</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">is_cg1_space</span><span class="p">(</span><span class="n">func</span><span class="o">.</span><span class="n">function_space</span><span class="p">):</span>
+        <span class="n">grid</span><span class="o">.</span><span class="n">point_data</span><span class="p">[</span><span class="n">field_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">values</span>
+    <span class="k">elif</span> <span class="n">is_dg0_space</span><span class="p">(</span><span class="n">func</span><span class="o">.</span><span class="n">function_space</span><span class="p">):</span>
+        <span class="n">grid</span><span class="o">.</span><span class="n">cell_data</span><span class="p">[</span><span class="n">field_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">values</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">&quot;export_function_mesh currently supports CG1 point fields and DG0 cell fields.&quot;</span>
+        <span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">_pyvista_to_meshio</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="_save_polydata">
+<a class="viewcode-back" href="../../../cellgen.io.html#cellgen.io.export_geometry._save_polydata">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_save_polydata</span><span class="p">(</span><span class="n">surface</span><span class="p">:</span> <span class="n">pv</span><span class="o">.</span><span class="n">PolyData</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">comm</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Write PolyData on rank 0 using PyVista or meshio.&quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">comm</span><span class="o">.</span><span class="n">rank</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span>
+
+    <span class="n">suffix</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">suffix</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">&quot;.stl&quot;</span><span class="p">,</span> <span class="s2">&quot;.vtp&quot;</span><span class="p">,</span> <span class="s2">&quot;.ply&quot;</span><span class="p">,</span> <span class="s2">&quot;.obj&quot;</span><span class="p">}:</span>
+        <span class="n">surface</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+        <span class="k">return</span>
+
+    <span class="n">mesh_data</span> <span class="o">=</span> <span class="n">_pyvista_to_meshio</span><span class="p">(</span><span class="n">surface</span><span class="p">)</span>
+    <span class="n">mesh_data</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="_pyvista_to_meshio">
+<a class="viewcode-back" href="../../../cellgen.io.html#cellgen.io.export_geometry._pyvista_to_meshio">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_pyvista_to_meshio</span><span class="p">(</span><span class="n">dataset</span><span class="p">:</span> <span class="n">pv</span><span class="o">.</span><span class="n">DataSet</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">meshio</span><span class="o">.</span><span class="n">Mesh</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert a PyVista dataset to ``meshio.Mesh``.&quot;&quot;&quot;</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">dataset</span><span class="o">.</span><span class="n">points</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">cells</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">cell_type</span><span class="p">,</span> <span class="n">cell_array</span> <span class="ow">in</span> <span class="n">dataset</span><span class="o">.</span><span class="n">cells_dict</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">meshio_type</span> <span class="o">=</span> <span class="n">_vtk_to_meshio_cell_type</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">cell_type</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">meshio_type</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">cells</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">meshio_type</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">cell_array</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)))</span>
+
+    <span class="n">point_data</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">key</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">dataset</span><span class="o">.</span><span class="n">point_data</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+    <span class="p">}</span>
+    <span class="n">cell_data</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">key</span><span class="p">:</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">value</span><span class="p">)]</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">dataset</span><span class="o">.</span><span class="n">cell_data</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+    <span class="p">}</span>
+    <span class="k">return</span> <span class="n">meshio</span><span class="o">.</span><span class="n">Mesh</span><span class="p">(</span>
+        <span class="n">points</span><span class="o">=</span><span class="n">points</span><span class="p">,</span>
+        <span class="n">cells</span><span class="o">=</span><span class="n">cells</span><span class="p">,</span>
+        <span class="n">point_data</span><span class="o">=</span><span class="n">point_data</span><span class="p">,</span>
+        <span class="n">cell_data</span><span class="o">=</span><span class="n">cell_data</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="_vtk_to_meshio_cell_type">
+<a class="viewcode-back" href="../../../cellgen.io.html#cellgen.io.export_geometry._vtk_to_meshio_cell_type">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_vtk_to_meshio_cell_type</span><span class="p">(</span><span class="n">vtk_cell_type</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Map VTK cell identifiers used by PyVista to meshio cell names.&quot;&quot;&quot;</span>
+    <span class="n">vtk_to_meshio</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="mi">1</span><span class="p">:</span> <span class="s2">&quot;vertex&quot;</span><span class="p">,</span>
+        <span class="mi">3</span><span class="p">:</span> <span class="s2">&quot;line&quot;</span><span class="p">,</span>
+        <span class="mi">5</span><span class="p">:</span> <span class="s2">&quot;triangle&quot;</span><span class="p">,</span>
+        <span class="mi">9</span><span class="p">:</span> <span class="s2">&quot;quad&quot;</span><span class="p">,</span>
+        <span class="mi">10</span><span class="p">:</span> <span class="s2">&quot;tetra&quot;</span><span class="p">,</span>
+        <span class="mi">12</span><span class="p">:</span> <span class="s2">&quot;hexahedron&quot;</span><span class="p">,</span>
+        <span class="mi">13</span><span class="p">:</span> <span class="s2">&quot;wedge&quot;</span><span class="p">,</span>
+        <span class="mi">14</span><span class="p">:</span> <span class="s2">&quot;pyramid&quot;</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="k">return</span> <span class="n">vtk_to_meshio</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">vtk_cell_type</span><span class="p">)</span></div>
+
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, FriedParrot.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.1.0.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.16.1.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

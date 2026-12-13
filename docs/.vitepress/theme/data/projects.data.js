@@ -8,6 +8,7 @@
  */
 
 const repos = [
+  { repo: 'FRIEDparrot/DB-LSM', language: 'Python', page: true },
   { repo: 'FRIEDparrot/obsidian-equation-citator', language: 'TypeScript', page: true },
   { repo: 'FRIEDparrot/zh_pinyin_decoder', language: 'C', page: false },
   { repo: 'FRIEDparrot/ClassReview', language: 'C',  page: false },

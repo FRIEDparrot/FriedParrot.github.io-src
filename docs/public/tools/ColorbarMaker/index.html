@@ -78,6 +78,13 @@
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .field { margin-bottom: 10px; }
   .field:last-child { margin-bottom: 0; }
+  /* Colour picker plus its hex field, kept side by side. */
+  .color-row { display: flex; align-items: center; gap: 6px; }
+  .color-row input[type=color] {
+    flex: 0 0 auto; width: 34px; height: 30px; padding: 0; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 5px; background: var(--field);
+  }
+  .color-row input[type=text] { flex: 1 1 auto; min-width: 0; font-family: ui-monospace, Consolas, monospace; }
   .inline { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink); }
   .inline input[type=checkbox] { width: auto; }
   .seg { display: flex; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
@@ -257,6 +264,20 @@
         </div>
         <div class="row">
           <div class="field">
+            <label for="borderWidth" data-i18n="borderWidth">Border width (mm)</label>
+            <input type="number" id="borderWidth" value="0.4" min="0" max="5" step="0.05">
+          </div>
+          <div class="field">
+            <label for="borderColor" data-i18n="borderColor">Border color</label>
+            <div class="color-row">
+              <input type="color" id="borderColor" value="#000000">
+              <input type="text" id="borderColorHex" value="#000000" spellcheck="false">
+            </div>
+          </div>
+        </div>
+        <div class="hint" data-i18n="borderHint">Set the width to 0 to remove the bar border.</div>
+        <div class="row">
+          <div class="field">
             <label for="dpi" data-i18n="exportDpi">Export dpi</label>
             <select id="dpi">
               <option value="300">300</option>
@@ -325,6 +346,20 @@
             <input type="number" id="tickFont" value="6" min="1" step="0.5">
           </div>
         </div>
+        <div class="row">
+          <div class="field">
+            <label for="tickWidth" data-i18n="tickWidth">Tick line width (mm)</label>
+            <input type="number" id="tickWidth" value="0.3" min="0" max="5" step="0.05">
+          </div>
+          <div class="field">
+            <label for="tickColor" data-i18n="tickColor">Tick color</label>
+            <div class="color-row">
+              <input type="color" id="tickColor" value="#000000">
+              <input type="text" id="tickColorHex" value="#000000" spellcheck="false">
+            </div>
+          </div>
+        </div>
+        <div class="hint" data-i18n="tickStyleHint">Tick color also applies to the tick labels. A width of 0 hides the tick marks.</div>
       </div>
     </details>
 
@@ -371,6 +406,13 @@
           <div class="field">
             <label for="titleFont" data-i18n="titleFont">Title font (pt)</label>
             <input type="number" id="titleFont" value="8" min="1" step="0.5">
+          </div>
+        </div>
+        <div class="field">
+          <label for="titleColor" data-i18n="titleColor">Title color</label>
+          <div class="color-row">
+            <input type="color" id="titleColor" value="#000000">
+            <input type="text" id="titleColorHex" value="#000000" spellcheck="false">
           </div>
         </div>
         <div class="field">
@@ -460,6 +502,14 @@ const I18N = {
   horizontal:    { en: 'Horizontal', zh: '水平' },
   barLength:     { en: 'Bar length (mm)', zh: '颜色条长度 (mm)' },
   barWidth:      { en: 'Bar width (mm)', zh: '颜色条宽度 (mm)' },
+  borderWidth:   { en: 'Border width (mm)', zh: '边框宽度 (mm)' },
+  borderColor:   { en: 'Border color', zh: '边框颜色' },
+  borderHint:    { en: 'Set the width to 0 to remove the bar border.', zh: '宽度设为 0 可去掉颜色条边框。' },
+  tickWidth:     { en: 'Tick line width (mm)', zh: '刻度线宽 (mm)' },
+  tickColor:     { en: 'Tick color', zh: '刻度颜色' },
+  tickStyleHint: { en: 'Tick color also applies to the tick labels. A width of 0 hides the tick marks.',
+                   zh: '刻度颜色同时应用于刻度标签。线宽为 0 时隐藏刻度线。' },
+  titleColor:    { en: 'Title color', zh: '标题颜色' },
   exportDpi:     { en: 'Export dpi', zh: '导出 dpi' },
   background:    { en: 'Background', zh: '背景' },
   transparent:   { en: 'Transparent', zh: '透明' },
@@ -710,8 +760,11 @@ const state = {
   tickMode: 'auto', tickCount: 8, tickIncrement: 0.02, tickAnchor: 'increment',
   tickList: [0.04, 0.06, 0.08, 0.10, 0.12, 0.14, 0.16, 0.18],
   tickSize: 2, tickFont: 6,
+  tickWidth: TICK_STROKE_MM, tickColor: '#000000',
+  borderWidth: BAR_STROKE_MM, borderColor: '#000000',
   showTitle: true, titleText: 'Write Title by Markdown here',
   titlePos: 'auto', titleDir: 'auto', titleMargin: 4, titleFont: 8,
+  titleColor: '#000000',
   titleSlide: 0,
   fontFamily: 'Times New Roman, Times, serif',
   theme: storedTheme(),
@@ -840,7 +893,7 @@ function layout() {
   }
 
   const pad = PAGE_PAD_MM;
-  const strokeHalf = Math.max(BAR_STROKE_MM, TICK_STROKE_MM) / 2;
+  const strokeHalf = Math.max(state.borderWidth, state.tickWidth) / 2;
   const width = (maxX - minX) + 2*pad + 2*strokeHalf;
   const height = (maxY - minY) + 2*pad + 2*strokeHalf;
 
@@ -926,9 +979,12 @@ function drawBar(ctx, L, px, rgb) {
   for (const [offset, color] of stops) gradient.addColorStop(offset, color);
   ctx.fillStyle = gradient;
   ctx.fillRect(x, y, w, h);
-  ctx.strokeStyle = '#000';
-  ctx.lineWidth = Math.max(1, BAR_STROKE_MM * px);
-  ctx.strokeRect(x, y, w, h);
+  // A zero width removes the border instead of drawing a hairline.
+  if (state.borderWidth > 0) {
+    ctx.strokeStyle = state.borderColor;
+    ctx.lineWidth = Math.max(1, state.borderWidth * px);
+    ctx.strokeRect(x, y, w, h);
+  }
 }
 
 function tickPositions(L) {
@@ -1029,16 +1085,18 @@ function tickGeometry(L) {
 }
 
 function drawTicks(ctx, L, px) {
-  ctx.strokeStyle = '#000';
-  ctx.fillStyle = '#000';
-  ctx.lineWidth = Math.max(1, TICK_STROKE_MM * px);
+  ctx.strokeStyle = state.tickColor;
+  ctx.fillStyle = state.tickColor;
+  ctx.lineWidth = Math.max(1, state.tickWidth * px);
   ctx.font = `${state.tickFont * PT_MM * px}px ${state.fontFamily}`;
   ctx.textBaseline = 'alphabetic';
   for (const tick of tickGeometry(L)) {
-    ctx.beginPath();
-    ctx.moveTo(tick.line.x0 * px, tick.line.y0 * px);
-    ctx.lineTo(tick.line.x1 * px, tick.line.y1 * px);
-    ctx.stroke();
+    if (state.tickWidth > 0) {
+      ctx.beginPath();
+      ctx.moveTo(tick.line.x0 * px, tick.line.y0 * px);
+      ctx.lineTo(tick.line.x1 * px, tick.line.y1 * px);
+      ctx.stroke();
+    }
     ctx.textAlign = tick.align === 'start' ? 'left' : tick.align === 'end' ? 'right' : 'center';
     ctx.fillText(tick.text, tick.anchorX * px, tick.anchorY * px);
   }
@@ -1050,7 +1108,7 @@ function drawTitle(ctx, L, px) {
   const spans = parseRich(state.titleText);
   if (!spans.length) return null;
   const base = `${state.titleFont * PT_MM * px}px ${state.fontFamily}`;
-  ctx.fillStyle = '#000';
+  ctx.fillStyle = state.titleColor;
   const x = (L.originX + L.titleAcross) * px;
   const y = (L.originY + L.titleAlong) * px;
   const total = richWidth(spans, ctx, base);
@@ -1170,12 +1228,17 @@ function svgBarParts(L) {
     ? `<linearGradient id="bar" x1="0" y1="${L.originY}" x2="0" y2="${L.originY + L.barL}" gradientUnits="userSpaceOnUse">${stopMarkup}</linearGradient>`
     : `<linearGradient id="bar" x1="${L.originX}" y1="0" x2="${L.originX + L.barW}" y2="0" gradientUnits="userSpaceOnUse">${stopMarkup}</linearGradient>`;
   parts.push(`<defs>${gradient}</defs>`);
-  parts.push(`<rect x="${L.originX}" y="${L.originY}" width="${L.barW}" height="${L.barL}" fill="url(#bar)" stroke="#000" stroke-width="${BAR_STROKE_MM}"/>`);
+  const border = state.borderWidth > 0
+    ? ` stroke="${state.borderColor}" stroke-width="${state.borderWidth}"`
+    : ' stroke="none"';
+  parts.push(`<rect x="${L.originX}" y="${L.originY}" width="${L.barW}" height="${L.barL}" fill="url(#bar)"${border}/>`);
 
   for (const tick of tickGeometry(L)) {
     const line = `M${tick.line.x0} ${tick.line.y0} L${tick.line.x1} ${tick.line.y1}`;
-    const text = `<text x="${tick.anchorX}" y="${tick.anchorY}" font-size="${state.tickFont*PT_MM}" font-family="${state.fontFamily}" text-anchor="${tick.align}">${svgEscape(tick.text)}</text>`;
-    parts.push(`<path d="${line}" stroke="#000" stroke-width="${TICK_STROKE_MM}" fill="none"/>`);
+    const text = `<text x="${tick.anchorX}" y="${tick.anchorY}" font-size="${state.tickFont*PT_MM}" font-family="${state.fontFamily}" fill="${state.tickColor}" text-anchor="${tick.align}">${svgEscape(tick.text)}</text>`;
+    if (state.tickWidth > 0) {
+      parts.push(`<path d="${line}" stroke="${state.tickColor}" stroke-width="${state.tickWidth}" fill="none"/>`);
+    }
     parts.push(text);
   }
 
@@ -1199,7 +1262,7 @@ function svgBarParts(L) {
       ? `transform="translate(${x} ${titleY}) rotate(${rotate})"`
       : `transform="translate(${x} ${titleY})"`;
     // Centre the title using its explicit alphabetic baseline in both exports.
-    parts.push(`<text ${transform} font-size="${state.titleFont*PT_MM}" font-family="${state.fontFamily}" fill="#000" text-anchor="middle">${tspans}</text>`);
+    parts.push(`<text ${transform} font-size="${state.titleFont*PT_MM}" font-family="${state.fontFamily}" fill="${state.titleColor}" text-anchor="middle">${tspans}</text>`);
   }
   return parts;
 }
@@ -1405,6 +1468,27 @@ function updateSwatch() {
   $('cmapButtonLabel').textContent = state.cmap;
 }
 
+/* ---------- colour inputs ------------------------------------------- *
+ * Each colour setting has a native picker and a hex field. The picker
+ * drives the field; typing a valid hex in the field drives the picker.
+ * Invalid text leaves the previous colour in place.                     */
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+function normalizeColor(value, fallback) {
+  const text = String(value || '').trim();
+  return HEX_COLOR.test(text) ? text.toLowerCase() : fallback;
+}
+function bindColor(colorId, hexId) {
+  const picker = $(colorId), field = $(hexId);
+  picker.addEventListener('input', () => { field.value = picker.value; update(); });
+  field.addEventListener('input', () => {
+    if (HEX_COLOR.test(field.value.trim())) {
+      picker.value = field.value.trim().toLowerCase();
+      update();
+    }
+  });
+  field.addEventListener('change', () => { field.value = normalizeColor(field.value, picker.value); });
+}
+
 function bindSegment(id, key, after) {
   const group = $(id);
   group.addEventListener('click', event => {
@@ -1423,18 +1507,23 @@ function readInputs() {
   state.vmax = parseFloat($('vmax').value);
   state.length = Math.max(1, parseFloat($('length').value) || 1);
   state.width = Math.max(0.5, parseFloat($('width').value) || 1);
+  state.borderWidth = Math.max(0, parseFloat($('borderWidth').value) || 0);
+  state.borderColor = normalizeColor($('borderColorHex').value, state.borderColor);
   state.dpi = parseInt($('dpi').value, 10);
   state.background = $('background').value;
   state.tickMode = $('tickMode').value;
   state.tickCount = Math.max(MIN_TICKS, Math.min(MAX_TICKS, parseInt($('tickCount').value, 10) || MIN_TICKS));
   state.tickSize = Math.max(0, parseFloat($('tickSize').value) || 0);
   state.tickFont = Math.max(1, parseFloat($('tickFont').value) || 6);
+  state.tickWidth = Math.max(0, parseFloat($('tickWidth').value) || 0);
+  state.tickColor = normalizeColor($('tickColorHex').value, state.tickColor);
   state.showTitle = $('showTitle').checked;
   state.titleText = $('titleText').value;
   state.titlePos = $('titlePos').value;
   state.titleDir = $('titleDir').value;
   state.titleMargin = Math.max(0, parseFloat($('titleMargin').value) || 0);
   state.titleFont = Math.max(1, parseFloat($('titleFont').value) || 8);
+  state.titleColor = normalizeColor($('titleColorHex').value, state.titleColor);
   state.fontFamily = $('fontFamily').value;
   const list = $('tickList').value.split(/[\s,]+/).map(Number).filter(v => Number.isFinite(v));
   if (list.length) state.tickList = list;
@@ -1750,10 +1839,13 @@ $('tickMode').addEventListener('change', () => {
 
 for (const id of ['length','width','dpi','background','tickMode','tickCount',
                   'tickList','tickSize','tickFont','showTitle','titleText','titleMargin',
-                  'titleFont','fontFamily']) {
+                  'titleFont','fontFamily','borderWidth','tickWidth']) {
   $(id).addEventListener('input', update);
   $(id).addEventListener('change', update);
 }
+bindColor('borderColor', 'borderColorHex');
+bindColor('tickColor', 'tickColorHex');
+bindColor('titleColor', 'titleColorHex');
 bindSegment('orientation', 'orientation', () => {
   normalizeTickSide();
   state.titleSlide = 0;

@@ -88,6 +88,66 @@ function ensureKnowledgeBaseTitle(source, relativePath = '') {
   return `${frontmatter}${heading}\n\n${NOTE_HEADER_COMPONENT}\n\n${body.trimStart()}`
 }
 
+/**
+ * Sidebar for the DB-LSM project documentation.
+ *
+ * The API reference itself is a Sphinx build served as static files from
+ * `docs/public/projects/DB-LSM/api`, so those entries carry
+ * `target: '_self'`: the attribute makes VitePress skip its client-side
+ * router (it only handles markdown routes) and lets the browser load the
+ * static page normally.
+ */
+const DB_LSM_API = '/projects/DB-LSM/api'
+const dbLsmApiLink = (page) => ({ text: page, link: `${DB_LSM_API}/${page}.html`, target: '_self' })
+
+const dbLsmSidebar = [
+  {
+    text: 'Documentation',
+    items: [
+      { text: 'Overview', link: '/projects/DB-LSM/' },
+      { text: 'All modules', link: `${DB_LSM_API}/modules.html`, target: '_self' }
+    ]
+  },
+  {
+    text: 'Core',
+    collapsed: false,
+    items: [
+      dbLsmApiLink('cellgen'),
+      dbLsmApiLink('cellgen.problems'),
+      dbLsmApiLink('cellgen.drivers'),
+      dbLsmApiLink('cellgen.schedulers'),
+      dbLsmApiLink('cellgen.backend'),
+      dbLsmApiLink('cellgen.top'),
+      dbLsmApiLink('cellgen.filters'),
+      dbLsmApiLink('cellgen.sdf')
+    ]
+  },
+  {
+    text: 'Numerics & data',
+    collapsed: false,
+    items: [
+      dbLsmApiLink('cellgen.optim'),
+      dbLsmApiLink('cellgen.metrics'),
+      dbLsmApiLink('cellgen.utils'),
+      dbLsmApiLink('cellgen.materials')
+    ]
+  },
+  {
+    text: 'Setup & output',
+    collapsed: false,
+    items: [
+      dbLsmApiLink('cellgen.benchmarks'),
+      dbLsmApiLink('cellgen.cells'),
+      dbLsmApiLink('cellgen.homo'),
+      dbLsmApiLink('cellgen.io'),
+      dbLsmApiLink('cellgen.plot'),
+      dbLsmApiLink('cellgen.postprocessing'),
+      dbLsmApiLink('cellgen.interfaces'),
+      dbLsmApiLink('cellgen.protocols')
+    ]
+  }
+]
+
 export default defineConfig({
   title: "FriedParrot's Website",
   description: 'Personal blog and project knowledge base',
@@ -114,7 +174,8 @@ export default defineConfig({
     outlineTitle: 'Outline',
     sidebar: {
       '/knowledge-base/': knowledgeBaseSidebar,
-      '/posts/': postsSidebar
+      '/posts/': postsSidebar,
+      '/projects/DB-LSM/': dbLsmSidebar
     },
     socialLinks: [{ icon: 'github', link: 'https://github.com/FRIEDparrot' }]
   },

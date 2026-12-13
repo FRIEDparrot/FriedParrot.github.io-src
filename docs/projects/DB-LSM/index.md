@@ -1,7 +1,7 @@
 ---
 title: DB-LSM
 description: 'Density-Bridged Level-Set Method — a FEniCSx framework for smooth-boundary topology optimization.'
-sidebar: false
+pageClass: db-lsm-doc
 ---
 
 [← All projects](/projects)

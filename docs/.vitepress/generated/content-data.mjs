@@ -1660,7 +1660,7 @@ export const latestPosts = [
 ]
 
 export const contentStats = {
-  "generatedAt": "2026-12-13T04:18:01.313Z",
+  "generatedAt": "2026-12-13T04:30:18.463Z",
   "notes": 16,
   "posts": 1,
   "folders": 11,

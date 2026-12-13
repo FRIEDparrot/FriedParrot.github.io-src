@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --vp-c-brand-1: #2563eb;
   --vp-c-brand-2: #1d4ed8;
   --vp-c-brand-3: #1e40af;
@@ -1491,4 +1491,41 @@ html:not(.dark) .Layout:has(.weather-home.weather-overcast) .VPNavBar .divider-l
   .feature-panel {
     transition: none;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   DB-LSM documentation page (docs/projects/DB-LSM/index.md).
+   The page body is the repository README, whose banner block is authored with
+   <p align="center">. The doc theme wraps prose in .vp-doc, so the banner is
+   re-centred here together with the page title and subtitle.
+   ------------------------------------------------------------------------- */
+.db-lsm-doc .vp-doc h1:first-of-type,
+.db-lsm-doc .vp-doc h1:first-of-type + p,
+.db-lsm-doc .vp-doc p[align='center'] {
+  text-align: center;
+}
+
+.db-lsm-doc .vp-doc h1:first-of-type {
+  margin-bottom: 0.35em;
+  letter-spacing: -0.01em;
+}
+
+.db-lsm-doc .vp-doc h1:first-of-type + p {
+  color: var(--vp-c-text-2);
+  font-size: 17px;
+}
+
+.db-lsm-doc .vp-doc p[align='center'] {
+  margin: 18px 0;
+  line-height: 2;
+}
+
+.db-lsm-doc .vp-doc p[align='center'] img {
+  display: inline-block;
+  margin: 2px 3px;
+  vertical-align: middle;
+}
+
+.db-lsm-doc .vp-doc p[align='center'] > a {
+  font-weight: 600;
 }

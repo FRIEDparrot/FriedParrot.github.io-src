@@ -360,6 +360,35 @@
           </div>
         </div>
         <div class="hint" data-i18n="tickStyleHint">Tick color also applies to the tick labels. A width of 0 hides the tick marks.</div>
+        <div class="field">
+          <label class="inline"><input type="checkbox" id="showMinor"> <span data-i18n="showMinor">Minor ticks</span></label>
+        </div>
+        <div id="minorFields" hidden>
+          <div class="row">
+            <div class="field">
+              <label for="minorCount" data-i18n="minorCount">Minor ticks per interval</label>
+              <input type="number" id="minorCount" value="4" min="1" max="50" step="1">
+            </div>
+            <div class="field">
+              <label for="minorSize" data-i18n="minorLength">Minor tick length (pt)</label>
+              <input type="number" id="minorSize" value="1.2" min="0" step="0.5">
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="minorWidth" data-i18n="minorWidth">Minor tick width (mm)</label>
+              <input type="number" id="minorWidth" value="0.2" min="0" max="5" step="0.05">
+            </div>
+            <div class="field">
+              <label for="minorColor" data-i18n="minorColor">Minor tick color</label>
+              <div class="color-row">
+                <input type="color" id="minorColor" value="#000000">
+                <input type="text" id="minorColorHex" value="#000000" spellcheck="false">
+              </div>
+            </div>
+          </div>
+          <div class="hint" data-i18n="minorHint">Minor ticks subdivide the gaps between major ticks and never carry labels.</div>
+        </div>
       </div>
     </details>
 
@@ -509,6 +538,14 @@ const I18N = {
   tickColor:     { en: 'Tick color', zh: '刻度颜色' },
   tickStyleHint: { en: 'Tick color also applies to the tick labels. A width of 0 hides the tick marks.',
                    zh: '刻度颜色同时应用于刻度标签。线宽为 0 时隐藏刻度线。' },
+  showMinor:     { en: 'Minor ticks', zh: '次刻度' },
+  minorCount:    { en: 'Minor ticks per interval', zh: '每个区间的次刻度数' },
+  minorLength:   { en: 'Minor tick length (pt)', zh: '次刻度长度 (pt)' },
+  minorWidth:    { en: 'Minor tick width (mm)', zh: '次刻度线宽 (mm)' },
+  minorColor:    { en: 'Minor tick color', zh: '次刻度颜色' },
+  minorHint:     { en: 'Minor ticks subdivide the gaps between major ticks and never carry labels.',
+                   zh: '次刻度细分主刻度之间的间隔，不带标签。' },
+  checksMinor:   { en: 'minor', zh: '次刻度' },
   titleColor:    { en: 'Title color', zh: '标题颜色' },
   exportDpi:     { en: 'Export dpi', zh: '导出 dpi' },
   background:    { en: 'Background', zh: '背景' },
@@ -761,6 +798,8 @@ const state = {
   tickList: [0.04, 0.06, 0.08, 0.10, 0.12, 0.14, 0.16, 0.18],
   tickSize: 2, tickFont: 6,
   tickWidth: TICK_STROKE_MM, tickColor: '#000000',
+  showMinor: false, minorCount: 4, minorSize: 1.2,
+  minorWidth: 0.2, minorColor: '#000000',
   borderWidth: BAR_STROKE_MM, borderColor: '#000000',
   showTitle: true, titleText: 'Write Title by Markdown here',
   titlePos: 'auto', titleDir: 'auto', titleMargin: 4, titleFont: 8,
@@ -798,6 +837,39 @@ function resolveTicks() {
   }
   const n = Math.max(MIN_TICKS, Math.min(MAX_TICKS, state.tickCount));
   for (let i = 0; i < n; i++) out.push(state.vmin + (state.vmax - state.vmin) * i / (n - 1));
+  return out;
+}
+
+/* Minor ticks subdivide the gap between each pair of major ticks. They are
+   also continued into the two tails (before the first and after the last
+   major tick, as far as the bar's value range allows) using the spacing of
+   the adjacent interval, so the bar stays evenly ruled end to end. Values
+   outside the bar range are dropped. */
+function resolveMinorTicks() {
+  if (!state.showMinor) return [];
+  const per = Math.max(0, Math.min(50, Math.floor(state.minorCount) || 0));
+  if (!per) return [];
+  const majors = [...resolveTicks()].sort((a, b) => a - b);
+  if (majors.length < 2) return [];
+  const lo = Math.min(state.vmin, state.vmax), hi = Math.max(state.vmin, state.vmax);
+  const eps = 1e-9 * Math.max(1, hi - lo);
+  const out = [];
+  const push = value => { if (value >= lo - eps && value <= hi + eps) out.push(value); };
+  for (let i = 0; i + 1 < majors.length; i++) {
+    const a = majors[i], b = majors[i + 1];
+    for (let k = 1; k <= per; k++) push(a + (b - a) * k / (per + 1));
+  }
+  // Walk away from a major tick in `step` until `limit` is reached.
+  const extend = (from, step, limit) => {
+    if (!(Math.abs(step) > 0)) return;
+    const distance = (limit - from) / step;
+    if (!(distance > 0)) return;
+    const count = Math.min(1000, Math.floor(distance + 1e-9));
+    for (let k = 1; k <= count; k++) push(from + k * step);
+  };
+  const first = majors[0], last = majors[majors.length - 1];
+  extend(first, -(majors[1] - majors[0]) / (per + 1), lo);
+  extend(last, (last - majors[majors.length - 2]) / (per + 1), hi);
   return out;
 }
 
@@ -886,6 +958,16 @@ function layout() {
     grow(tick.line.x0, tick.line.y0, tick.line.x1, tick.line.y1);
     grow(tick.label.x0, tick.label.y0, tick.label.x1, tick.label.y1);
   }
+  // Minor ticks are usually shorter, but a longer minor tick must not be
+  // clipped by the page bounds either.
+  if (state.showMinor) {
+    for (const tick of minorTickGeometry({
+      originX: 0, originY: 0, barW, barL, side, vertical,
+      tickLen, labelGap,
+    })) {
+      grow(tick.line.x0, tick.line.y0, tick.line.x1, tick.line.y1);
+    }
+  }
   if (state.showTitle) {
     // Only the title's real extent is added: the bar and its ticks already
     // define the page, so sliding the title never resizes it.
@@ -893,7 +975,7 @@ function layout() {
   }
 
   const pad = PAGE_PAD_MM;
-  const strokeHalf = Math.max(state.borderWidth, state.tickWidth) / 2;
+  const strokeHalf = Math.max(state.borderWidth, state.tickWidth, state.showMinor ? state.minorWidth : 0) / 2;
   const width = (maxX - minX) + 2*pad + 2*strokeHalf;
   const height = (maxY - minY) + 2*pad + 2*strokeHalf;
 
@@ -1102,6 +1184,56 @@ function drawTicks(ctx, L, px) {
   }
 }
 
+/* Minor ticks share the side and direction of the major ticks but use their
+   own length, width and colour, and never carry labels. */
+function minorTickGeometry(L) {
+  const out = [];
+  const along = alongSpanMm(L);
+  const span = state.vmax - state.vmin || 1;
+  const horizontal = L.side === 'top' || L.side === 'bottom';
+  const len = state.minorSize * PT_MM;
+  for (const value of resolveMinorTicks()) {
+    const t = (value - state.vmin) / span;
+    const p = alongPosition(L, { t }, along);
+    let x0, x1, y0, y1;
+    if (!horizontal) {
+      const right = L.side === 'right';
+      const edge = L.originX + (right ? L.barW : 0);
+      const direction = right ? 1 : -1;
+      const outward = state.tickDir === 'out';
+      x0 = edge + direction * (outward ? 0 : -len);
+      x1 = edge + direction * (outward ? len : 0);
+      y0 = y1 = L.originY + p;
+    } else {
+      const bottom = L.side === 'bottom';
+      const edge = L.originY + (bottom ? L.barL : 0);
+      const direction = bottom ? 1 : -1;
+      const outward = state.tickDir === 'out';
+      y0 = edge + direction * (outward ? 0 : -len);
+      y1 = edge + direction * (outward ? len : 0);
+      x0 = x1 = L.originX + p;
+    }
+    out.push({ value, t, line: { x0, y0, x1, y1 } });
+  }
+  return out;
+}
+
+function drawMinorTicks(ctx, L, px) {
+  if (!state.showMinor || !(state.minorWidth > 0)) return;
+  const ticks = minorTickGeometry(L);
+  if (!ticks.length) return;
+  ctx.strokeStyle = state.minorColor;
+  ctx.lineWidth = Math.max(1, state.minorWidth * px);
+  // One path for every minor tick: a few hundred separate strokes per redraw
+  // would otherwise make the preview sluggish.
+  ctx.beginPath();
+  for (const tick of ticks) {
+    ctx.moveTo(tick.line.x0 * px, tick.line.y0 * px);
+    ctx.lineTo(tick.line.x1 * px, tick.line.y1 * px);
+  }
+  ctx.stroke();
+}
+
 /* Draws the title and returns its bounding box in page millimetres. */
 function drawTitle(ctx, L, px) {
   if (!state.showTitle) return null;
@@ -1195,6 +1327,7 @@ function renderCanvas(canvas, scale, interactive, L) {
   }
   const rgb = colormapRGB(state.cmap);
   drawBar(ctx, L, px, rgb);
+  drawMinorTicks(ctx, L, px);
   drawTicks(ctx, L, px);
   const box = drawTitle(ctx, L, px);
   if (interactive) drawHandles(ctx, L, px, box);
@@ -1240,6 +1373,12 @@ function svgBarParts(L) {
       parts.push(`<path d="${line}" stroke="${state.tickColor}" stroke-width="${state.tickWidth}" fill="none"/>`);
     }
     parts.push(text);
+  }
+
+  if (state.showMinor && state.minorWidth > 0) {
+    for (const tick of minorTickGeometry(L)) {
+      parts.push(`<path d="M${tick.line.x0} ${tick.line.y0} L${tick.line.x1} ${tick.line.y1}" stroke="${state.minorColor}" stroke-width="${state.minorWidth}" fill="none"/>`);
+    }
   }
 
   if (state.showTitle) {
@@ -1517,6 +1656,11 @@ function readInputs() {
   state.tickFont = Math.max(1, parseFloat($('tickFont').value) || 6);
   state.tickWidth = Math.max(0, parseFloat($('tickWidth').value) || 0);
   state.tickColor = normalizeColor($('tickColorHex').value, state.tickColor);
+  state.showMinor = $('showMinor').checked;
+  state.minorCount = Math.max(1, Math.min(50, parseInt($('minorCount').value, 10) || 1));
+  state.minorSize = Math.max(0, parseFloat($('minorSize').value) || 0);
+  state.minorWidth = Math.max(0, parseFloat($('minorWidth').value) || 0);
+  state.minorColor = normalizeColor($('minorColorHex').value, state.minorColor);
   state.showTitle = $('showTitle').checked;
   state.titleText = $('titleText').value;
   state.titlePos = $('titlePos').value;
@@ -1546,13 +1690,16 @@ function update() {
   lastRender = { L, px: scale, box: result.box };
   $('manualTicks').hidden = state.tickMode !== 'manual';
   $('autoTicks').hidden = state.tickMode === 'manual';
+  $('minorFields').hidden = !state.showMinor;
   const sideLabel = t('side' + L.side[0].toUpperCase() + L.side.slice(1));
   const dirLabel = state.tickDir === 'out' ? t('dirOut') : t('dirIn');
   const bgLabel = state.background === 'white' ? t('bgWhite') : t('bgTransparent');
+  const minorCount = state.showMinor ? resolveMinorTicks().length : 0;
   $('checks').innerHTML = [
     `${t('checksBar')} <b>${L.barW.toFixed(1)} &times; ${L.barL.toFixed(1)} mm</b>`,
     `${t('checksCanvas')} <b>${L.width.toFixed(1)} &times; ${L.height.toFixed(1)} mm</b>`,
-    `${t('checksTicks')} <b>${resolveTicks().length}</b> ${t('checksOnThe')} <b>${sideLabel}</b>, ${dirLabel}`,
+    `${t('checksTicks')} <b>${resolveTicks().length}</b> ${t('checksOnThe')} <b>${sideLabel}</b>, ${dirLabel}`
+      + (minorCount ? ` &middot; ${t('checksMinor')} <b>${minorCount}</b>` : ''),
     `${t('checksExport')} <b>${state.dpi} dpi</b>, <b>${state.cmap}</b>`,
     `${t('checksBackground')} <b>${bgLabel}</b>`,
   ].join('');
@@ -1839,13 +1986,15 @@ $('tickMode').addEventListener('change', () => {
 
 for (const id of ['length','width','dpi','background','tickMode','tickCount',
                   'tickList','tickSize','tickFont','showTitle','titleText','titleMargin',
-                  'titleFont','fontFamily','borderWidth','tickWidth']) {
+                  'titleFont','fontFamily','borderWidth','tickWidth',
+                  'showMinor','minorCount','minorSize','minorWidth']) {
   $(id).addEventListener('input', update);
   $(id).addEventListener('change', update);
 }
 bindColor('borderColor', 'borderColorHex');
 bindColor('tickColor', 'tickColorHex');
 bindColor('titleColor', 'titleColorHex');
+bindColor('minorColor', 'minorColorHex');
 bindSegment('orientation', 'orientation', () => {
   normalizeTickSide();
   state.titleSlide = 0;
